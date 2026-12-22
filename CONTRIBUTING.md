@@ -12,7 +12,10 @@ receipts, never by plausibility.
 ./mvnw -Pcoverage verify   # same, with JaCoCo coverage reports
 ```
 
-Java 21 is the published baseline; CI verifies on 21 and a current JDK.
+Java 21 is the published baseline; CI verifies on 21, 25, and 27.
+Use a current patched Java 25 LTS for routine development.
+See [the runtime assessment](docs/maintenance/java-runtime-2026-12-22.md)
+for measured runtime guidance.
 Code style is Google Java Format, enforced by `fmt-maven-plugin` — run
 `./mvnw fmt:format` before committing and there is nothing to argue
 about.

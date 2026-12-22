@@ -6,6 +6,8 @@
   free of third-party runtime dependencies.
 - Update and immutably pin GitHub Actions, narrow checkout token persistence
   and CI permissions, and remove unused Maven release tooling.
+- Verify Java 21, 25, and 27 with current patch releases; update the formatter
+  for Java 27 and align the Byte Buddy test libraries. Retain Java 21 bytecode.
 - Keep the stable 2.0.0 public API and implementation unchanged.
 
 ## 2.0.0 - 2026-12-22
