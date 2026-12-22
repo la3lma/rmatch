@@ -3,6 +3,12 @@
 The published library has no third-party runtime dependencies. The project/test
 and configured Maven-plugin inventory was checked against the OSV Maven database,
 including plugin transitive dependencies and the `central-release` profile.
+A follow-up check found that Spotless separately provisions its formatter graph;
+that graph was outside Maven’s plugin resolver inventory. The former formatter
+uses advisory-matched Guava 32.1.3-jre, and even the latest formatter’s default
+Guava remains affected. The formatter integration now uses `fmt-maven-plugin`
+with the same google-java-format 1.28.0 and explicit patched Guava 33.8.0-jre,
+so the complete formatter graph is resolved and audited with the other plugins.
 The baseline has 25 configured component versions with advisory matches;
 the patched configured graph has zero matches at the recorded query time.
 
@@ -10,7 +16,7 @@ the patched configured graph has zero matches at the recorded query time.
 
 - Update affected build plugins and explicitly select maintained clean/install/deploy
   versions. Keep the release lane manually published.
-- Pin patched dependencies inside ten plugin realms. Plugin dependencies do not
+- Pin patched dependencies inside eleven plugin realms. Plugin dependencies do not
   follow project `dependencyManagement`, so the pins deliberately stay outside the
   library's dependency list. Exact coordinates and versions are in
   [security-pins.json](2026-12-22-security/security-pins.json).
@@ -36,6 +42,9 @@ supported commands in `CONTRIBUTING.md` and `docs/release.md`.
 OSV is an advisory inventory, not a proof that code is free of vulnerabilities.
 The source database, query timestamp, exact versions, origins, and advisory IDs
 are retained in the receipts. No runtime dependency was introduced.
+
+The formatter integration preserves Google style, import ordering, and both
+format and check goals. No check is disabled to hide an advisory.
 
 ## Validation
 

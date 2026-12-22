@@ -43,7 +43,7 @@ jobs:
           test
 
   verify:
-    # The real functional gate: every test in both modules, plus Spotless,
+    # The real functional gate: every test in both modules, plus Google Java Format,
     # Checkstyle, and SpotBugs, on the published Java baseline (21) and a
     # current JDK (25).
     name: Full verify (Java ${{ matrix.java }})
@@ -107,7 +107,7 @@ jobs:
         run: >
           ./mvnw -B -Pcoverage -pl rmatch -am
           -Dspotbugs.skip=true -Dcheckstyle.skip=true
-          -Dspotless.check.skip=true -Dspotless.apply.skip=true
+          -Dfmt.skip=true
           clean verify
 
       - name: Upload coverage to Codacy
@@ -170,7 +170,7 @@ jobs:
         run: >
           ./mvnw -q -B -DskipTests
           -Dspotbugs.skip=true -Dcheckstyle.skip=true
-          -Dspotless.check.skip=true -Dspotless.apply.skip=true
+          -Dfmt.skip=true
           install
 
       - name: Scan Wuthering Heights with 10k patterns

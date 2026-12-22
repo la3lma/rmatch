@@ -8,13 +8,13 @@ receipts, never by plausibility.
 ## Building and testing
 
 ```bash
-./mvnw clean verify        # full build: all tests, Spotless, Checkstyle, SpotBugs
+./mvnw clean verify        # full build: all tests, Google Java Format, Checkstyle, SpotBugs
 ./mvnw -Pcoverage verify   # same, with JaCoCo coverage reports
 ```
 
 Java 21 is the published baseline; CI verifies on 21 and a current JDK.
-Code style is Google Java Format, enforced by Spotless — run
-`./mvnw spotless:apply` before committing and there is nothing to argue
+Code style is Google Java Format, enforced by Google Java Format — run
+`./mvnw fmt:format` before committing and there is nothing to argue
 about.
 
 ## What a pull request needs

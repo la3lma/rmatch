@@ -53,7 +53,8 @@
         <mavenDeployPlugin.version>3.2.0</mavenDeployPlugin.version>
 
         <!-- Code quality plugins -->
-        <spotless.version>3.8.0</spotless.version>
+        <fmt.version>2.29</fmt.version>
+        <googleJavaFormat.version>1.28.0</googleJavaFormat.version>
         <spotbugs.version>4.10.5.0</spotbugs.version>
 
         <mavenSourcePlugin.version>3.5.0</mavenSourcePlugin.version>
@@ -238,9 +239,28 @@
                     <version>${mavenDeployPlugin.version}</version>
                 </plugin>
                 <plugin>
-                    <groupId>com.diffplug.spotless</groupId>
-                    <artifactId>spotless-maven-plugin</artifactId>
-                    <version>${spotless.version}</version>
+                    <groupId>com.spotify.fmt</groupId>
+                    <artifactId>fmt-maven-plugin</artifactId>
+                    <version>${fmt.version}</version>
+                    <!-- Keep formatter dependencies in a managed plugin realm. Spotless
+                         provisions a separate graph which cannot use these Guava pins. -->
+                    <dependencies>
+                        <dependency>
+                            <groupId>com.google.googlejavaformat</groupId>
+                            <artifactId>google-java-format</artifactId>
+                            <version>${googleJavaFormat.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>com.google.guava</groupId>
+                            <artifactId>guava</artifactId>
+                            <version>${buildSecurity.guava.version}</version>
+                        </dependency>
+                        <dependency>
+                            <groupId>org.codehaus.plexus</groupId>
+                            <artifactId>plexus-utils</artifactId>
+                            <version>${buildSecurity.plexusUtils3.version}</version>
+                        </dependency>
+                    </dependencies>
                 </plugin>
                 <plugin>
                     <groupId>com.github.spotbugs</groupId>
@@ -462,16 +482,14 @@
             </plugin>
 
             <plugin>
-                <groupId>com.diffplug.spotless</groupId>
-                <artifactId>spotless-maven-plugin</artifactId>
+                <groupId>com.spotify.fmt</groupId>
+                <artifactId>fmt-maven-plugin</artifactId>
                 <configuration>
-                    <java>
-                        <googleJavaFormat/>
-                    </java>
+                    <skipSortingImports>true</skipSortingImports>
                 </configuration>
                 <executions>
                     <execution>
-                        <goals><goal>apply</goal><goal>check</goal></goals>
+                        <goals><goal>format</goal><goal>check</goal></goals>
                     </execution>
                 </executions>
             </plugin>
