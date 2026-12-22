@@ -6,6 +6,8 @@
   feedback period, with no library source or public API changes.
 - Fix mapper tests that assumed shared node ID `999` was unused; this changes
   only test isolation, not the published library.
+- Isolate benchmark test classes in fresh JVMs and close corpus-test matchers
+  so memory checks exclude heap retained by unrelated tests.
 - Establish the semantic-versioning compatibility baseline for the exported
   `no.rmz.rmatch` API and documented syntax and matching behavior.
 - Require Java 21 or newer; retain zero third-party runtime dependencies.

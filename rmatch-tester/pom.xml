@@ -97,6 +97,8 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${mavenSurefire.version}</version>
                 <configuration>
+                    <!-- Corpus memory checks must not include heap retained by other test classes. -->
+                    <reuseForks>false</reuseForks>
                     <argLine>
                         @{argLine}
                         -javaagent:${settings.localRepository}/net/bytebuddy/byte-buddy-agent/${byteBuddy.version}/byte-buddy-agent-${byteBuddy.version}.jar

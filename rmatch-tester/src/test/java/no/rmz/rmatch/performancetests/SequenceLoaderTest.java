@@ -35,6 +35,7 @@ import no.rmz.rmatch.performancetests.utils.StringSourceBuffer;
 import no.rmz.rmatch.performancetests.utils.WutheringHeightsBuffer;
 import no.rmz.rmatch.utils.CounterAction;
 import no.rmz.rmatch.utils.FastCounters;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -103,6 +104,12 @@ public class SequenceLoaderTest {
   @BeforeEach
   public final void setUp() {
     m = MatcherFactory.newMatcher();
+  }
+
+  /** Close matcher workers after each corpus test. */
+  @AfterEach
+  public final void tearDown() {
+    m.close();
   }
 
   /**
