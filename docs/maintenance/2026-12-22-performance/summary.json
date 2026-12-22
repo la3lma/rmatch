@@ -1,0 +1,1022 @@
+{
+  "plan_sha256": "c7d9449d8b98e746a2313548a98670cb5b608df21d101a86b8bc689b89ba91ec",
+  "comparisons": {
+    "apple-m2max": {
+      "security": {
+        "baseline": "release-jdk21",
+        "candidate": "security-jdk21",
+        "geomean_scenario_median_ratios": 0.9988991425884911,
+        "aggregate_ratio_by_fork": [
+          0.9789776914703985,
+          1.0427002534301788,
+          0.9903720862446799,
+          0.9928538354394235,
+          1.0207377813089296
+        ],
+        "aggregate_fork_min": 0.9789776914703985,
+        "aggregate_fork_max": 1.0427002534301788,
+        "comparisons": [
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 159.134958,
+            "candidate_median_ms": 159.5675,
+            "paired_throughput_ratio_median": 0.9757043585757366,
+            "paired_ratio_min": 0.9696716624625942,
+            "paired_ratio_max": 1.0685214779590053,
+            "paired_fork_ratios": [
+              1.0685214779590053,
+              1.0263543433919977,
+              0.9733584926949364,
+              0.9696716624625942,
+              0.9757043585757366
+            ]
+          },
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 151.475375,
+            "candidate_median_ms": 151.739875,
+            "paired_throughput_ratio_median": 1.0030701588670317,
+            "paired_ratio_min": 0.9240319988401203,
+            "paired_ratio_max": 1.090587474024589,
+            "paired_fork_ratios": [
+              0.9726763651099263,
+              1.090587474024589,
+              1.0030701588670317,
+              0.9240319988401203,
+              1.0691050138278178
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 1211.751209,
+            "candidate_median_ms": 1201.194792,
+            "paired_throughput_ratio_median": 1.003633050283613,
+            "paired_ratio_min": 0.9693586325505813,
+            "paired_ratio_max": 1.043059197511728,
+            "paired_fork_ratios": [
+              0.9705656440579816,
+              1.0118019081613305,
+              1.003633050283613,
+              0.9693586325505813,
+              1.043059197511728
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 1495.402584,
+            "candidate_median_ms": 1468.391708,
+            "paired_throughput_ratio_median": 1.0199694678471993,
+            "paired_ratio_min": 0.8343949732812972,
+            "paired_ratio_max": 1.1326068888311458,
+            "paired_fork_ratios": [
+              0.8343949732812972,
+              1.024789720346891,
+              1.1326068888311458,
+              1.0199694678471993,
+              0.9656878687982821
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 135.158333,
+            "candidate_median_ms": 131.150875,
+            "paired_throughput_ratio_median": 1.0326712216515226,
+            "paired_ratio_min": 0.9471450445281419,
+            "paired_ratio_max": 1.2251505498105046,
+            "paired_fork_ratios": [
+              1.0462483442364148,
+              1.0326712216515226,
+              1.0279671561474524,
+              1.2251505498105046,
+              0.9471450445281419
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 133.236041,
+            "candidate_median_ms": 135.793833,
+            "paired_throughput_ratio_median": 0.9920084146973007,
+            "paired_ratio_min": 0.915329274036706,
+            "paired_ratio_max": 1.1048166920666425,
+            "paired_fork_ratios": [
+              0.9920084146973007,
+              1.1048166920666425,
+              0.915329274036706,
+              0.9354951917226736,
+              0.9934230813322211
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 1291.35325,
+            "candidate_median_ms": 1283.0425,
+            "paired_throughput_ratio_median": 0.972320691091621,
+            "paired_ratio_min": 0.9440882167476803,
+            "paired_ratio_max": 1.0392737794244555,
+            "paired_fork_ratios": [
+              0.972320691091621,
+              1.0392737794244555,
+              0.9704009721969252,
+              1.0314833031641586,
+              0.9440882167476803
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 1199.61525,
+            "candidate_median_ms": 1259.542708,
+            "paired_throughput_ratio_median": 0.9932863862098789,
+            "paired_ratio_min": 0.9015834951743454,
+            "paired_ratio_max": 1.2626002197892123,
+            "paired_fork_ratios": [
+              0.9932863862098789,
+              1.015325927989636,
+              0.9133159228562744,
+              0.9015834951743454,
+              1.2626002197892123
+            ]
+          }
+        ]
+      },
+      "java25": {
+        "baseline": "security-jdk21",
+        "candidate": "security-jdk25",
+        "geomean_scenario_median_ratios": 0.9750647048058068,
+        "aggregate_ratio_by_fork": [
+          0.9803426360707604,
+          0.9671405807698517,
+          0.970556362455191,
+          0.946646608488041,
+          0.9847402619423967
+        ],
+        "aggregate_fork_min": 0.946646608488041,
+        "aggregate_fork_max": 0.9847402619423967,
+        "comparisons": [
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 159.5675,
+            "candidate_median_ms": 169.440375,
+            "paired_throughput_ratio_median": 0.9603768901280086,
+            "paired_ratio_min": 0.9075340437172594,
+            "paired_ratio_max": 1.0283294591507925,
+            "paired_fork_ratios": [
+              1.0283294591507925,
+              0.9075340437172594,
+              0.9256085392870501,
+              0.9603768901280086,
+              0.9690587563609779
+            ]
+          },
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 151.739875,
+            "candidate_median_ms": 151.765834,
+            "paired_throughput_ratio_median": 0.971364847119735,
+            "paired_ratio_min": 0.9411508389958178,
+            "paired_ratio_max": 1.0130785382406318,
+            "paired_fork_ratios": [
+              0.971364847119735,
+              0.9450337011758202,
+              0.9795136104450847,
+              1.0130785382406318,
+              0.9411508389958178
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 1201.194792,
+            "candidate_median_ms": 1200.420375,
+            "paired_throughput_ratio_median": 1.0006451215058725,
+            "paired_ratio_min": 0.956656094636002,
+            "paired_ratio_max": 1.023962723012838,
+            "paired_fork_ratios": [
+              1.023962723012838,
+              0.956656094636002,
+              1.0134280615763416,
+              1.0006451215058725,
+              0.9859526915494088
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 1468.391708,
+            "candidate_median_ms": 1399.160792,
+            "paired_throughput_ratio_median": 1.077563739409076,
+            "paired_ratio_min": 0.9436507759145384,
+            "paired_ratio_max": 1.292365654078317,
+            "paired_fork_ratios": [
+              1.0901659300125668,
+              0.9982600777273907,
+              0.9436507759145384,
+              1.077563739409076,
+              1.292365654078317
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 131.150875,
+            "candidate_median_ms": 142.493417,
+            "paired_throughput_ratio_median": 0.9210922635113733,
+            "paired_ratio_min": 0.896827900117937,
+            "paired_ratio_max": 1.0447518926086699,
+            "paired_fork_ratios": [
+              0.896827900117937,
+              1.0103197431787896,
+              0.9036879386199127,
+              0.9210922635113733,
+              1.0447518926086699
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 135.793833,
+            "candidate_median_ms": 157.318125,
+            "paired_throughput_ratio_median": 0.8764785240098686,
+            "paired_ratio_min": 0.6786997380642693,
+            "paired_ratio_max": 0.9929450681220036,
+            "paired_fork_ratios": [
+              0.847903960212891,
+              0.8764785240098686,
+              0.9852566453656612,
+              0.6786997380642693,
+              0.9929450681220036
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 1283.0425,
+            "candidate_median_ms": 1301.3015,
+            "paired_throughput_ratio_median": 1.0046673862905746,
+            "paired_ratio_min": 0.9514050408234347,
+            "paired_ratio_max": 1.0359814815714914,
+            "paired_fork_ratios": [
+              1.0046673862905746,
+              1.0359814815714914,
+              1.0183550219909967,
+              0.985968662911708,
+              0.9514050408234347
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 1259.542708,
+            "candidate_median_ms": 1262.878666,
+            "paired_throughput_ratio_median": 1.0015061878019327,
+            "paired_ratio_min": 0.7709370045038918,
+            "paired_ratio_max": 1.018720328883794,
+            "paired_fork_ratios": [
+              1.0015061878019327,
+              1.018720328883794,
+              1.0015138624620938,
+              0.9973584493191525,
+              0.7709370045038918
+            ]
+          }
+        ]
+      },
+      "java27": {
+        "baseline": "security-jdk21",
+        "candidate": "security-jdk27",
+        "geomean_scenario_median_ratios": 0.9497424198044482,
+        "aggregate_ratio_by_fork": [
+          0.9310309512801543,
+          0.9502132559798532,
+          0.9554424210372967,
+          0.9278129157425816,
+          0.9059364227231067
+        ],
+        "aggregate_fork_min": 0.9059364227231067,
+        "aggregate_fork_max": 0.9554424210372967,
+        "comparisons": [
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 159.5675,
+            "candidate_median_ms": 207.71425,
+            "paired_throughput_ratio_median": 0.7724349882127362,
+            "paired_ratio_min": 0.715117902845606,
+            "paired_ratio_max": 0.7920759710694795,
+            "paired_fork_ratios": [
+              0.715117902845606,
+              0.7464521572304259,
+              0.7724349882127362,
+              0.7920759710694795,
+              0.7826066804677114
+            ]
+          },
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 151.739875,
+            "candidate_median_ms": 186.277667,
+            "paired_throughput_ratio_median": 0.8145897328636825,
+            "paired_ratio_min": 0.7216677032636536,
+            "paired_ratio_max": 0.8856004092418898,
+            "paired_fork_ratios": [
+              0.7216677032636536,
+              0.7274186335856017,
+              0.83434165050907,
+              0.8145897328636825,
+              0.8856004092418898
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 1201.194792,
+            "candidate_median_ms": 1065.13075,
+            "paired_throughput_ratio_median": 1.1335366967858171,
+            "paired_ratio_min": 1.0745426444717785,
+            "paired_ratio_max": 1.1427272447548447,
+            "paired_fork_ratios": [
+              1.1427272447548447,
+              1.0745426444717785,
+              1.1335366967858171,
+              1.1349110230199115,
+              1.1273520331027238
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 1468.391708,
+            "candidate_median_ms": 1560.683792,
+            "paired_throughput_ratio_median": 0.9591875142675068,
+            "paired_ratio_min": 0.810336141921843,
+            "paired_ratio_max": 1.0153713763810102,
+            "paired_fork_ratios": [
+              1.0153713763810102,
+              0.9518445847997888,
+              0.810336141921843,
+              0.9796629881979573,
+              0.9591875142675068
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 131.150875,
+            "candidate_median_ms": 129.189125,
+            "paired_throughput_ratio_median": 1.0151851016871583,
+            "paired_ratio_min": 0.8045575432872486,
+            "paired_ratio_max": 1.0805896741222463,
+            "paired_fork_ratios": [
+              0.9874699865390026,
+              1.0163644679343882,
+              1.0151851016871583,
+              0.8045575432872486,
+              1.0805896741222463
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 135.793833,
+            "candidate_median_ms": 128.852667,
+            "paired_throughput_ratio_median": 1.0393829110411357,
+            "paired_ratio_min": 0.9626361949723562,
+            "paired_ratio_max": 1.1001770727803406,
+            "paired_fork_ratios": [
+              0.9968336687742875,
+              1.076629494180514,
+              1.0393829110411357,
+              1.1001770727803406,
+              0.9626361949723562
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 1283.0425,
+            "candidate_median_ms": 1239.367083,
+            "paired_throughput_ratio_median": 1.0489650645377222,
+            "paired_ratio_min": 0.8984319707752211,
+            "paired_ratio_max": 1.1254965534675772,
+            "paired_fork_ratios": [
+              1.099427463170732,
+              1.0489650645377222,
+              1.1254965534675772,
+              0.9892235329815411,
+              0.8984319707752211
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 1259.542708,
+            "candidate_median_ms": 1440.747958,
+            "paired_throughput_ratio_median": 0.8742283485506075,
+            "paired_ratio_min": 0.6477823906701029,
+            "paired_ratio_max": 1.0425954097638597,
+            "paired_fork_ratios": [
+              0.8711989615157159,
+              1.0425954097638597,
+              0.9877897735545218,
+              0.8742283485506075,
+              0.6477823906701029
+            ]
+          }
+        ]
+      }
+    },
+    "agogo": {
+      "security": {
+        "baseline": "release-jdk21",
+        "candidate": "security-jdk21",
+        "geomean_scenario_median_ratios": 0.9948147124258495,
+        "aggregate_ratio_by_fork": [
+          0.9927728092528849,
+          1.045510943780789,
+          0.9647835031407722,
+          0.9957769364874199,
+          0.9863412302600707
+        ],
+        "aggregate_fork_min": 0.9647835031407722,
+        "aggregate_fork_max": 1.045510943780789,
+        "comparisons": [
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 92.95055,
+            "candidate_median_ms": 96.199072,
+            "paired_throughput_ratio_median": 0.9946521001782637,
+            "paired_ratio_min": 0.9474418880760629,
+            "paired_ratio_max": 1.0397592190890996,
+            "paired_fork_ratios": [
+              0.9534980249116883,
+              1.0397592190890996,
+              0.9474418880760629,
+              1.0178246151723167,
+              0.9946521001782637
+            ]
+          },
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 129.399215,
+            "candidate_median_ms": 128.181347,
+            "paired_throughput_ratio_median": 0.9726902186055637,
+            "paired_ratio_min": 0.7704135920393728,
+            "paired_ratio_max": 1.3658208314230373,
+            "paired_fork_ratios": [
+              0.9462741376024366,
+              1.3658208314230373,
+              0.7704135920393728,
+              0.9726902186055637,
+              1.0319103683627229
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 683.54123,
+            "candidate_median_ms": 683.285707,
+            "paired_throughput_ratio_median": 1.0031932264609773,
+            "paired_ratio_min": 0.9736743544935088,
+            "paired_ratio_max": 1.0332604118264368,
+            "paired_fork_ratios": [
+              0.9736743544935088,
+              1.0332604118264368,
+              1.007260687930876,
+              1.0031932264609773,
+              0.9910725294277248
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 810.234624,
+            "candidate_median_ms": 810.945687,
+            "paired_throughput_ratio_median": 1.0002198204538453,
+            "paired_ratio_min": 0.9192627256176595,
+            "paired_ratio_max": 1.010136171074172,
+            "paired_fork_ratios": [
+              0.9746812560407354,
+              0.9192627256176595,
+              1.0032644960598947,
+              1.010136171074172,
+              1.0002198204538453
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 80.227083,
+            "candidate_median_ms": 80.961289,
+            "paired_throughput_ratio_median": 0.9865709153914286,
+            "paired_ratio_min": 0.9533404321280788,
+            "paired_ratio_max": 1.0977370582965515,
+            "paired_fork_ratios": [
+              1.0977370582965515,
+              0.9533404321280788,
+              1.0073829806408305,
+              0.9865709153914286,
+              0.9858273709031712
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 125.2707,
+            "candidate_median_ms": 124.026129,
+            "paired_throughput_ratio_median": 1.0034135629597856,
+            "paired_ratio_min": 0.9180365003953557,
+            "paired_ratio_max": 1.016057829610821,
+            "paired_fork_ratios": [
+              0.9868254827317342,
+              1.016057829610821,
+              1.0121492785396304,
+              1.0034135629597856,
+              0.9180365003953557
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 682.546776,
+            "candidate_median_ms": 678.943978,
+            "paired_throughput_ratio_median": 1.0038005859499433,
+            "paired_ratio_min": 0.9724774244708826,
+            "paired_ratio_max": 1.099747898984454,
+            "paired_fork_ratios": [
+              1.0038005859499433,
+              1.099747898984454,
+              1.0037136952102235,
+              0.9724774244708826,
+              1.024564583441964
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 773.582329,
+            "candidate_median_ms": 777.256644,
+            "paired_throughput_ratio_median": 0.9943884603550027,
+            "paired_ratio_min": 0.9495181383435146,
+            "paired_ratio_max": 1.013443988345141,
+            "paired_fork_ratios": [
+              1.013443988345141,
+              0.9935577881017122,
+              0.9943884603550027,
+              1.000913830553742,
+              0.9495181383435146
+            ]
+          }
+        ]
+      },
+      "java25": {
+        "baseline": "security-jdk21",
+        "candidate": "security-jdk25",
+        "geomean_scenario_median_ratios": 1.0147852976465068,
+        "aggregate_ratio_by_fork": [
+          1.0183232570200527,
+          0.9721415731523596,
+          1.0239586539749146,
+          1.0219723094114788,
+          1.0331474952708881
+        ],
+        "aggregate_fork_min": 0.9721415731523596,
+        "aggregate_fork_max": 1.0331474952708881,
+        "comparisons": [
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 96.199072,
+            "candidate_median_ms": 89.488196,
+            "paired_throughput_ratio_median": 1.0745589350995888,
+            "paired_ratio_min": 1.0132181366162918,
+            "paired_ratio_max": 1.0892497332605067,
+            "paired_fork_ratios": [
+              1.0892497332605067,
+              1.0442116522272948,
+              1.0851062839087195,
+              1.0132181366162918,
+              1.0745589350995888
+            ]
+          },
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 128.181347,
+            "candidate_median_ms": 128.893072,
+            "paired_throughput_ratio_median": 0.9861436313926064,
+            "paired_ratio_min": 0.7387279508692556,
+            "paired_ratio_max": 1.0460879154156555,
+            "paired_fork_ratios": [
+              1.0434221549091902,
+              0.7387279508692556,
+              0.9861436313926064,
+              1.0460879154156555,
+              0.9762498604909589
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 683.285707,
+            "candidate_median_ms": 674.375106,
+            "paired_throughput_ratio_median": 1.0204836518883698,
+            "paired_ratio_min": 1.003942172402989,
+            "paired_ratio_max": 1.044835400664669,
+            "paired_fork_ratios": [
+              1.0204836518883698,
+              1.0109825821476868,
+              1.044835400664669,
+              1.003942172402989,
+              1.0302538059622315
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 810.945687,
+            "candidate_median_ms": 809.92535,
+            "paired_throughput_ratio_median": 1.0031648048513686,
+            "paired_ratio_min": 0.9967825098073282,
+            "paired_ratio_max": 1.0678131790717589,
+            "paired_fork_ratios": [
+              1.025226960731628,
+              1.0678131790717589,
+              0.9967825098073282,
+              1.0008682830648892,
+              1.0031648048513686
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 80.961289,
+            "candidate_median_ms": 74.39393,
+            "paired_throughput_ratio_median": 1.088278156564655,
+            "paired_ratio_min": 1.0397893255015664,
+            "paired_ratio_max": 1.1108194413552896,
+            "paired_fork_ratios": [
+              1.0397893255015664,
+              1.1108194413552896,
+              1.0739676960010613,
+              1.088278156564655,
+              1.0953514884066107
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 124.026129,
+            "candidate_median_ms": 124.790295,
+            "paired_throughput_ratio_median": 0.9951198715750684,
+            "paired_ratio_min": 0.986847334137775,
+            "paired_ratio_max": 1.1096641930368063,
+            "paired_fork_ratios": [
+              1.0025568278940347,
+              0.986847334137775,
+              0.9951198715750684,
+              0.9946239231865572,
+              1.1096641930368063
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 678.943978,
+            "candidate_median_ms": 706.37096,
+            "paired_throughput_ratio_median": 0.9557868252494115,
+            "paired_ratio_min": 0.8669086231306291,
+            "paired_ratio_max": 1.030597827804246,
+            "paired_fork_ratios": [
+              0.9410363357159625,
+              0.8669086231306291,
+              1.013289954972125,
+              1.030597827804246,
+              0.9557868252494115
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 777.256644,
+            "candidate_median_ms": 776.876874,
+            "paired_throughput_ratio_median": 1.0015398366057109,
+            "paired_ratio_min": 0.9913133785435281,
+            "paired_ratio_max": 1.0305872452363498,
+            "paired_fork_ratios": [
+              0.9913133785435281,
+              1.007992599061923,
+              1.0013785196030949,
+              1.0015398366057109,
+              1.0305872452363498
+            ]
+          }
+        ]
+      },
+      "java27": {
+        "baseline": "security-jdk21",
+        "candidate": "security-jdk27",
+        "geomean_scenario_median_ratios": 1.1299841606589918,
+        "aggregate_ratio_by_fork": [
+          1.0903876834556006,
+          1.0673945241419869,
+          1.122840161211294,
+          1.089131439881332,
+          1.141666959270437
+        ],
+        "aggregate_fork_min": 1.0673945241419869,
+        "aggregate_fork_max": 1.141666959270437,
+        "comparisons": [
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 96.199072,
+            "candidate_median_ms": 89.805162,
+            "paired_throughput_ratio_median": 1.07119757770717,
+            "paired_ratio_min": 1.0259863647697434,
+            "paired_ratio_max": 1.0823804250579916,
+            "paired_fork_ratios": [
+              1.0794913044928414,
+              1.0402839866134623,
+              1.0823804250579916,
+              1.0259863647697434,
+              1.07119757770717
+            ]
+          },
+          {
+            "scenario": "diverse-literals-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 128.181347,
+            "candidate_median_ms": 83.083518,
+            "paired_throughput_ratio_median": 1.5672789415899202,
+            "paired_ratio_min": 1.109056637178211,
+            "paired_ratio_max": 1.6726363968397489,
+            "paired_fork_ratios": [
+              1.6726363968397489,
+              1.109056637178211,
+              1.532948171501356,
+              1.6067566380255567,
+              1.5672789415899202
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 683.285707,
+            "candidate_median_ms": 661.000434,
+            "paired_throughput_ratio_median": 1.0371980314723355,
+            "paired_ratio_min": 1.027386506690656,
+            "paired_ratio_max": 1.0491549889058016,
+            "paired_fork_ratios": [
+              1.0491549889058016,
+              1.04438324065148,
+              1.027672674640141,
+              1.027386506690656,
+              1.0371980314723355
+            ]
+          },
+          {
+            "scenario": "diverse-literals-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 810.945687,
+            "candidate_median_ms": 596.081658,
+            "paired_throughput_ratio_median": 1.3856061659482806,
+            "paired_ratio_min": 0.9681922420846095,
+            "paired_ratio_max": 1.4707930989549087,
+            "paired_fork_ratios": [
+              0.9681922420846095,
+              1.4707930989549087,
+              1.3856061659482806,
+              0.9730626816144798,
+              1.4118108973762382
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "single",
+            "baseline_median_ms": 80.961289,
+            "candidate_median_ms": 75.990329,
+            "paired_throughput_ratio_median": 1.065415692567932,
+            "paired_ratio_min": 1.0413862837195569,
+            "paired_ratio_max": 1.0846776319399396,
+            "paired_fork_ratios": [
+              1.0499911125187424,
+              1.0665744368709629,
+              1.0413862837195569,
+              1.065415692567932,
+              1.0846776319399396
+            ]
+          },
+          {
+            "scenario": "mixed-regex-1000-8m",
+            "mode": "4",
+            "baseline_median_ms": 124.026129,
+            "candidate_median_ms": 114.732867,
+            "paired_throughput_ratio_median": 1.0916565239737455,
+            "paired_ratio_min": 1.076876297223657,
+            "paired_ratio_max": 1.206936823081393,
+            "paired_fork_ratios": [
+              1.0916565239737455,
+              1.0839990590523556,
+              1.076876297223657,
+              1.1069936261846376,
+              1.206936823081393
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "single",
+            "baseline_median_ms": 678.943978,
+            "candidate_median_ms": 772.858149,
+            "paired_throughput_ratio_median": 0.8767739451484854,
+            "paired_ratio_min": 0.7537839047759387,
+            "paired_ratio_max": 0.9451080254198023,
+            "paired_fork_ratios": [
+              0.8798024849447502,
+              0.7537839047759387,
+              0.8767739451484854,
+              0.9451080254198023,
+              0.8452462799353575
+            ]
+          },
+          {
+            "scenario": "mixed-regex-10000-50m",
+            "mode": "4",
+            "baseline_median_ms": 777.256644,
+            "candidate_median_ms": 715.277042,
+            "paired_throughput_ratio_median": 1.0803605974673745,
+            "paired_ratio_min": 1.0609450124520272,
+            "paired_ratio_max": 1.0909772948616503,
+            "paired_fork_ratios": [
+              1.0803605974673745,
+              1.0909772948616503,
+              1.0876174801091967,
+              1.077780527177803,
+              1.0609450124520272
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "hosts": {
+    "apple-m2max": {
+      "state": {
+        "status": "complete",
+        "completed": 160,
+        "total": 160,
+        "plan_sha256": "c7d9449d8b98e746a2313548a98670cb5b608df21d101a86b8bc689b89ba91ec",
+        "finished_utc": "2026-12-22T22:48:28.222255+00:00",
+        "elapsed_seconds": 1442.2109629579936,
+        "load_after": [
+          13.84130859375,
+          19.0087890625,
+          21.94287109375
+        ]
+      },
+      "hardware": {
+        "host": "apple-m2max",
+        "backend": "native",
+        "uid": 501,
+        "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+        "machine": "arm64",
+        "logical_cpus": 12,
+        "linux_cpu_affinity": null,
+        "load_before": [
+          38.390625,
+          25.26806640625,
+          24.6318359375
+        ],
+        "started_utc": "2026-12-22T22:24:26.008815+00:00",
+        "plan_sha256": "c7d9449d8b98e746a2313548a98670cb5b608df21d101a86b8bc689b89ba91ec",
+        "jvm_versions": {
+          "21": {
+            "java.runtime.version": "21.0.13.1+2-LTS",
+            "java.specification.version": "21",
+            "java.vendor": "Eclipse Adoptium",
+            "java.version": "21.0.13.1",
+            "java.vm.name": "OpenJDK 64-Bit Server VM",
+            "java.vm.version": "21.0.13.1+2-LTS",
+            "os.arch": "aarch64",
+            "os.name": "Mac OS X",
+            "os.version": "27.3"
+          },
+          "25": {
+            "java.runtime.version": "25.0.5.1+2-LTS",
+            "java.specification.version": "25",
+            "java.vendor": "Eclipse Adoptium",
+            "java.version": "25.0.5.1",
+            "java.vm.name": "OpenJDK 64-Bit Server VM",
+            "java.vm.version": "25.0.5.1+2-LTS",
+            "os.arch": "aarch64",
+            "os.name": "Mac OS X",
+            "os.version": "27.3"
+          },
+          "27": {
+            "java.runtime.version": "27.0.1.1+4",
+            "java.specification.version": "27",
+            "java.vendor": "Eclipse Adoptium",
+            "java.version": "27.0.1.1",
+            "java.vm.name": "OpenJDK 64-Bit Server VM",
+            "java.vm.version": "27.0.1.1+4",
+            "os.arch": "aarch64",
+            "os.name": "Mac OS X",
+            "os.version": "27.3"
+          }
+        },
+        "runner_source_sha256": "b3f47dabc4b90216a2cbd57fcaac9f86902441bf4be6e44e62d047c7e5d9dff4",
+        "cpu_model": "Apple M2 Max"
+      },
+      "case_count": 160,
+      "first_run_utc": "2026-12-22T22:10:08.765046+00:00",
+      "last_run_utc": "2026-12-22T22:48:28.146249+00:00"
+    },
+    "agogo": {
+      "state": {
+        "status": "complete",
+        "completed": 160,
+        "total": 160,
+        "plan_sha256": "c7d9449d8b98e746a2313548a98670cb5b608df21d101a86b8bc689b89ba91ec",
+        "finished_utc": "2026-12-22T22:28:53.195054+00:00",
+        "elapsed_seconds": 1124.6632009306923,
+        "load_after": [
+          4.79638671875,
+          3.4794921875,
+          2.4345703125
+        ]
+      },
+      "hardware": {
+        "host": "agogo",
+        "backend": "native",
+        "uid": 1000,
+        "platform": "Linux-7.0.0-38-generic-x86_64-with-glibc2.43",
+        "machine": "x86_64",
+        "logical_cpus": 32,
+        "linux_cpu_affinity": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "load_before": [
+          0.28857421875,
+          0.21728515625,
+          0.44189453125
+        ],
+        "started_utc": "2026-12-22T22:10:08.531626+00:00",
+        "plan_sha256": "c7d9449d8b98e746a2313548a98670cb5b608df21d101a86b8bc689b89ba91ec",
+        "jvm_versions": {
+          "21": {
+            "java.runtime.version": "21.0.13.1+2-LTS",
+            "java.specification.version": "21",
+            "java.vendor": "Eclipse Adoptium",
+            "java.version": "21.0.13.1",
+            "java.vm.name": "OpenJDK 64-Bit Server VM",
+            "java.vm.version": "21.0.13.1+2-LTS",
+            "os.arch": "amd64",
+            "os.name": "Linux",
+            "os.version": "7.0.0-38-generic"
+          },
+          "25": {
+            "java.runtime.version": "25.0.5.1+2-LTS",
+            "java.specification.version": "25",
+            "java.vendor": "Eclipse Adoptium",
+            "java.version": "25.0.5.1",
+            "java.vm.name": "OpenJDK 64-Bit Server VM",
+            "java.vm.version": "25.0.5.1+2-LTS",
+            "os.arch": "amd64",
+            "os.name": "Linux",
+            "os.version": "7.0.0-38-generic"
+          },
+          "27": {
+            "java.runtime.version": "27.0.1.1+4",
+            "java.specification.version": "27",
+            "java.vendor": "Eclipse Adoptium",
+            "java.version": "27.0.1.1",
+            "java.vm.name": "OpenJDK 64-Bit Server VM",
+            "java.vm.version": "27.0.1.1+4",
+            "os.arch": "amd64",
+            "os.name": "Linux",
+            "os.version": "7.0.0-38-generic"
+          }
+        },
+        "runner_source_sha256": "b3f47dabc4b90216a2cbd57fcaac9f86902441bf4be6e44e62d047c7e5d9dff4",
+        "cpu_model": "AMD Ryzen 9 9950X3D 16-Core Processor"
+      },
+      "case_count": 160,
+      "first_run_utc": "2026-12-22T22:10:08.573933+00:00",
+      "last_run_utc": "2026-12-22T22:28:53.127650+00:00"
+    }
+  }
+}

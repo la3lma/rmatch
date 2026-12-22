@@ -1,0 +1,89 @@
+{
+  "artifacts": [
+    {
+      "name": "rmatch-parent-2.0.0.pom",
+      "http_status": 200,
+      "sha256": "9e35911840010d7b184189392ed2f5e46334f2bdd5546d629cc1647164680e4f",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch-parent/2.0.0/rmatch-parent-2.0.0.pom"
+    },
+    {
+      "name": "rmatch-2.0.0.pom",
+      "http_status": 200,
+      "sha256": "5d58e991ddd5b993954b1683909bb125b1ec752153b2a515f8a021cb4c3433cb",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0.pom"
+    },
+    {
+      "name": "rmatch-2.0.0.jar",
+      "http_status": 200,
+      "sha256": "2981b95622fc0acea718db71823db3bf4fba983fe99bdf1546308fa60b1c95ba",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0.jar"
+    },
+    {
+      "name": "rmatch-2.0.0-sources.jar",
+      "http_status": 200,
+      "sha256": "388b3ed7794e3b9c1f76cb0ec66ff148296917bcb41b9b0b30baa410f742ae54",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0-sources.jar"
+    },
+    {
+      "name": "rmatch-2.0.0-javadoc.jar",
+      "http_status": 200,
+      "sha256": "0d9b0fc508e63f3189768824cde738f1bb2750ca5fe553779e26844632cb9f5d",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0-javadoc.jar"
+    },
+    {
+      "name": "rmatch-parent-2.0.0.pom.asc",
+      "http_status": 200,
+      "sha256": "a3384f906cdf4b0d06369ce701dc7c8ed7bc7ef12366b7c4d5e6e74b2435b725",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch-parent/2.0.0/rmatch-parent-2.0.0.pom.asc"
+    },
+    {
+      "name": "rmatch-2.0.0.pom.asc",
+      "http_status": 200,
+      "sha256": "35a9bd58396e4dd5ff6fc4b65a67cfded8e46d96a5c4a54bf4eb1d234515e998",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0.pom.asc"
+    },
+    {
+      "name": "rmatch-2.0.0.jar.asc",
+      "http_status": 200,
+      "sha256": "d8411a5723bdaea0d90e399f6980207507988db9bd6153abc6d5e6be4cb2b52e",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0.jar.asc"
+    },
+    {
+      "name": "rmatch-2.0.0-sources.jar.asc",
+      "http_status": 200,
+      "sha256": "a61a6a234d6a693e1b9d4dd894a1595523d407220b1020471703ed932e27dbc9",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0-sources.jar.asc"
+    },
+    {
+      "name": "rmatch-2.0.0-javadoc.jar.asc",
+      "http_status": 200,
+      "sha256": "a22076853e67a9e48e70deb967a45c72c812cbe7106eda2430546f0b63d66f0f",
+      "matches_signed_local_artifact": true,
+      "url": "https://repo.maven.apache.org/maven2/no/rmz/rmatch/2.0.0/rmatch-2.0.0-javadoc.jar.asc"
+    }
+  ],
+  "public_signatures_verified": true,
+  "metadata": [
+    {
+      "artifactId": "rmatch",
+      "latest": "2.0.0",
+      "release": "2.0.0",
+      "contains_2_0_0": true
+    },
+    {
+      "artifactId": "rmatch-parent",
+      "latest": "2.0.0",
+      "release": "2.0.0",
+      "contains_2_0_0": true
+    }
+  ]
+}

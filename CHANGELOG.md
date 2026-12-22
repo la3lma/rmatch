@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.1-SNAPSHOT - Unreleased
+
+- Refresh build-plugin dependencies with security fixes, keeping the library
+  free of third-party runtime dependencies.
+- Update and immutably pin GitHub Actions, narrow checkout token persistence
+  and CI permissions, and remove unused Maven release tooling.
+- Keep the stable 2.0.0 public API and implementation unchanged.
+
 ## 2.0.0 - 2026-12-22
 
 - Promote `2.0.0-RC1` to the first stable Java release after the public

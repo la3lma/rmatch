@@ -1,0 +1,35 @@
+{
+  "queried_utc": "2026-12-22T22:21:15.826728+00:00",
+  "scanned_component_versions": 353,
+  "configured_plugins": [
+    "com.github.spotbugs:spotbugs-maven-plugin",
+    "com.spotify.fmt:fmt-maven-plugin",
+    "org.apache.maven.plugins:maven-assembly-plugin",
+    "org.apache.maven.plugins:maven-checkstyle-plugin",
+    "org.apache.maven.plugins:maven-clean-plugin",
+    "org.apache.maven.plugins:maven-compiler-plugin",
+    "org.apache.maven.plugins:maven-dependency-plugin",
+    "org.apache.maven.plugins:maven-deploy-plugin",
+    "org.apache.maven.plugins:maven-enforcer-plugin",
+    "org.apache.maven.plugins:maven-gpg-plugin",
+    "org.apache.maven.plugins:maven-install-plugin",
+    "org.apache.maven.plugins:maven-jar-plugin",
+    "org.apache.maven.plugins:maven-javadoc-plugin",
+    "org.apache.maven.plugins:maven-resources-plugin",
+    "org.apache.maven.plugins:maven-shade-plugin",
+    "org.apache.maven.plugins:maven-source-plugin",
+    "org.apache.maven.plugins:maven-surefire-plugin",
+    "org.codehaus.mojo:exec-maven-plugin",
+    "org.jacoco:jacoco-maven-plugin",
+    "org.sonatype.central:central-publishing-maven-plugin"
+  ],
+  "configured_findings": [],
+  "implicit_maven_default_affected_versions": 5,
+  "includes": [
+    "project/test dependencies",
+    "configured plugins including coverage and Central profiles",
+    "formatter dependency closure",
+    "Maven 3.10.3 bundled libraries"
+  ],
+  "baseline_configured_or_runtime_affected_versions": 27
+}

@@ -45,11 +45,11 @@ main-local: test ## [main] Run the main processing path locally, without Docker
 main-docker: perf-docker-smoke ## [main] Run the main processing path in Docker
 
 build: ## [core] Build project artifacts (skip tests)
-	$(MVN) -q -B spotless:apply
+	$(MVN) -q -B fmt:format
 	$(MVN) -U -q -B -DskipTests -Dspotbugs.skip=true package
 
 test: ## [core] Run full verify build
-	$(MVN) -q -B spotless:apply
+	$(MVN) -q -B fmt:format
 	$(MVN) -q -B verify
 
 clean: ## [core] Remove all Maven build artifacts from the repository
@@ -59,11 +59,11 @@ clean: ## [core] Remove all Maven build artifacts from the repository
 profile: ## [perf-local] Run async-profiler capture locally (default 30s)
 	DUR=30; scripts/profile_async_profiler.sh $$DUR
 
-fmt: ## [core] Apply code formatting (spotless)
-	$(MVN) -q -B spotless:apply
+fmt: ## [core] Apply Google Java formatting
+	$(MVN) -q -B fmt:format
 
-spotless: ## [core] Apply spotless formatting
-	$(MVN) -q -B spotless:apply
+spotless: ## [core] Apply formatting (compatibility alias)
+	$(MVN) -q -B fmt:format
 
 spotbugs: ## [core] Run spotbugs checks
 	$(MVN) -q -B spotbugs:check

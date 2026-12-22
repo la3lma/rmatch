@@ -1,0 +1,513 @@
+[
+  {
+    "groupId": "com.fasterxml.jackson.core",
+    "artifactId": "jackson-core",
+    "version": "2.16.1",
+    "origins": [
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-72hv-8253-57qq",
+        "modified": "2026-09-10T03:50:34.318297Z"
+      },
+      {
+        "id": "GHSA-7hhh-6rmp-j9qf",
+        "modified": "2026-10-01T15:30:05.552671Z"
+      },
+      {
+        "id": "GHSA-r7wm-3cxj-wff9",
+        "modified": "2026-10-02T23:15:06.853935Z"
+      }
+    ]
+  },
+  {
+    "groupId": "com.fasterxml.jackson.core",
+    "artifactId": "jackson-databind",
+    "version": "2.16.1",
+    "origins": [
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-3pjw-73gf-8qr5",
+        "modified": "2026-09-10T03:51:10.312389Z"
+      },
+      {
+        "id": "GHSA-5gvw-p9qm-jgwh",
+        "modified": "2026-10-19T19:45:04.650428Z"
+      },
+      {
+        "id": "GHSA-5jmj-h7xm-6q6v",
+        "modified": "2026-09-10T03:51:08.069993Z"
+      },
+      {
+        "id": "GHSA-cxp5-3px4-pw24",
+        "modified": "2026-09-30T15:46:18.051343Z"
+      },
+      {
+        "id": "GHSA-gx83-3vf8-gh7j",
+        "modified": "2026-09-28T21:00:05.608227Z"
+      },
+      {
+        "id": "GHSA-hgj6-7826-r7m5",
+        "modified": "2026-11-10T19:45:35.335928Z"
+      },
+      {
+        "id": "GHSA-j3rv-43j4-c7qm",
+        "modified": "2026-10-28T10:56:49.472327Z"
+      },
+      {
+        "id": "GHSA-q4xh-88c3-wmh7",
+        "modified": "2026-09-28T20:30:05.315085Z"
+      },
+      {
+        "id": "GHSA-rmj7-2vxq-3g9f",
+        "modified": "2026-09-11T15:45:08.499771Z"
+      },
+      {
+        "id": "GHSA-vvgp-rfg2-7rr6",
+        "modified": "2026-09-28T20:30:05.324367Z"
+      },
+      {
+        "id": "GHSA-wjgm-6hv5-3cvf",
+        "modified": "2026-09-28T20:30:05.331167Z"
+      },
+      {
+        "id": "GHSA-wv8q-qhhj-9h54",
+        "modified": "2026-09-30T15:46:18.451708Z"
+      }
+    ]
+  },
+  {
+    "groupId": "com.google.guava",
+    "artifactId": "guava",
+    "version": "31.0.1-jre",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-5mg8-w23w-74h3",
+        "modified": "2026-09-10T03:49:26.651391Z"
+      },
+      {
+        "id": "GHSA-7g45-4rm6-3mm3",
+        "modified": "2026-09-10T03:49:53.859811Z"
+      },
+      {
+        "id": "GHSA-xxph-c9ww-hj94",
+        "modified": "2026-12-01T16:30:34.141113Z"
+      }
+    ]
+  },
+  {
+    "groupId": "com.google.guava",
+    "artifactId": "guava",
+    "version": "32.1.0-jre",
+    "origins": [
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-xxph-c9ww-hj94",
+        "modified": "2026-12-01T16:30:34.141113Z"
+      }
+    ]
+  },
+  {
+    "groupId": "com.google.guava",
+    "artifactId": "guava",
+    "version": "32.1.3-jre",
+    "origins": [
+      "formatter-provisioning:google-java-format:1.28.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-xxph-c9ww-hj94",
+        "modified": "2026-12-01T16:30:34.141113Z"
+      }
+    ]
+  },
+  {
+    "groupId": "com.google.guava",
+    "artifactId": "guava",
+    "version": "33.5.0-jre",
+    "origins": [
+      "maven-runtime:guava-33.5.0-jre.jar"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-xxph-c9ww-hj94",
+        "modified": "2026-12-01T16:30:34.141113Z"
+      }
+    ]
+  },
+  {
+    "groupId": "commons-beanutils",
+    "artifactId": "commons-beanutils",
+    "version": "1.9.4",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
+      "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+      "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-wxr5-93ph-8wr9",
+        "modified": "2026-09-10T03:50:24.755642Z"
+      }
+    ]
+  },
+  {
+    "groupId": "commons-io",
+    "artifactId": "commons-io",
+    "version": "2.11.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.15.0",
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-78wr-2p64-hpwj",
+        "modified": "2026-09-10T03:50:19.619589Z"
+      }
+    ]
+  },
+  {
+    "groupId": "io.airlift",
+    "artifactId": "aircompressor",
+    "version": "0.27",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
+      "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.0",
+      "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+      "plugin:org.apache.maven.plugins:maven-source-plugin:3.4.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-vx9q-rhv9-3jvg",
+        "modified": "2026-09-10T03:50:32.261397Z"
+      }
+    ]
+  },
+  {
+    "groupId": "net.i2p.crypto",
+    "artifactId": "eddsa",
+    "version": "0.3.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-p53j-g8pw-4w5f",
+        "modified": "2026-09-10T03:49:48.504055Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.commons",
+    "artifactId": "commons-lang3",
+    "version": "3.12.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-j288-q9x7-2f5v",
+        "modified": "2026-09-10T03:50:26.176912Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.commons",
+    "artifactId": "commons-lang3",
+    "version": "3.17.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-j288-q9x7-2f5v",
+        "modified": "2026-09-10T03:50:26.176912Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.httpcomponents.client5",
+    "artifactId": "httpclient5",
+    "version": "5.3.1",
+    "origins": [
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-hjcp-jmpx-g3qm",
+        "modified": "2026-09-10T03:50:12.358752Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.httpcomponents.core5",
+    "artifactId": "httpcore5",
+    "version": "5.2.4",
+    "origins": [
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-hf6x-8p5f-cgmf",
+        "modified": "2026-09-10T03:50:52.486045Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.httpcomponents.core5",
+    "artifactId": "httpcore5-h2",
+    "version": "5.2.4",
+    "origins": [
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-v3jc-474w-2wm6",
+        "modified": "2026-09-10T03:51:12.247227Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.sshd",
+    "artifactId": "sshd-common",
+    "version": "2.7.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-2326-hx7g-3m9r",
+        "modified": "2026-09-10T03:50:17.265389Z"
+      },
+      {
+        "id": "GHSA-fhw8-8j55-vwgq",
+        "modified": "2024-02-16T08:13:30.681636Z"
+      },
+      {
+        "id": "GHSA-mjmq-gwgm-5qhm",
+        "modified": "2026-09-10T03:50:02.653103Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.sshd",
+    "artifactId": "sshd-core",
+    "version": "2.7.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-fhw8-8j55-vwgq",
+        "modified": "2024-02-16T08:13:30.681636Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.apache.sshd",
+    "artifactId": "sshd-sftp",
+    "version": "2.7.0",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-mjmq-gwgm-5qhm",
+        "modified": "2026-09-10T03:50:02.653103Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.bouncycastle",
+    "artifactId": "bcpg-jdk18on",
+    "version": "1.81",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-cj8j-37rh-8475",
+        "modified": "2026-09-10T03:50:44.136521Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.bouncycastle",
+    "artifactId": "bcprov-jdk18on",
+    "version": "1.81",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-574f-3g2m-x479",
+        "modified": "2026-09-24T15:30:06.452617Z"
+      },
+      {
+        "id": "GHSA-9pwp-9qqc-pr26",
+        "modified": "2026-09-18T17:45:06.105254Z"
+      },
+      {
+        "id": "GHSA-c3fc-8qff-9hwx",
+        "modified": "2026-11-04T03:30:50.055788Z"
+      },
+      {
+        "id": "GHSA-p93r-85wp-75v3",
+        "modified": "2026-11-04T03:30:49.735916Z"
+      },
+      {
+        "id": "GHSA-qp49-qgx5-5m26",
+        "modified": "2026-09-18T17:45:06.096277Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.codehaus.plexus",
+    "artifactId": "plexus-utils",
+    "version": "3.0.24",
+    "origins": [
+      "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.codehaus.plexus",
+    "artifactId": "plexus-utils",
+    "version": "3.5.1",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
+      "plugin:org.sonatype.central:central-publishing-maven-plugin:0.11.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.codehaus.plexus",
+    "artifactId": "plexus-utils",
+    "version": "3.6.0",
+    "origins": [
+      "maven-runtime:plexus-utils-3.6.0.jar",
+      "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8",
+      "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0",
+      "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.codehaus.plexus",
+    "artifactId": "plexus-utils",
+    "version": "4.0.1",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
+      "plugin:org.apache.maven.plugins:maven-deploy-plugin:3.1.4",
+      "plugin:org.apache.maven.plugins:maven-install-plugin:3.1.4"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.codehaus.plexus",
+    "artifactId": "plexus-utils",
+    "version": "4.0.2",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
+      "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.15.0",
+      "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.0",
+      "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+      "plugin:org.apache.maven.plugins:maven-source-plugin:3.4.0"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-6fmv-xxpf-w3cw",
+        "modified": "2026-09-10T03:50:37.828087Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.eclipse.jgit",
+    "artifactId": "org.eclipse.jgit",
+    "version": "5.13.1.202206130422-r",
+    "origins": [
+      "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-3p86-9955-h393",
+        "modified": "2026-09-10T03:50:03.242975Z"
+      },
+      {
+        "id": "GHSA-vrpq-qp53-qv56",
+        "modified": "2026-09-10T03:50:24.825531Z"
+      }
+    ]
+  },
+  {
+    "groupId": "org.iq80.snappy",
+    "artifactId": "snappy",
+    "version": "0.4",
+    "origins": [
+      "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.3.0",
+      "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
+      "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+    ],
+    "configured_or_runtime": true,
+    "advisories": [
+      {
+        "id": "GHSA-8wh2-6qhj-h7j9",
+        "modified": "2026-09-10T03:50:15.013963Z"
+      }
+    ]
+  }
+]

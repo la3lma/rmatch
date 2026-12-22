@@ -1,0 +1,11 @@
+{
+  "baseline_sha256": "2981b95622fc0acea718db71823db3bf4fba983fe99bdf1546308fa60b1c95ba",
+  "candidate_sha256": "eb7a55709e7ca1233540a8cbe48423041ebea8f7f0b9afbf9dcec3133d4d5399",
+  "compared_implementation_classes": 79,
+  "changed": [],
+  "excluded": [
+    "module-info.class"
+  ],
+  "source_commit": "1db9ac636b2db3022a52dce9ed8b831c5dd032ab",
+  "benchmarked_candidate_sha256": "1e02d992ebbbfd4cd50faad2969c4240037ab1cd95c33be3eb59f11c8c1c3160"
+}

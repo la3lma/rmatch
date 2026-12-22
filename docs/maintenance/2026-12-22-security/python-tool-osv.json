@@ -1,0 +1,26 @@
+{
+  "queries": [
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "defusedxml"
+      },
+      "version": "0.7.1"
+    },
+    {
+      "package": {
+        "ecosystem": "PyPI",
+        "name": "certifi"
+      },
+      "version": "2026.11.20"
+    }
+  ],
+  "response": {
+    "results": [
+      {},
+      {}
+    ]
+  },
+  "queried_utc": "2026-12-22T22:53:55.321558+00:00",
+  "source": "https://api.osv.dev/v1/querybatch"
+}
