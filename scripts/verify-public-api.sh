@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
-BASELINE="$ROOT/docs/api/2.0.0-RC1-public-api.txt"
+BASELINE="$ROOT/docs/api/2.0.0-public-api.txt"
 VERSION=$(sed -n 's:.*<version>\([^<]*\)</version>.*:\1:p' "$ROOT/pom.xml" | head -n 1)
 JAR="$ROOT/rmatch/target/rmatch-$VERSION.jar"
 ACTUAL=$(mktemp "${TMPDIR:-/tmp}/rmatch-public-api.XXXXXX")
@@ -26,7 +26,7 @@ for class in "${classes[@]}"; do
 done >"$ACTUAL"
 
 if ! diff -u "$BASELINE" "$ACTUAL"; then
-  echo "Public API differs from the reviewed 2.0.0-RC1 baseline." >&2
+  echo "Public API differs from the stable 2.0.0 baseline." >&2
   echo "Review the change; update the baseline only when it is intentional." >&2
   exit 1
 fi

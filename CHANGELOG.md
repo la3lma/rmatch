@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.0.0 - 2026-12-22
+
+- Promote `2.0.0-RC1` to the first stable Java release after the public
+  feedback period, with no library source or public API changes.
+- Fix mapper tests that assumed shared node ID `999` was unused; this changes
+  only test isolation, not the published library.
+- Isolate benchmark test classes in fresh JVMs and close corpus-test matchers
+  so memory checks exclude heap retained by unrelated tests.
+- Establish the semantic-versioning compatibility baseline for the exported
+  `no.rmz.rmatch` API and documented syntax and matching behavior.
+- Require Java 21 or newer; retain zero third-party runtime dependencies.
+- Update dependency examples and release documentation for `no.rmz:rmatch:2.0.0`.
+- Keep workload-aware automatic parallelism research in issue #300 as
+  post-release work; applications can choose explicit parallelism today.
+
 ## 2.0.0-RC1 - 2026-07-13
 
 - Cut the first public 2.0 release candidate after publishing `1.9.6`.
