@@ -70,6 +70,27 @@ jobs:
       - name: Full build and test suite
         run: ./mvnw -B clean verify
 
+      - name: Require committed Java formatting
+        run: git diff --exit-code -- '*.java'
+
+      - name: Record resolved dependency graphs
+        if: matrix.java == '21'
+        run: |
+          ./mvnw -B -N -Pcentral-release -Dgpg.skip=true dependency:resolve-plugins \
+            -DoutputFile=target/plugin-dependencies.txt
+          ./mvnw -B -pl rmatch dependency:tree -DoutputType=json \
+            -DoutputFile=target/project-dependencies.json
+
+      - name: Upload dependency inventory
+        if: matrix.java == '21'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: dependency-inventory
+          path: |
+            target/plugin-dependencies.txt
+            rmatch/target/project-dependencies.json
+          retention-days: 14
+
       - name: Upload surefire reports on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

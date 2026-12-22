@@ -13,7 +13,7 @@ receipts, never by plausibility.
 ```
 
 Java 21 is the published baseline; CI verifies on 21 and a current JDK.
-Code style is Google Java Format, enforced by Google Java Format — run
+Code style is Google Java Format, enforced by `fmt-maven-plugin` — run
 `./mvnw fmt:format` before committing and there is nothing to argue
 about.
 
