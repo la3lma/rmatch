@@ -57,7 +57,14 @@ formatter integration. All 79 implementation class files remain byte-for-byte
 identical to the published 2.0.0 artifact, including the benchmarked security
 candidate. Java source and the stable public API are unchanged. Coverage,
 strict unsigned Central-profile packaging, Java 21/25 CI, and the Apple/agogo
-measurements are recorded with the pull request before integration.
+measurements passed. All 320 measured JVM cases returned the expected counts;
+security-candidate aggregate throughput ratios are 0.999 on Apple and 0.995 on
+agogo, within observed fork variation. The implementation classes are identical.
+See [the complete measurements](2026-12-22-performance/report.md).
+
+The existing Codacy security workflow had been automatically disabled by GitHub
+for inactivity. It was re-enabled with its existing permissions; no new grant
+was created. The final pull-request run verifies the updated action lane.
 
 ## Repeating the audit
 

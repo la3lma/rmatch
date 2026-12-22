@@ -1,0 +1,14 @@
+{
+  "workflow_id": 56280237,
+  "path": ".github/workflows/codacy.yml",
+  "previous_state": "disabled_inactivity",
+  "verified_state": "active",
+  "verified_utc": "2026-12-22T22:46:41.358032+00:00",
+  "action": "Re-enable existing automatically disabled security monitoring workflow",
+  "permissions_changed": false,
+  "job_permissions": {
+    "contents": "read",
+    "security-events": "write"
+  },
+  "new_access_grants": []
+}

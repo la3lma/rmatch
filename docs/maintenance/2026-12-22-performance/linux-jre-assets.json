@@ -1,0 +1,23 @@
+[
+  {
+    "version": 21,
+    "name": "OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+    "url": "https://github.com/adoptium/temurin21-binaries/releases/download/jdk-21.0.13.1%2B2/OpenJDK21U-jre_x64_linux_hotspot_21.0.13.1_2.tar.gz",
+    "sha256": "18f44fab9065217f3ba61d0eef8a7b5f3c3713aa7293001b0d4ac10ede3850f0",
+    "bytes": 52190567
+  },
+  {
+    "version": 25,
+    "name": "OpenJDK25U-jre_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+    "url": "https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jre_x64_linux_hotspot_25.0.5.1_2.tar.gz",
+    "sha256": "2edef9e4f81ec5ee426d023336d4cfbd7b4644e99884e7a73a6a867b70b17acf",
+    "bytes": 61751939
+  },
+  {
+    "version": 27,
+    "name": "OpenJDK27U-jre_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+    "url": "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jre_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+    "sha256": "9e15835ca3451a0089aac2c3667c009bc2743b9cb15030a14c6f5ec05f8d5aaf",
+    "bytes": 62147203
+  }
+]
