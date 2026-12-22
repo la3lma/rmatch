@@ -11,8 +11,8 @@ import json
 from pathlib import Path
 import re
 import ssl
-import urllib.request
-import xml.etree.ElementTree as ET
+from http.client import HTTPSConnection
+import defusedxml.ElementTree as ET
 import zipfile
 
 ap = argparse.ArgumentParser(description=__doc__)
@@ -43,7 +43,7 @@ configured = set()
 ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
 for p in args.pom:
     track(p)
-    for n in ET.parse(p).findall('.//m:plugin', ns):
+    for n in ET.parse(p, forbid_dtd=True, forbid_entities=True, forbid_external=True).findall('.//m:plugin', ns):
         configured.add(n.findtext('m:groupId', default='org.apache.maven.plugins', namespaces=ns) + ':' + n.findtext('m:artifactId', namespaces=ns))
 track(args.plugins)
 plugin = None
@@ -89,14 +89,22 @@ if args.extra_components:
         add(entry['groupId'], entry['artifactId'], entry['version'], entry['origin'])
 keys = sorted(components)
 queries = [{'package': {'ecosystem': 'Maven', 'name': g + ':' + a}, 'version': v} for g,a,v in keys]
-request = urllib.request.Request('https://api.osv.dev/v1/querybatch', data=json.dumps({'queries':queries}).encode(), headers={'Content-Type':'application/json'})
 try:
     import certifi
     context = ssl.create_default_context(cafile=certifi.where())
 except ImportError:
     context = ssl.create_default_context()
-with urllib.request.urlopen(request, context=context, timeout=90) as response:
+context.set_alpn_protocols(['http/1.1'])
+connection = HTTPSConnection('api.osv.dev', timeout=90, context=context)
+try:
+    connection.request('POST', '/v1/querybatch', body=json.dumps({'queries':queries}).encode(),
+                       headers={'Content-Type':'application/json'})
+    response = connection.getresponse()
+    if response.status != 200:
+        raise RuntimeError('OSV query failed with HTTP status ' + str(response.status))
     result = json.load(response)
+finally:
+    connection.close()
 assert len(result['results']) == len(keys)
 rows=[]
 for key, r in zip(keys, result['results']):

@@ -51,3 +51,6 @@ docs/proposals/*/build/
 **/hs_err_pid*.log
 **/hs_err_pid*.jfr
 target
+
+# Optional dependency-audit environment
+.venv/
