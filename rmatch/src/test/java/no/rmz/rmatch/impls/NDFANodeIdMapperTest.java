@@ -26,6 +26,9 @@ import org.junit.jupiter.api.Test;
 /** Unit tests for NDFANodeIdMapper class. */
 public class NDFANodeIdMapperTest {
 
+  // Production nodes use positive counter IDs; 999 may already exist in the singleton.
+  private static final int UNREGISTERED_NODE_ID = -1;
+
   private NDFANodeIdMapper mapper;
   private NDFANode node1, node2, node3;
 
@@ -58,7 +61,7 @@ public class NDFANodeIdMapperTest {
     mapper.registerNode(node1);
 
     assertEquals(node1, mapper.getNodeById(100));
-    assertNull(mapper.getNodeById(999));
+    assertNull(mapper.getNodeById(UNREGISTERED_NODE_ID));
   }
 
   @Test
@@ -78,7 +81,7 @@ public class NDFANodeIdMapperTest {
     assertEquals(node1, mapper.getNodeById(100));
     assertEquals(node2, mapper.getNodeById(200));
     assertEquals(node3, mapper.getNodeById(300));
-    assertNull(mapper.getNodeById(999));
+    assertNull(mapper.getNodeById(UNREGISTERED_NODE_ID));
   }
 
   @Test
@@ -132,7 +135,7 @@ public class NDFANodeIdMapperTest {
     assertEquals(node2, mapper.getNodeById(200));
     assertEquals(node1, mapper.getNodeById(100)); // Should still be there
 
-    assertNull(mapper.getNodeById(999)); // Non-existent ID
+    assertNull(mapper.getNodeById(UNREGISTERED_NODE_ID)); // Non-existent ID
   }
 
   @Test

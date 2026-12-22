@@ -4,6 +4,8 @@
 
 - Promote `2.0.0-RC1` to the first stable Java release after the public
   feedback period, with no library source or public API changes.
+- Fix mapper tests that assumed shared node ID `999` was unused; this changes
+  only test isolation, not the published library.
 - Establish the semantic-versioning compatibility baseline for the exported
   `no.rmz.rmatch` API and documented syntax and matching behavior.
 - Require Java 21 or newer; retain zero third-party runtime dependencies.

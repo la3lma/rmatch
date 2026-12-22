@@ -196,6 +196,11 @@ tests, and build configuration are unchanged from published
 <li><label><input type="checkbox" checked="" />Set release versions,
 final release notes, README examples, and the stable public API baseline
 to <code>2.0.0</code>.</label></li>
+<li><label><input type="checkbox" checked="" />Correct a test-order
+dependency in <code>NDFANodeIdMapperTest</code>: use an unregistered
+negative ID instead of assuming shared ID <code>999</code> is unused.
+Published implementation classes remain byte-for-byte identical to
+RC1.</label></li>
 <li><label><input type="checkbox" />Run full functional and
 static-analysis verification on Java 21 and 25.</label></li>
 <li><label><input type="checkbox" />Verify the stable public API and
