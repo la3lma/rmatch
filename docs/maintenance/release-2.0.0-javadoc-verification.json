@@ -1,0 +1,29 @@
+{
+  "verified_utc": "2026-12-22T22:36:58.258077+00:00",
+  "checks": [
+    {
+      "path": "index.html",
+      "url": "https://javadoc.io/static/no.rmz/rmatch/2.0.0/index.html",
+      "sha256": "5f6e54bea4fb0c5ad5ff154896b0f42ecef54b37354f78d418a6d41fbf61e2f2",
+      "matches_signed_javadoc_jar": true
+    },
+    {
+      "path": "element-list",
+      "url": "https://javadoc.io/static/no.rmz/rmatch/2.0.0/element-list",
+      "sha256": "c590ff574de84af43aeae2908223f44a769a93cdab19cb97703114bfe65665c3",
+      "matches_signed_javadoc_jar": true
+    },
+    {
+      "path": "no.rmz.rmatch/no/rmz/rmatch/package-summary.html",
+      "url": "https://javadoc.io/static/no.rmz/rmatch/2.0.0/no.rmz.rmatch/no/rmz/rmatch/package-summary.html",
+      "sha256": "897006adce5d469056c62e99f771610b8a803ca440ed097cfda3356c3a53fea3",
+      "matches_signed_javadoc_jar": true
+    },
+    {
+      "path": "no.rmz.rmatch/no/rmz/rmatch/RMatch.html",
+      "url": "https://javadoc.io/static/no.rmz/rmatch/2.0.0/no.rmz.rmatch/no/rmz/rmatch/RMatch.html",
+      "sha256": "14a82310809958eb0ab7f2bfa95b58864407c9e793009b5d5452aba2997b6b44",
+      "matches_signed_javadoc_jar": true
+    }
+  ]
+}

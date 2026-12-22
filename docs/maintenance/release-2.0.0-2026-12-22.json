@@ -32,5 +32,7 @@
     "classpath",
     "JPMS"
   ],
-  "javadoc_io_status": "indexing; public Javadoc JAR already verified from Central"
+  "javadoc_io_status": "available; four public pages match signed Javadoc JAR exactly",
+  "javadoc_io_url": "https://javadoc.io/doc/no.rmz/rmatch/2.0.0/",
+  "javadoc_io_verification": "release-2.0.0-javadoc-verification.json"
 }

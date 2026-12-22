@@ -57,18 +57,29 @@ formatter integration. All 79 implementation class files remain byte-for-byte
 identical to the published 2.0.0 artifact, including the benchmarked security
 candidate. Java source and the stable public API are unchanged. Coverage,
 strict unsigned Central-profile packaging, Java 21/25 CI, and the Apple/agogo
-measurements are recorded with the pull request before integration.
+measurements passed. All 320 measured JVM cases returned the expected counts;
+security-candidate aggregate throughput ratios are 0.999 on Apple and 0.995 on
+agogo, within observed fork variation. The implementation classes are identical.
+See [the complete measurements](2026-12-22-performance/report.md).
+
+The existing Codacy security workflow had been automatically disabled by GitHub
+for inactivity. It was re-enabled with its existing permissions; no new grant
+was created. The final pull-request run verifies the updated action lane.
 
 ## Repeating the audit
 
-Collect from a clean checkout with the wrapper:
+Install the hash-locked optional Python audit tools in a local virtual
+environment, then collect from a clean checkout with the wrapper:
 
 ```bash
+python3 -m venv .venv/audit
+.venv/audit/bin/python -m pip install --require-hashes --only-binary=:all: \
+  -r scripts/requirements-audit.txt
 ./mvnw -B -N -Pcentral-release,coverage -Dgpg.skip=true \
   dependency:resolve-plugins -DoutputFile=target/plugin-dependencies.txt
 ./mvnw -B -pl rmatch dependency:tree -DoutputType=json \
   -DoutputFile=target/project-dependencies.json
-python3 scripts/audit-resolved-dependencies.py \
+.venv/audit/bin/python scripts/audit-resolved-dependencies.py \
   --plugins target/plugin-dependencies.txt \
   --project-tree rmatch/target/project-dependencies.json \
   --pom pom.xml --pom rmatch/pom.xml --pom rmatch-tester/pom.xml \
@@ -81,6 +92,9 @@ The script refuses missing configured plugins, incomplete Maven distributions,
 unidentified jars, checksum mismatches, and paginated OSV results. The extra
 Maven metadata identifies jars without embedded coordinates by exact hashes,
 independently checked against the corresponding Maven Central artifacts.
+The helper rejects DTD/entity-bearing XML through `defusedxml` and sends its OSV
+query to a fixed HTTPS host and path. Its hash-locked Python dependencies were
+separately checked against OSV’s PyPI database with no advisory matches.
 
 ## Evidence
 

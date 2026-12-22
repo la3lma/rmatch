@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "purpose": "Dependency security updates and Java runtime assessment; no regex-engine optimization experiments",
+  "harness_commit": "1008135532247c0250fc49c353c2f3351cc13310",
+  "runner_source_sha256": "b3f47dabc4b90216a2cbd57fcaac9f86902441bf4be6e44e62d047c7e5d9dff4",
+  "forks": 5,
+  "warmups": 5,
+  "samples": 9,
+  "modes": [
+    "single",
+    "4"
+  ],
+  "jvm_options": [
+    "-Xms512m",
+    "-Xmx2g",
+    "-XX:+UseG1GC",
+    "-XX:ActiveProcessorCount=4",
+    "-Duser.language=en",
+    "-Duser.country=US"
+  ],
+  "artifacts": {
+    "release": "2981b95622fc0acea718db71823db3bf4fba983fe99bdf1546308fa60b1c95ba",
+    "security": "1e02d992ebbbfd4cd50faad2969c4240037ab1cd95c33be3eb59f11c8c1c3160"
+  },
+  "scenarios": [
+    {
+      "id": "diverse-literals-1000-8m",
+      "expected_matches": 4000,
+      "pattern_count": 1000,
+      "corpus_bytes": 8388608,
+      "files": {
+        "patterns.tsv": {
+          "bytes": 27893,
+          "sha256": "ede0afa4d6dd9b41e5f45b8d55acaf257ebd4cbbdea8459b3db06910179550d5"
+        },
+        "corpus.bin": {
+          "bytes": 8388608,
+          "sha256": "ad98437edc2ee52fd72a110b4556dd5e7ba53a08593b7542205c22f4b014499b"
+        }
+      }
+    },
+    {
+      "id": "diverse-literals-10000-50m",
+      "expected_matches": 20000,
+      "pattern_count": 10000,
+      "corpus_bytes": 52428800,
+      "files": {
+        "patterns.tsv": {
+          "bytes": 288894,
+          "sha256": "ce94f5d6809ee80a3ea6cfe0fa9b671ee9af2eac3b969d8480626233437d2ecb"
+        },
+        "corpus.bin": {
+          "bytes": 52428800,
+          "sha256": "6c672cc89036e9a92ebdc920086aaebee6b5bfc1e591a384a0b19a48b3b2a015"
+        }
+      }
+    },
+    {
+      "id": "mixed-regex-1000-8m",
+      "expected_matches": 2000,
+      "pattern_count": 1000,
+      "corpus_bytes": 8388608,
+      "files": {
+        "patterns.tsv": {
+          "bytes": 26893,
+          "sha256": "b8f890e9936b52b9e6fe65b1c7f731bff6073eeb86aa9c73f5d032af9180e0af"
+        },
+        "corpus.bin": {
+          "bytes": 8388608,
+          "sha256": "f79a19a8f58e2321a5d018a3bdddf7e18c44302982a47250f243f22f83a8f33a"
+        }
+      }
+    },
+    {
+      "id": "mixed-regex-10000-50m",
+      "expected_matches": 10000,
+      "pattern_count": 10000,
+      "corpus_bytes": 52428800,
+      "files": {
+        "patterns.tsv": {
+          "bytes": 278894,
+          "sha256": "409d2d1718936d782d7548b8e13dc686b6a4e01d2c266287310c29fddf4e333d"
+        },
+        "corpus.bin": {
+          "bytes": 52428800,
+          "sha256": "064400914de51f71560baf45471eadb344b3739ff924808e702bdf56386bc04a"
+        }
+      }
+    }
+  ],
+  "configurations": [
+    {
+      "id": "release-jdk21",
+      "artifact": "release",
+      "jdk": 21
+    },
+    {
+      "id": "security-jdk21",
+      "artifact": "security",
+      "jdk": 21
+    },
+    {
+      "id": "security-jdk25",
+      "artifact": "security",
+      "jdk": 25
+    },
+    {
+      "id": "security-jdk27",
+      "artifact": "security",
+      "jdk": 27
+    }
+  ],
+  "security_source_commit": "a2f9bf83737ed387ef791dda8d591d0d41939ad5",
+  "release_source_commit": "b818f5cc3b3bd027ba89b29f2b8db8b159e14425",
+  "implementation_class_comparison": {
+    "compared": 79,
+    "changed": 0
+  },
+  "linux_cpu_affinity": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "harness_files": {
+    "run_campaign.py": "500c03a6c632d97ba98d6576e57a925bdacdbccb90651c0f647a394884e5955b",
+    "source/RMatchRunner.java": "b3f47dabc4b90216a2cbd57fcaac9f86902441bf4be6e44e62d047c7e5d9dff4",
+    "classes/no/rmz/benchmarks/RMatchRunner.class": "745073fd19d26f3cd8f411a220863fa84d44c93e14c28072bee0c5080a22342b"
+  }
+}
