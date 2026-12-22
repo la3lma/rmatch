@@ -179,6 +179,43 @@
 <p>This is the broad pre-2.0 checklist. It is intentionally
 over-inclusive: assume items here should be completed unless they are
 explicitly removed before the 2.0 release lane starts.</p>
+<h2 id="final-2.0.0-release-run-2026-12-22">Final 2.0.0 Release Run —
+2026-12-22</h2>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" />Confirm the user
+requested final <code>2.0.0</code> publication.</label></li>
+<li><label><input type="checkbox" checked="" />Start a clean release
+worktree at <code>585cd2b3</code>, current
+<code>origin/main</code>.</label></li>
+<li><label><input type="checkbox" checked="" />Confirm no open PRs or
+new release-blocking feedback; issue #300 remains post-release
+parallelism research.</label></li>
+<li><label><input type="checkbox" checked="" />Confirm library source,
+tests, and build configuration are unchanged from published
+<code>2.0.0-RC1</code> before the release version update.</label></li>
+<li><label><input type="checkbox" checked="" />Set release versions,
+final release notes, README examples, and the stable public API baseline
+to <code>2.0.0</code>.</label></li>
+<li><label><input type="checkbox" />Run full functional and
+static-analysis verification on Java 21 and 25.</label></li>
+<li><label><input type="checkbox" />Verify the stable public API and
+inspect packaged artifacts and Javadocs.</label></li>
+<li><label><input type="checkbox" />Verify Maven, Gradle, classpath, and
+JPMS consumers of the final artifact.</label></li>
+<li><label><input type="checkbox" />Verify release signatures and upload
+with automatic publication disabled.</label></li>
+<li><label><input type="checkbox" />Inspect Central validation, publish,
+and verify the public artifacts.</label></li>
+<li><label><input type="checkbox" />Tag the exact artifact commit and
+create the final GitHub Release.</label></li>
+<li><label><input type="checkbox" />Advance mainline to
+<code>2.0.1-SNAPSHOT</code>.</label></li>
+</ul>
+<p>The final release promotes RC1 with no matcher source changes. The
+recorded pre-RC performance matrix remains the performance evidence; the
+final artifact comparison and correctness canary will verify that the
+implementation has not changed. Historical unchecked exploratory work
+below is not claimed complete by this release record.</p>
 <h2 id="rc1-gate-status">RC1 Gate Status</h2>
 <p>The RC1 gate is distinct from the broader final-2.0 backlog below. As
 of 2026-07-13, all pre-upload RC1 gates are complete: API and syntax

@@ -10,9 +10,9 @@ where many patterns are registered once and then reused against large corpora,
 for example log scanning, rule matching, and other high-volume multi-pattern
 search tasks.
 
-`2.0.0-RC1` is available from Maven Central for serious evaluation before the
-stable 2.0 release. The engine and proposed public contract are ready for use;
-feedback from real workloads will help expose any remaining friction.
+`2.0.0` is the first stable release. It is a pure Java implementation with no
+third-party runtime dependencies and requires Java 21 or newer. The exported
+API and documented matching semantics follow semantic versioning.
 
 ## Questions, Bugs, and Feedback
 
@@ -83,7 +83,7 @@ The branch-vs-`main` protocol lives in
 
 ## Use from Maven Central
 
-The examples below use the public API in `2.0.0-RC1`.
+The examples below use the public API in `2.0.0`.
 
 Add rmatch to an existing Maven project:
 
@@ -91,11 +91,11 @@ Add rmatch to an existing Maven project:
 <dependency>
   <groupId>no.rmz</groupId>
   <artifactId>rmatch</artifactId>
-  <version>2.0.0-RC1</version>
+  <version>2.0.0</version>
 </dependency>
 ```
 
-`2.0.0-RC1` is compiled with `--release 21`, so consumers should use Java 21 or
+`2.0.0` is compiled with `--release 21`, so consumers should use Java 21 or
 newer. Maven Central also publishes source and Javadoc artifacts for IDEs and
 API browsers.
 
@@ -103,7 +103,7 @@ For Gradle:
 
 ```kotlin
 dependencies {
-    implementation("no.rmz:rmatch:2.0.0-RC1")
+    implementation("no.rmz:rmatch:2.0.0")
 }
 ```
 
@@ -137,7 +137,7 @@ For a complete scratch project, use this full `pom.xml`:
     <dependency>
       <groupId>no.rmz</groupId>
       <artifactId>rmatch</artifactId>
-      <version>2.0.0-RC1</version>
+      <version>2.0.0</version>
     </dependency>
   </dependencies>
 </project>
@@ -326,11 +326,11 @@ and overlap behavior, is in
 ## Release Notes and Roadmap
 
 - [CHANGELOG.md](CHANGELOG.md) records the `1.9.x` preparation line and the
-  published `2.0.0-RC1` release candidate.
-- [docs/release-notes-2.0.0-RC1.md](docs/release-notes-2.0.0-RC1.md) contains
-  the user-facing release notes for the first 2.0 candidate.
+  stable `2.0.0` release.
+- [docs/release-notes-2.0.0.md](docs/release-notes-2.0.0.md) contains
+  the user-facing release notes for the first stable 2.0 release.
 - [docs/regex-syntax-and-semantics.md](docs/regex-syntax-and-semantics.md)
-  defines the proposed stable syntax and matching behavior.
+  defines the stable syntax and matching behavior.
 - [docs/release.md](docs/release.md) documents the Maven Central release lane.
 - [docs/maven-central-release-checklist.md](docs/maven-central-release-checklist.md)
   tracks the current release checklist.
