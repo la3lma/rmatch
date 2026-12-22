@@ -1,0 +1,27 @@
+{
+  "queried_utc": "2026-12-22T21:46:45.749554+00:00",
+  "scanned_component_versions": 424,
+  "configured_plugins": [
+    "com.diffplug.spotless:spotless-maven-plugin",
+    "com.github.spotbugs:spotbugs-maven-plugin",
+    "org.apache.maven.plugins:maven-assembly-plugin",
+    "org.apache.maven.plugins:maven-checkstyle-plugin",
+    "org.apache.maven.plugins:maven-clean-plugin",
+    "org.apache.maven.plugins:maven-compiler-plugin",
+    "org.apache.maven.plugins:maven-dependency-plugin",
+    "org.apache.maven.plugins:maven-deploy-plugin",
+    "org.apache.maven.plugins:maven-enforcer-plugin",
+    "org.apache.maven.plugins:maven-gpg-plugin",
+    "org.apache.maven.plugins:maven-install-plugin",
+    "org.apache.maven.plugins:maven-jar-plugin",
+    "org.apache.maven.plugins:maven-javadoc-plugin",
+    "org.apache.maven.plugins:maven-resources-plugin",
+    "org.apache.maven.plugins:maven-shade-plugin",
+    "org.apache.maven.plugins:maven-source-plugin",
+    "org.apache.maven.plugins:maven-surefire-plugin",
+    "org.jacoco:jacoco-maven-plugin",
+    "org.sonatype.central:central-publishing-maven-plugin"
+  ],
+  "configured_findings": [],
+  "implicit_maven_default_affected_versions": 27
+}

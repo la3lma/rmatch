@@ -1,0 +1,32 @@
+{
+  "actions/checkout": {
+    "tag": "v7.0.1",
+    "sha": "3d3c42e5aac5ba805825da76410c181273ba90b1",
+    "url": "https://github.com/actions/checkout/releases/tag/v7.0.1"
+  },
+  "actions/setup-java": {
+    "tag": "v6.3.0",
+    "sha": "d1374f8ac74474200d16ef8ecee22c7ae7a51880",
+    "url": "https://github.com/actions/setup-java/releases/tag/v6.3.0"
+  },
+  "actions/upload-artifact": {
+    "tag": "v7.0.2",
+    "sha": "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+    "url": "https://github.com/actions/upload-artifact/releases/tag/v7.0.2"
+  },
+  "actions/first-interaction": {
+    "tag": "v3.1.0",
+    "sha": "1c4688942c71f71d4f5502a26ea67c331730fa4d",
+    "url": "https://github.com/actions/first-interaction/releases/tag/v3.1.0"
+  },
+  "github/codeql-action": {
+    "tag": "v4.39.7",
+    "sha": "536ab0cf61cdc964bbc218ac93b5274e7c297b2c",
+    "url": "https://github.com/github/codeql-action/releases/tag/v4.39.7"
+  },
+  "codacy/codacy-analysis-cli-action": {
+    "tag": "v4.4.7",
+    "sha": "562ee3e92b8e92df8b67e0a5ff8aa8e261919c08",
+    "url": "https://github.com/codacy/codacy-analysis-cli-action/releases/tag/v4.4.7"
+  }
+}

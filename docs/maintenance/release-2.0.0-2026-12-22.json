@@ -1,0 +1,36 @@
+{
+  "version": "2.0.0",
+  "artifact_commit": "b818f5cc3b3bd027ba89b29f2b8db8b159e14425",
+  "release_pr": "https://github.com/la3lma/rmatch/pull/309",
+  "ci_run": "https://github.com/la3lma/rmatch/actions/runs/51173870466",
+  "signing_key": "9017955845408C9B4422B5DE55D9C01E75B1E582",
+  "artifact_sha256": {
+    "rmatch-parent-2.0.0.pom": "9e35911840010d7b184189392ed2f5e46334f2bdd5546d629cc1647164680e4f",
+    "rmatch-2.0.0.pom": "5d58e991ddd5b993954b1683909bb125b1ec752153b2a515f8a021cb4c3433cb",
+    "rmatch-2.0.0.jar": "2981b95622fc0acea718db71823db3bf4fba983fe99bdf1546308fa60b1c95ba",
+    "rmatch-2.0.0-sources.jar": "388b3ed7794e3b9c1f76cb0ec66ff148296917bcb41b9b0b30baa410f742ae54",
+    "rmatch-2.0.0-javadoc.jar": "0d9b0fc508e63f3189768824cde738f1bb2750ca5fe553779e26844632cb9f5d"
+  },
+  "central_deployment_id": "a45364d6-2d0c-4bb1-b7aa-dc055a407ea4",
+  "central_validation_before_publication": {
+    "deploymentState": "VALIDATED",
+    "purls": [
+      "pkg:maven/no.rmz/rmatch-parent@2.0.0?type=pom",
+      "pkg:maven/no.rmz/rmatch-parent@2.0.0",
+      "pkg:maven/no.rmz/rmatch@2.0.0"
+    ],
+    "errors": {},
+    "warnings": []
+  },
+  "publication_state_last_observed": "PUBLISHED",
+  "annotated_tag_object": "7d58af87fcc6a629a64cd8a0d3f0919803ee4f52",
+  "tag_target_commit": "b818f5cc3b3bd027ba89b29f2b8db8b159e14425",
+  "github_release": "https://github.com/la3lma/rmatch/releases/tag/rmatch-2.0.0",
+  "public_consumer_modes": [
+    "Maven",
+    "Gradle",
+    "classpath",
+    "JPMS"
+  ],
+  "javadoc_io_status": "indexing; public Javadoc JAR already verified from Central"
+}
