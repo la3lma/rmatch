@@ -55,6 +55,7 @@
         <!-- Code quality plugins -->
         <fmt.version>2.29</fmt.version>
         <googleJavaFormat.version>1.28.0</googleJavaFormat.version>
+        <execMavenPlugin.version>3.8.0</execMavenPlugin.version>
         <spotbugs.version>4.10.5.0</spotbugs.version>
 
         <mavenSourcePlugin.version>3.5.0</mavenSourcePlugin.version>
@@ -256,6 +257,11 @@
                             <version>${buildSecurity.guava.version}</version>
                         </dependency>
                         <dependency>
+                            <groupId>org.apache.commons</groupId>
+                            <artifactId>commons-lang3</artifactId>
+                            <version>${buildSecurity.commonsLang3.version}</version>
+                        </dependency>
+                        <dependency>
                             <groupId>org.codehaus.plexus</groupId>
                             <artifactId>plexus-utils</artifactId>
                             <version>${buildSecurity.plexusUtils3.version}</version>
@@ -454,6 +460,11 @@
                     </dependencies>
                 </plugin>
                 <plugin>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>exec-maven-plugin</artifactId>
+                    <version>${execMavenPlugin.version}</version>
+                </plugin>
+                <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-enforcer-plugin</artifactId>
                     <version>${mavenEnforcerPlugin.version}</version>
@@ -523,6 +534,13 @@
                         <groupId>org.jacoco</groupId>
                         <artifactId>jacoco-maven-plugin</artifactId>
                         <version>${jacoco.version}</version>
+                        <dependencies>
+                            <dependency>
+                                <groupId>org.codehaus.plexus</groupId>
+                                <artifactId>plexus-utils</artifactId>
+                                <version>${buildSecurity.plexusUtils3.version}</version>
+                            </dependency>
+                        </dependencies>
                         <executions>
                             <execution>
                                 <id>prepare-agent</id>

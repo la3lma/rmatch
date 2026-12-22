@@ -1,0 +1,9 @@
+[
+  {
+    "groupId": "com.google.guava",
+    "artifactId": "guava",
+    "version": "32.1.3-jre",
+    "origin": "formatter-provisioning:google-java-format:1.28.0",
+    "provenance": "google-java-format-parent-1.28.0.pom guava.version"
+  }
+]

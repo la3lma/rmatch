@@ -1,67 +1,96 @@
 # Dependency security review — 22 December 2026
 
-The published library has no third-party runtime dependencies. The project/test
-and configured Maven-plugin inventory was checked against the OSV Maven database,
-including plugin transitive dependencies and the `central-release` profile.
-A follow-up check found that Spotless separately provisions its formatter graph;
-that graph was outside Maven’s plugin resolver inventory. The former formatter
-uses advisory-matched Guava 32.1.3-jre, and even the latest formatter’s default
-Guava remains affected. The formatter integration now uses `fmt-maven-plugin`
-with the same google-java-format 1.28.0 and explicit patched Guava 33.8.0-jre,
-so the complete formatter graph is resolved and audited with the other plugins.
-The baseline has 25 configured component versions with advisory matches;
-the patched configured graph has zero matches at the recorded query time.
+The published library has no third-party runtime dependencies. The expanded
+OSV inventory found 27 advisory-matched component versions in the former project,
+configured plugins, formatter provisioning, and Maven distribution. The patched
+configured/runtime inventory contains 353 component versions and zero advisory
+matches at the recorded query time. Five affected versions remain in Maven's
+unused implicit Site Plugin; they remain visible in the complete report.
 
 ## Changes
 
 - Update affected build plugins and explicitly select maintained clean/install/deploy
-  versions. Keep the release lane manually published.
-- Pin patched dependencies inside eleven plugin realms. Plugin dependencies do not
-  follow project `dependencyManagement`, so the pins deliberately stay outside the
-  library's dependency list. Exact coordinates and versions are in
-  [security-pins.json](2026-12-22-security/security-pins.json).
-- Remove the unused Maven Release Plugin configuration. The documented release
-  process uses the Central publishing plugin plus explicit Git tags and GitHub
-  Releases; it does not need the old SCM-provider graph.
+  versions. Remove the unused Maven Release Plugin configuration; publication uses
+  the Central publishing plugin plus explicit Git tags and GitHub Releases.
+- Pin patched dependencies inside twelve plugin realms. Project dependency
+  management does not control plugin dependencies, so the pins stay outside the
+  library dependency list. See [exact pins](2026-12-22-security/security-pins.json).
+- Replace the Spotless integration with `fmt-maven-plugin` 2.29 while retaining
+  google-java-format 1.28.0 and existing import ordering. Spotless provisions its
+  formatter in a separate graph that cannot use the plugin's patched Guava pin.
+  Even the latest formatter declares affected Guava by default. The new integration
+  resolves the formatter alongside explicit Guava 33.8.0-jre and patched Lang/Plexus
+  dependencies. Java source files remain unchanged, and format/check goals remain.
+- Update the wrapper to Maven 3.10.3, whose bundled Guava and Plexus versions are
+  patched. Verify the distribution against Apache's published SHA-512 checksum;
+  lock its SHA-256 in the wrapper. Maven 3.10 also scopes repository credentials
+  to their origins. Pin the executed Exec Plugin rather than resolving a floating
+  version during the performance canary.
 - Upgrade and immutably pin maintained GitHub Actions, including the patched CodeQL
-  action. The repository uses only `upload-sarif`, not the advisory's affected
-  `init` inputs. No credential exposure is inferred from this inventory.
+  action. This repository uses `upload-sarif`, not the advisory's affected `init`
+  inputs. No credential exposure is inferred from the inventory.
 - Disable checkout credential persistence, restrict greeting jobs to newly opened
-  items, and remove the SARIF job's unnecessary `actions: read` permission for this
-  public repository. Required code-scanning write permission remains unchanged.
+  items, and remove the public SARIF job's unnecessary `actions: read` permission.
+  Required code-scanning write permission remains unchanged.
+- Retain resolved project/plugin inventories in CI and reject builds that silently
+  change committed Java formatting.
 
 ## Scope and limitations
 
-The complete resolver inventory also includes Maven's implicit optional
-Site/Antrun/Release defaults. They are not configured or invoked by this project's
-supported build/release workflow. Their advisory matches remain visible in the
-[full inventory](2026-12-22-security/osv-report.json); this review does not claim
-that every optional plugin a user could ask Maven to download is safe. Use the
-supported commands in `CONTRIBUTING.md` and `docs/release.md`.
+The resolver also reports Maven's implicit optional Site Plugin. The supported
+build/release workflow does not configure or invoke it. Five advisory-matched
+versions remain there: Beanutils, three Jetty artifacts, and jsoup. The full
+inventory retains their coordinates and advisory IDs. This review does not claim
+that every optional plugin Maven could download is safe.
 
+The initial inventory covered Maven-declared project/plugin dependencies. The
+expanded audit adds the separately provisioned formatter and Maven's own libraries,
+and activates both coverage and Central profiles during collection. The baseline
+includes the formatter's affected Guava identified from its published parent POM.
 OSV is an advisory inventory, not a proof that code is free of vulnerabilities.
-The source database, query timestamp, exact versions, origins, and advisory IDs
-are retained in the receipts. No runtime dependency was introduced.
-
-The formatter integration preserves Google style, import ordering, and both
-format and check goals. No check is disabled to hide an advisory.
+No runtime dependency or new access grant was introduced.
 
 ## Validation
 
-Full clean verification and strict unsigned Central-profile packaging passed on
-Java 26. The stable public API signature matches 2.0.0. All 79 implementation
-class files are byte-for-byte identical to the published 2.0.0 artifact; only
-version/module metadata and build configuration differ. Java 21/25 CI and the
-Apple/Linux performance measurements are recorded with the pull request and
-follow-up performance report before integration.
+Full clean verification passed locally on Java 26 with Maven 3.10.3 and the new
+formatter integration. All 79 implementation class files remain byte-for-byte
+identical to the published 2.0.0 artifact, including the benchmarked security
+candidate. Java source and the stable public API are unchanged. Coverage,
+strict unsigned Central-profile packaging, Java 21/25 CI, and the Apple/agogo
+measurements are recorded with the pull request before integration.
+
+## Repeating the audit
+
+Collect from a clean checkout with the wrapper:
+
+```bash
+./mvnw -B -N -Pcentral-release,coverage -Dgpg.skip=true \
+  dependency:resolve-plugins -DoutputFile=target/plugin-dependencies.txt
+./mvnw -B -pl rmatch dependency:tree -DoutputType=json \
+  -DoutputFile=target/project-dependencies.json
+python3 scripts/audit-resolved-dependencies.py \
+  --plugins target/plugin-dependencies.txt \
+  --project-tree rmatch/target/project-dependencies.json \
+  --pom pom.xml --pom rmatch/pom.xml --pom rmatch-tester/pom.xml \
+  --maven-home /path/reported/by/mvnw-version \
+  --maven-extra-metadata docs/maintenance/2026-12-22-security/maven-extra-metadata.json \
+  --output target/dependency-audit.json
+```
+
+The script refuses missing configured plugins, incomplete Maven distributions,
+unidentified jars, checksum mismatches, and paginated OSV results. The extra
+Maven metadata identifies jars without embedded coordinates by exact hashes,
+independently checked against the corresponding Maven Central artifacts.
 
 ## Evidence
 
-- [Baseline configured findings](2026-12-22-security/baseline-configured-findings.json)
-- [Patched configured summary](2026-12-22-security/configured-security-summary.json)
+- [Expanded baseline](2026-12-22-security/baseline-expanded-osv-report.json)
+- [Patched summary](2026-12-22-security/configured-security-summary.json)
 - [Patched complete inventory](2026-12-22-security/osv-report.json)
 - [Plugin dependency pins](2026-12-22-security/security-pins.json)
+- [Maven distribution verification](2026-12-22-security/maven-distribution.json)
 - [Official action releases and immutable commits](2026-12-22-security/action-pins.json)
 - [Implementation-class comparison](2026-12-22-security/class-comparison.json)
-- [OSV query API](https://google.github.io/osv.dev/post-v1-querybatch/)
+- [Maven 3.10.3 release notes](https://maven.apache.org/docs/3.10.3/release-notes.html)
+- [Formatter dependency overrides](https://github.com/spotify/fmt-maven-plugin)
 - [CodeQL action advisory](https://github.com/github/codeql-action/security/advisories/GHSA-r4rr-x8p7-qv2x)

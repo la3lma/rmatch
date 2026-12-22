@@ -1,17 +1,17 @@
 {
   "properties": {
-    "buildSecurity.jackson.version": "2.23.1",
-    "buildSecurity.guava.version": "33.8.0-jre",
-    "buildSecurity.beanutils.version": "1.11.0",
     "buildSecurity.aircompressor.version": "2.0.3",
+    "buildSecurity.beanutils.version": "1.11.0",
+    "buildSecurity.bouncycastle.version": "1.87",
     "buildSecurity.commonsLang3.version": "3.22.0",
+    "buildSecurity.guava.version": "33.8.0-jre",
     "buildSecurity.httpclient5.version": "5.7",
     "buildSecurity.httpcore5.version": "5.5.1",
-    "buildSecurity.bouncycastle.version": "1.87",
+    "buildSecurity.jackson.version": "2.23.1",
+    "buildSecurity.jacksonAnnotations.version": "2.23",
     "buildSecurity.plexusUtils3.version": "3.7.0",
     "buildSecurity.plexusUtils4.version": "4.3.0",
-    "buildSecurity.snappy.version": "0.5",
-    "buildSecurity.jacksonAnnotations.version": "2.23"
+    "buildSecurity.snappy.version": "0.5"
   },
   "plugins": [
     {
@@ -22,6 +22,35 @@
           "artifactId": "snappy",
           "property": "buildSecurity.snappy.version",
           "version": "0.5"
+        }
+      ]
+    },
+    {
+      "plugin": "com.spotify.fmt:fmt-maven-plugin:2.29",
+      "dependencies": [
+        {
+          "groupId": "com.google.googlejavaformat",
+          "artifactId": "google-java-format",
+          "property": "googleJavaFormat.version",
+          "version": "1.28.0"
+        },
+        {
+          "groupId": "com.google.guava",
+          "artifactId": "guava",
+          "property": "buildSecurity.guava.version",
+          "version": "33.8.0-jre"
+        },
+        {
+          "groupId": "org.apache.commons",
+          "artifactId": "commons-lang3",
+          "property": "buildSecurity.commonsLang3.version",
+          "version": "3.22.0"
+        },
+        {
+          "groupId": "org.codehaus.plexus",
+          "artifactId": "plexus-utils",
+          "property": "buildSecurity.plexusUtils3.version",
+          "version": "3.7.0"
         }
       ]
     },
@@ -164,6 +193,17 @@
     },
     {
       "plugin": "org.apache.maven.plugins:maven-shade-plugin:3.6.2",
+      "dependencies": [
+        {
+          "groupId": "org.codehaus.plexus",
+          "artifactId": "plexus-utils",
+          "property": "buildSecurity.plexusUtils3.version",
+          "version": "3.7.0"
+        }
+      ]
+    },
+    {
+      "plugin": "org.jacoco:jacoco-maven-plugin:0.8.15",
       "dependencies": [
         {
           "groupId": "org.codehaus.plexus",

@@ -1,46 +1,99 @@
 {
-  "queried_utc": "2026-12-22T21:46:45.749554+00:00",
+  "queried_utc": "2026-12-22T22:21:15.826728+00:00",
   "source": "https://api.osv.dev/v1/querybatch",
-  "component_versions": 424,
-  "findings": [
-    {
-      "groupId": "com.google.guava",
-      "artifactId": "guava",
-      "version": "16.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-5mg8-w23w-74h3",
-          "modified": "2026-09-10T03:49:26.651391Z"
-        },
-        {
-          "id": "GHSA-7g45-4rm6-3mm3",
-          "modified": "2026-09-10T03:49:53.859811Z"
-        },
-        {
-          "id": "GHSA-mvr2-9pj6-7w5j",
-          "modified": "2026-09-10T03:49:25.526232Z"
-        },
-        {
-          "id": "GHSA-xxph-c9ww-hj94",
-          "modified": "2026-12-01T16:30:34.141113Z"
-        }
-      ]
-    },
+  "inputs_sha256": {
+    "/Users/rmz/Documents/Codex/2026-12-22/find/work/rmatch-followup/security-review/library-tree.json": "af49a7630cb277e23b4ea546821a7782a24585064b54de644b2eadffd94431a7",
+    "pom.xml": "7a376e30d5d331119ab1f62a85eed19314b947960044abe6c4df02f664951646",
+    "rmatch/pom.xml": "fc093fa8aa0b70ea4f24ae2ef014ca0d40825988e8fd50d91f00131a84b2be2a",
+    "rmatch-tester/pom.xml": "31485bd305f540d154b4b91133713d2da759f15c18f5690054426fc141bfce38",
+    "/Users/rmz/Documents/Codex/2026-12-22/find/work/rmatch-followup/security-review/plugin-dependencies.txt": "25de7019353bef02ccaa4cddf91e9849328ff63badc3b707aef3d5a102e2eaac",
+    "/Users/rmz/Documents/Codex/2026-12-22/find/work/rmatch-followup/security-review/maven-extra-metadata.json": "a0d4660a3da386592dc5fe1554601fc4d80ff6312e39c3c980da7feaa4779e80",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/aopalliance-1.0.jar": "0addec670fedcd3f113c5c8091d783280d23f75e3acb841b61a9cdb079376a08",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/asm-9.11.1.jar": "ae4e6e10d59d0a1500317764b21881ad883f8550e33c66e6142f7032c6fb566c",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/commons-cli-1.11.0.jar": "8f7f8605d68e15bf32db61ec94eac6fdafc51b1bdbe1e0e0802b57d23f387792",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/commons-codec-1.23.0.jar": "47504a3ce71d73a1b0af07675546b8d8c5af87f82ef12b6381f9eb3c17dd5a5b",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/commons-logging-1.4.0.jar": "d175dbd751dd782a63bde28c7a039520e971f25e84b79c19b8435edc3603e0dc",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/error_prone_annotations-2.50.0.jar": "4667724877f1d37a689202da191e23efa7657c62eef93ccdac406eccfe5cdd0a",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/failureaccess-1.0.3.jar": "cbfc3906b19b8f55dd7cfd6dfe0aa4532e834250d7f080bd8d211a3e246b59cb",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/gson-2.15.0.jar": "96d3dd843dc2911de01cdabcd50064cb9e860353102a0a78c96fd833d396fc7d",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/guava-33.8.0-jre.jar": "97b79ec3f2c0a6313a0c2df51ce1abdf8907e6531803467b81efcaaf99b35161",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/guice-5.1.0-classes.jar": "142ad4475e19524d2fe3ac995b3f7cbc962fc726f2edb9dbdccc61feab9b2bf9",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/httpclient-4.5.14.jar": "c8bc7e1c51a6d4ce72f40d2ebbabf1c4b68bfe76e732104b04381b493478e9d6",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/httpcore-4.4.16.jar": "6c9b3dd142a09dc468e23ad39aad6f75a0f2b85125104469f026e52a474e464f",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/jakarta.annotation-api-1.3.5.jar": "85fb03fc054cdf4efca8efd9b6712bbb418e1ab98241c4539c8585bbc23e1b8a",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/javax.inject-1.jar": "91c77044a50c481636c32d916fd89c9118a72195390452c81065080f957de7ff",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/jspecify-1.0.1.jar": "070d75f261fe4c5b8202508366715f7f2d4660f88c8ef7e6d3575e48c9683b66",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-artifact-3.10.3.jar": "e5044315a2f99866089144f7862d257480f01f167f6c428d6b75f4f369bc01f7",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-builder-support-3.10.3.jar": "32444a6d18ba51082aca43e59a98198b02b4d65d78d49d967a5bf6a968478dff",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-compat-3.10.3.jar": "249261663ab6157e0907a9266ee8547a8af9343e32c585a4b1472aac0009ecf0",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-core-3.10.3.jar": "d1ef57a40d37094cc111f4ef6f9ed01ab9dedff5d07c6c397914114078a00500",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-embedder-3.10.3.jar": "78819d1544d079c28f9699421abdd99533131a852b2ef36cabb4564ba1d1ee7c",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-jline-3.10.3.jar": "48dd6b989c95a3f1c87c5d7a8816abd0dd842549adb0976a7f8e5629216bfa9d",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-model-3.10.3.jar": "aa4c9c86469b754962e32b025f15fa5debe544123e162afdec77639401c99b38",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-model-builder-3.10.3.jar": "bedde5fe97be6613065ab62714bc1cd2175af48e416f6167d131b7afecfa8d69",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-plugin-api-3.10.3.jar": "e39f2d5ba75151f7c165c15ae2c2542893d9d28c9ea40577468adaac730fb98d",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-repository-metadata-3.10.3.jar": "7aada7ece98a409ae5b8b52bd50f5b8418014b356cd64ada8baeb110aefbb6bd",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-api-2.0.27.jar": "336cebe6c14baa755b656701681eaa34b501145212f504a5b71b5a4b480a67b9",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-connector-basic-2.0.27.jar": "c768094a7f54237646de7220334d6e6f9cb3d4d711b76ef3fc9b5b482134538e",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-impl-2.0.27.jar": "11e879d1f305c0dcbe3231f49dda878991b5abbbc55d65d5fcf6bb1e82a15379",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-named-locks-2.0.27.jar": "81f2b4a0f3a17094020cb8ff4a57e59761539b77b8215c459cde543e3dabc62e",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-provider-3.10.3.jar": "eda37dd932ee9dca3c8c6ff2f233b844b0191609111821310ed6a5d89a04ad96",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-spi-2.0.27.jar": "3c99c26d631d3b1595e243543cb313968c2edffe7633ca4bf7d322de1203e22c",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-transport-apache-2.0.27.jar": "c65931a15c2495fd3b575615c177bec851d2c492febd1b128a0c73ec39501e29",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-transport-file-2.0.27.jar": "91b4eb3e8cda0b451ee2a3d840715e7d5377307bfa063edabe1418c9917e512c",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-transport-wagon-2.0.27.jar": "05c78796c7cd89e238ec0b7dfb5bd6282810c9190d14e12456bdc996786ad102",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-resolver-util-2.0.27.jar": "132108fc95454967c93ed68630a23ece30d0f30539c3f37edef405662f2fe9dd",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-settings-3.10.3.jar": "7b4e96b71cc4cd34e0e32ac094699910bc749be1ea2f2483bbd55810b9f79c69",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-settings-builder-3.10.3.jar": "32962eec3aef215cd7af2795d17440ae6afcf6234537d8e76faaa4346a76d94d",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/maven-slf4j-provider-3.10.3.jar": "e751a06cf4c550c95e8ad901ea5e69596aa436127ec7c243d99df08bc112012a",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/org.eclipse.sisu.inject-1.1.2.jar": "6e1b54f45c95627d02808979a3357f6d937088739668feea552c825c6cbbe07f",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/org.eclipse.sisu.plexus-1.1.2.jar": "fc3753740258c74ef9ee26bb8b0b23215da03dc6d32d0c5f1a2d1fd40017e117",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/plexus-cipher-2.0.jar": "9a7f1b5c5a9effd61eadfd8731452a2f76a8e79111fac391ef75ea801bea203a",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/plexus-component-annotations-2.2.0.jar": "50edb93c73786e62822b4fe1336e22880fdf147191373cf5c911370e16748fcf",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/plexus-interpolation-1.30.1.jar": "2eae20215d286bc263e13583c4235544ce306a501c93f2001e6fc6e33d8f78e9",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/plexus-sec-dispatcher-2.0.jar": "873139960c4c780176dda580b003a2c4bf82188bdce5bb99234e224ef7acfceb",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/plexus-utils-3.7.0.jar": "89f182529e4919ff6206481b42a6f36984ef8368c2c9fbb2f0b729d72cbe0c2b",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/slf4j-api-2.0.20.jar": "7e1446499b359675d8aabe6af2de86b85e72ae8a2a932c0b40d0e5ba57097439",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/wagon-file-3.5.3.jar": "afc9216fa97b78dad227b4a8d4d67b9897bf113a57f80598d62993841113e103",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/wagon-http-3.5.3.jar": "d2b6e48c9fcbe579e1858c622d14464011ff265fa6e28e794004a6882154a509",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/wagon-http-shared-3.5.3.jar": "8e7da766f55164fde8779aaaa125832506c2848cab4876b5305138873e28037f",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/lib/wagon-provider-api-3.5.3.jar": "5e72000338945ed3e96f8e4f578d1d0672e1af7e19c0e9014197ae5b31af3ef4",
+    "/Users/rmz/.m2/wrapper/dists/apache-maven-3.10.3/13a69af3/boot/plexus-classworlds-2.12.2.jar": "7aa884e2cd9f300693b151b19ed3197ad2ac1c4bc3f730929b372fda6e36bfa6"
+  },
+  "configured_plugins": [
+    "com.github.spotbugs:spotbugs-maven-plugin",
+    "com.spotify.fmt:fmt-maven-plugin",
+    "org.apache.maven.plugins:maven-assembly-plugin",
+    "org.apache.maven.plugins:maven-checkstyle-plugin",
+    "org.apache.maven.plugins:maven-clean-plugin",
+    "org.apache.maven.plugins:maven-compiler-plugin",
+    "org.apache.maven.plugins:maven-dependency-plugin",
+    "org.apache.maven.plugins:maven-deploy-plugin",
+    "org.apache.maven.plugins:maven-enforcer-plugin",
+    "org.apache.maven.plugins:maven-gpg-plugin",
+    "org.apache.maven.plugins:maven-install-plugin",
+    "org.apache.maven.plugins:maven-jar-plugin",
+    "org.apache.maven.plugins:maven-javadoc-plugin",
+    "org.apache.maven.plugins:maven-resources-plugin",
+    "org.apache.maven.plugins:maven-shade-plugin",
+    "org.apache.maven.plugins:maven-source-plugin",
+    "org.apache.maven.plugins:maven-surefire-plugin",
+    "org.codehaus.mojo:exec-maven-plugin",
+    "org.jacoco:jacoco-maven-plugin",
+    "org.sonatype.central:central-publishing-maven-plugin"
+  ],
+  "component_versions": 353,
+  "configured_or_runtime_findings": [],
+  "unused_implicit_plugin_findings": [
     {
       "groupId": "commons-beanutils",
       "artifactId": "commons-beanutils",
-      "version": "1.7.0",
+      "version": "1.9.4",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
-        {
-          "id": "GHSA-6phf-73q6-gh87",
-          "modified": "2026-09-10T03:48:30.075355Z"
-        },
         {
           "id": "GHSA-wxr5-93ph-8wr9",
           "modified": "2026-09-10T03:50:24.755642Z"
@@ -48,326 +101,32 @@
       ]
     },
     {
-      "groupId": "commons-io",
-      "artifactId": "commons-io",
-      "version": "2.11.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-78wr-2p64-hpwj",
-          "modified": "2026-09-10T03:50:19.619589Z"
-        }
-      ]
-    },
-    {
-      "groupId": "commons-io",
-      "artifactId": "commons-io",
-      "version": "2.6",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-78wr-2p64-hpwj",
-          "modified": "2026-09-10T03:50:19.619589Z"
-        },
-        {
-          "id": "GHSA-gwrp-pvrq-jmwv",
-          "modified": "2024-02-14T20:25:59Z"
-        }
-      ]
-    },
-    {
-      "groupId": "commons-lang",
-      "artifactId": "commons-lang",
-      "version": "2.4",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-j288-q9x7-2f5v",
-          "modified": "2026-09-10T03:50:26.176912Z"
-        }
-      ]
-    },
-    {
-      "groupId": "dom4j",
-      "artifactId": "dom4j",
-      "version": "1.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6pcc-3rfx-4gpm",
-          "modified": "2024-03-14T05:33:05.821277Z"
-        },
-        {
-          "id": "GHSA-hwj3-m3p6-hj38",
-          "modified": "2024-03-08T05:17:29.315551Z"
-        }
-      ]
-    },
-    {
-      "groupId": "net.i2p.crypto",
-      "artifactId": "eddsa",
-      "version": "0.3.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-p53j-g8pw-4w5f",
-          "modified": "2026-09-10T03:49:48.504055Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-compress",
-      "version": "1.20",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-4g9r-vxhx-9pgx",
-          "modified": "2026-09-10T03:50:05.286961Z"
-        },
-        {
-          "id": "GHSA-7hfm-57qf-j43q",
-          "modified": "2024-03-08T05:18:24.619639Z"
-        },
-        {
-          "id": "GHSA-crv7-7245-f45f",
-          "modified": "2024-03-08T05:19:35.252507Z"
-        },
-        {
-          "id": "GHSA-mc84-pj99-q6hh",
-          "modified": "2024-03-08T05:19:48.954731Z"
-        },
-        {
-          "id": "GHSA-xqfj-vm6h-2x34",
-          "modified": "2024-03-08T05:19:25.295269Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-lang3",
-      "version": "3.12.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-j288-q9x7-2f5v",
-          "modified": "2026-09-10T03:50:26.176912Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-lang3",
-      "version": "3.8.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-j288-q9x7-2f5v",
-          "modified": "2026-09-10T03:50:26.176912Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.maven",
-      "artifactId": "maven-core",
-      "version": "3.2.5",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-2f88-5hg8-9x2x",
-          "modified": "2026-09-10T03:49:15.144104Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-common",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-2326-hx7g-3m9r",
-          "modified": "2026-09-10T03:50:17.265389Z"
-        },
-        {
-          "id": "GHSA-fhw8-8j55-vwgq",
-          "modified": "2024-02-16T08:13:30.681636Z"
-        },
-        {
-          "id": "GHSA-mjmq-gwgm-5qhm",
-          "modified": "2026-09-10T03:50:02.653103Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-core",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-fhw8-8j55-vwgq",
-          "modified": "2024-02-16T08:13:30.681636Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-sftp",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-mjmq-gwgm-5qhm",
-          "modified": "2026-09-10T03:50:02.653103Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.velocity",
-      "artifactId": "velocity",
-      "version": "1.7",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-59j4-wjwp-mw9m",
-          "modified": "2024-03-15T05:20:53.420286Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.velocity",
-      "artifactId": "velocity-tools",
-      "version": "2.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-fh63-4r66-jc7v",
-          "modified": "2023-11-08T04:02:24.445339Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-archiver",
-      "version": "4.2.7",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-wh3p-fphp-9h2m",
-          "modified": "2026-09-10T03:49:57.364512Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-utils",
-      "version": "3.4.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-antrun-plugin:3.1.0"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6fmv-xxpf-w3cw",
-          "modified": "2026-09-10T03:50:37.828087Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-utils",
-      "version": "3.4.2",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6fmv-xxpf-w3cw",
-          "modified": "2026-09-10T03:50:37.828087Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-utils",
-      "version": "3.5.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6fmv-xxpf-w3cw",
-          "modified": "2026-09-10T03:50:37.828087Z"
-        }
-      ]
-    },
-    {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-http",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-355h-qmc2-wpwf",
           "modified": "2026-09-10T03:50:42.440988Z"
         },
         {
-          "id": "GHSA-cj7v-27pg-wf7q",
-          "modified": "2026-09-10T03:49:44.874394Z"
-        },
-        {
-          "id": "GHSA-hmr7-m48g-48f6",
-          "modified": "2026-09-10T03:49:58.471065Z"
-        },
-        {
           "id": "GHSA-qh8g-58pp-2wxh",
           "modified": "2026-09-10T03:50:19.940231Z"
-        },
-        {
-          "id": "GHSA-wjpw-4j6x-6rwh",
-          "modified": "2026-09-10T03:50:41.746719Z"
         }
       ]
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-security",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-2fvj-hgj9-j2gr",
@@ -378,98 +137,119 @@
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-server",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-7p3p-8qv8-m2vh",
           "modified": "2026-09-10T03:51:11.096731Z"
-        },
-        {
-          "id": "GHSA-g8m5-722r-8whq",
-          "modified": "2026-09-10T03:50:19.917500Z"
-        },
-        {
-          "id": "GHSA-p26g-97m4-6q7c",
-          "modified": "2026-09-10T03:50:01.307364Z"
-        },
-        {
-          "id": "GHSA-q4rv-gq96-w7c5",
-          "modified": "2026-09-10T03:50:24.634051Z"
-        },
-        {
-          "id": "GHSA-qw69-rqj8-6qw8",
-          "modified": "2026-09-10T03:50:01.303184Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.eclipse.jetty",
-      "artifactId": "jetty-xml",
-      "version": "9.4.46.v20220331",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-58qw-p7qm-5rvh",
-          "modified": "2026-09-10T03:50:08.640067Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.eclipse.jgit",
-      "artifactId": "org.eclipse.jgit",
-      "version": "5.13.1.202206130422-r",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-3p86-9955-h393",
-          "modified": "2026-09-10T03:50:03.242975Z"
-        },
-        {
-          "id": "GHSA-vrpq-qp53-qv56",
-          "modified": "2026-09-10T03:50:24.825531Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.iq80.snappy",
-      "artifactId": "snappy",
-      "version": "0.4",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-8wh2-6qhj-h7j9",
-          "modified": "2026-09-10T03:50:15.013963Z"
         }
       ]
     },
     {
       "groupId": "org.jsoup",
       "artifactId": "jsoup",
-      "version": "1.10.2",
+      "version": "1.22.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-65r4-943x-97jj",
           "modified": "2026-10-05T22:45:05.710363Z"
         },
         {
-          "id": "GHSA-gp7f-rwcx-9369",
-          "modified": "2026-09-10T03:49:45.687546Z"
+          "id": "GHSA-pmhh-3w7g-xqp8",
+          "modified": "2026-09-10T03:50:53.809983Z"
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "groupId": "commons-beanutils",
+      "artifactId": "commons-beanutils",
+      "version": "1.9.4",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": [
+        {
+          "id": "GHSA-wxr5-93ph-8wr9",
+          "modified": "2026-09-10T03:50:24.755642Z"
+        }
+      ]
+    },
+    {
+      "groupId": "org.eclipse.jetty",
+      "artifactId": "jetty-http",
+      "version": "9.4.58.v20250814",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": [
+        {
+          "id": "GHSA-355h-qmc2-wpwf",
+          "modified": "2026-09-10T03:50:42.440988Z"
         },
         {
-          "id": "GHSA-m72m-mhq2-9p6c",
-          "modified": "2026-09-10T03:49:08.139637Z"
+          "id": "GHSA-qh8g-58pp-2wxh",
+          "modified": "2026-09-10T03:50:19.940231Z"
+        }
+      ]
+    },
+    {
+      "groupId": "org.eclipse.jetty",
+      "artifactId": "jetty-security",
+      "version": "9.4.58.v20250814",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": [
+        {
+          "id": "GHSA-2fvj-hgj9-j2gr",
+          "modified": "2026-09-10T03:51:10.292148Z"
+        }
+      ]
+    },
+    {
+      "groupId": "org.eclipse.jetty",
+      "artifactId": "jetty-server",
+      "version": "9.4.58.v20250814",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": [
+        {
+          "id": "GHSA-7p3p-8qv8-m2vh",
+          "modified": "2026-09-10T03:51:11.096731Z"
+        }
+      ]
+    },
+    {
+      "groupId": "org.jsoup",
+      "artifactId": "jsoup",
+      "version": "1.22.1",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": [
+        {
+          "id": "GHSA-65r4-943x-97jj",
+          "modified": "2026-10-05T22:45:05.710363Z"
+        },
+        {
+          "id": "GHSA-pmhh-3w7g-xqp8",
+          "modified": "2026-09-10T03:50:53.809983Z"
         }
       ]
     }
@@ -480,71 +260,9 @@
       "artifactId": "aopalliance",
       "version": "1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:aopalliance-1.0.jar"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.durian",
-      "artifactId": "durian-collect",
-      "version": "1.2.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.durian",
-      "artifactId": "durian-core",
-      "version": "1.2.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.durian",
-      "artifactId": "durian-io",
-      "version": "1.2.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.durian",
-      "artifactId": "durian-swt.os",
-      "version": "4.3.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.spotless",
-      "artifactId": "spotless-lib",
-      "version": "4.8.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.spotless",
-      "artifactId": "spotless-lib-extra",
-      "version": "4.8.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.diffplug.spotless",
-      "artifactId": "spotless-maven-plugin",
-      "version": "3.8.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -554,6 +272,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -563,6 +282,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -572,6 +292,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -582,8 +303,10 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -594,6 +317,7 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -604,6 +328,7 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -613,6 +338,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -622,6 +348,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -630,8 +357,10 @@
       "version": "1.5.7-6",
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -641,6 +370,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -650,6 +380,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -659,6 +390,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -668,6 +400,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -677,6 +410,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -686,15 +420,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.google.code.findbugs",
-      "artifactId": "jsr305",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -705,6 +431,7 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -714,15 +441,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
-      "groupId": "com.google.collections",
-      "artifactId": "google-collections",
-      "version": "1.0",
+      "groupId": "com.google.code.gson",
+      "artifactId": "gson",
+      "version": "2.15.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:gson-2.15.0.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -732,6 +461,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "com.google.errorprone",
+      "artifactId": "error_prone_annotations",
+      "version": "2.50.0",
+      "origins": [
+        "maven-runtime:error_prone_annotations-2.50.0.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -739,9 +479,21 @@
       "artifactId": "error_prone_annotations",
       "version": "2.52.0",
       "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "com.google.googlejavaformat",
+      "artifactId": "google-java-format",
+      "version": "1.28.0",
+      "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -749,45 +501,25 @@
       "artifactId": "failureaccess",
       "version": "1.0.3",
       "origins": [
+        "maven-runtime:failureaccess-1.0.3.jar",
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "com.google.guava",
-      "artifactId": "guava",
-      "version": "16.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-5mg8-w23w-74h3",
-          "modified": "2026-09-10T03:49:26.651391Z"
-        },
-        {
-          "id": "GHSA-7g45-4rm6-3mm3",
-          "modified": "2026-09-10T03:49:53.859811Z"
-        },
-        {
-          "id": "GHSA-mvr2-9pj6-7w5j",
-          "modified": "2026-09-10T03:49:25.526232Z"
-        },
-        {
-          "id": "GHSA-xxph-c9ww-hj94",
-          "modified": "2026-12-01T16:30:34.141113Z"
-        }
-      ]
     },
     {
       "groupId": "com.google.guava",
       "artifactId": "guava",
       "version": "33.8.0-jre",
       "origins": [
+        "maven-runtime:guava-33.8.0-jre.jar",
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -795,9 +527,21 @@
       "artifactId": "listenablefuture",
       "version": "9999.0-empty-to-avoid-conflict-with-guava",
       "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "com.google.inject",
+      "artifactId": "guice",
+      "version": "5.1.0",
+      "origins": [
+        "maven-runtime:guice-5.1.0-classes.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -805,36 +549,11 @@
       "artifactId": "j2objc-annotations",
       "version": "3.1",
       "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.googlecode.concurrent-trees",
-      "artifactId": "concurrent-trees",
-      "version": "2.6.1",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.googlecode.javaewah",
-      "artifactId": "JavaEWAH",
-      "version": "1.1.13",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.googlecode.javaewah",
-      "artifactId": "JavaEWAH",
-      "version": "1.2.3",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -844,6 +563,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -853,6 +573,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -862,6 +583,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -871,33 +593,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
-      "groupId": "com.squareup.okhttp3",
-      "artifactId": "okhttp",
-      "version": "4.12.0",
+      "groupId": "com.spotify.fmt",
+      "artifactId": "fmt-maven-plugin",
+      "version": "2.29",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.squareup.okio",
-      "artifactId": "okio",
-      "version": "3.6.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.squareup.okio",
-      "artifactId": "okio-jvm",
-      "version": "3.6.0",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -909,348 +615,237 @@
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-all",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-abbreviation",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-admonition",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-anchorlink",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-aside",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-attributes",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-autolink",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-definition",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-emoji",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-enumerated-reference",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-escaped-character",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-footnotes",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-gfm-issues",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-gfm-strikethrough",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-gfm-tables",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-gfm-tasklist",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-gfm-users",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-gitlab",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-ins",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-jekyll-front-matter",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-jekyll-tag",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-macros",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-media-tags",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-superscript",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-tables",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-toc",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-typographic",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-wikilink",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-xwiki-macros",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-ext-yaml-front-matter",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-ext-youtube-embedded",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-formatter",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-html-parser",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-jira-converter",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-profile-pegdown",
-      "version": "0.42.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
       "artifactId": "flexmark-util",
-      "version": "0.42.14",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "com.vladsch.flexmark",
-      "artifactId": "flexmark-youtrack-converter",
-      "version": "0.42.14",
+      "artifactId": "flexmark-util-ast",
+      "version": "0.62.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-builder",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-collection",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-data",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-dependency",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-format",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-html",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-misc",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-options",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-sequence",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "com.vladsch.flexmark",
+      "artifactId": "flexmark-util-visitor",
+      "version": "0.62.2",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -1263,20 +858,18 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "commons-beanutils",
       "artifactId": "commons-beanutils",
-      "version": "1.7.0",
+      "version": "1.9.4",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
-        {
-          "id": "GHSA-6phf-73q6-gh87",
-          "modified": "2026-09-10T03:48:30.075355Z"
-        },
         {
           "id": "GHSA-wxr5-93ph-8wr9",
           "modified": "2026-09-10T03:50:24.755642Z"
@@ -1284,12 +877,13 @@
       ]
     },
     {
-      "groupId": "commons-chain",
-      "artifactId": "commons-chain",
-      "version": "1.1",
+      "groupId": "commons-cli",
+      "artifactId": "commons-cli",
+      "version": "1.11.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:commons-cli-1.11.0.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1297,9 +891,9 @@
       "artifactId": "commons-codec",
       "version": "1.11",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1309,6 +903,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1319,8 +914,10 @@
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1328,9 +925,9 @@
       "artifactId": "commons-codec",
       "version": "1.22.0",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1340,6 +937,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "commons-codec",
+      "artifactId": "commons-codec",
+      "version": "1.23.0",
+      "origins": [
+        "maven-runtime:commons-codec-1.23.0.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1351,32 +959,10 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "commons-digester",
-      "artifactId": "commons-digester",
-      "version": "1.8",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "commons-io",
-      "artifactId": "commons-io",
-      "version": "2.11.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-78wr-2p64-hpwj",
-          "modified": "2026-09-10T03:50:19.619589Z"
-        }
-      ]
     },
     {
       "groupId": "commons-io",
@@ -1385,6 +971,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1394,6 +981,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "commons-io",
+      "artifactId": "commons-io",
+      "version": "2.19.0",
+      "origins": [
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1403,6 +1001,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1413,6 +1012,7 @@
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1424,58 +1024,20 @@
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0",
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "commons-io",
-      "artifactId": "commons-io",
-      "version": "2.6",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-78wr-2p64-hpwj",
-          "modified": "2026-09-10T03:50:19.619589Z"
-        },
-        {
-          "id": "GHSA-gwrp-pvrq-jmwv",
-          "modified": "2024-02-14T20:25:59Z"
-        }
-      ]
-    },
-    {
-      "groupId": "commons-lang",
-      "artifactId": "commons-lang",
-      "version": "1.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "commons-lang",
-      "artifactId": "commons-lang",
-      "version": "2.4",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-j288-q9x7-2f5v",
-          "modified": "2026-09-10T03:50:26.176912Z"
-        }
-      ]
     },
     {
       "groupId": "commons-logging",
       "artifactId": "commons-logging",
       "version": "1.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -1487,6 +1049,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1494,45 +1057,11 @@
       "artifactId": "commons-logging",
       "version": "1.4.0",
       "origins": [
+        "maven-runtime:commons-logging-1.4.0.jar",
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "de.tototec",
-      "artifactId": "de.tototec.cmdoption",
-      "version": "0.2.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "dev.equo.ide",
-      "artifactId": "solstice",
-      "version": "1.8.2",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "dom4j",
-      "artifactId": "dom4j",
-      "version": "1.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6pcc-3rfx-4gpm",
-          "modified": "2024-03-14T05:33:05.821277Z"
-        },
-        {
-          "id": "GHSA-hwj3-m3p6-hj38",
-          "modified": "2024-03-08T05:17:29.315551Z"
-        }
-      ]
     },
     {
       "groupId": "eu.maveniverse.maven.domtrip",
@@ -1541,6 +1070,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1550,6 +1080,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1559,6 +1090,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1569,6 +1101,17 @@
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "jakarta.annotation",
+      "artifactId": "jakarta.annotation-api",
+      "version": "1.3.5",
+      "origins": [
+        "maven-runtime:jakarta.annotation-api-1.3.5.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1578,6 +1121,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1585,17 +1129,9 @@
       "artifactId": "javax.annotation-api",
       "version": "1.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "javax.enterprise",
-      "artifactId": "cdi-api",
-      "version": "1.2",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1603,7 +1139,7 @@
       "artifactId": "javax.inject",
       "version": "1",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
+        "maven-runtime:javax.inject-1.jar",
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
@@ -1611,11 +1147,11 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1623,8 +1159,9 @@
       "artifactId": "javax.servlet-api",
       "version": "3.1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -1634,6 +1171,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1643,15 +1181,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "junit",
-      "artifactId": "junit",
-      "version": "4.13.2",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1659,8 +1189,9 @@
       "artifactId": "byte-buddy",
       "version": "1.17.7",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1668,23 +1199,10 @@
       "artifactId": "byte-buddy-agent",
       "version": "1.18.11",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "net.i2p.crypto",
-      "artifactId": "eddsa",
-      "version": "0.3.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-p53j-g8pw-4w5f",
-          "modified": "2026-09-10T03:49:48.504055Z"
-        }
-      ]
     },
     {
       "groupId": "net.sf.saxon",
@@ -1693,6 +1211,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1702,6 +1221,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1711,6 +1231,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1720,24 +1241,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.ant",
-      "artifactId": "ant",
-      "version": "1.10.12",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-antrun-plugin:3.1.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.ant",
-      "artifactId": "ant-launcher",
-      "version": "1.10.12",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-antrun-plugin:3.1.0"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1747,37 +1251,8 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-compress",
-      "version": "1.20",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-4g9r-vxhx-9pgx",
-          "modified": "2026-09-10T03:50:05.286961Z"
-        },
-        {
-          "id": "GHSA-7hfm-57qf-j43q",
-          "modified": "2024-03-08T05:18:24.619639Z"
-        },
-        {
-          "id": "GHSA-crv7-7245-f45f",
-          "modified": "2024-03-08T05:19:35.252507Z"
-        },
-        {
-          "id": "GHSA-mc84-pj99-q6hh",
-          "modified": "2024-03-08T05:19:48.954731Z"
-        },
-        {
-          "id": "GHSA-xqfj-vm6h-2x34",
-          "modified": "2024-03-08T05:19:25.295269Z"
-        }
-      ]
     },
     {
       "groupId": "org.apache.commons",
@@ -1787,6 +1262,7 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1796,6 +1272,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1806,8 +1283,10 @@
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1818,23 +1297,21 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.commons",
-      "artifactId": "commons-lang3",
-      "version": "3.12.0",
+      "artifactId": "commons-exec",
+      "version": "1.6.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
       ],
-      "advisories": [
-        {
-          "id": "GHSA-j288-q9x7-2f5v",
-          "modified": "2026-09-10T03:50:26.176912Z"
-        }
-      ]
+      "configured_or_runtime": true,
+      "advisories": []
     },
     {
       "groupId": "org.apache.commons",
@@ -1846,6 +1323,7 @@
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1855,8 +1333,10 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
-        "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3"
+        "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1866,6 +1346,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1873,23 +1354,11 @@
       "artifactId": "commons-lang3",
       "version": "3.22.0",
       "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-lang3",
-      "version": "3.8.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-j288-q9x7-2f5v",
-          "modified": "2026-09-10T03:50:26.176912Z"
-        }
-      ]
     },
     {
       "groupId": "org.apache.commons",
@@ -1899,6 +1368,7 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1908,6 +1378,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1917,15 +1388,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.commons",
-      "artifactId": "commons-text",
-      "version": "1.3",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1935,6 +1398,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1944,6 +1408,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1953,6 +1418,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1962,6 +1428,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1971,6 +1438,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1980,15 +1448,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.httpcomponents",
-      "artifactId": "httpclient",
-      "version": "4.5.13",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -1996,17 +1456,10 @@
       "artifactId": "httpclient",
       "version": "4.5.14",
       "origins": [
+        "maven-runtime:httpclient-4.5.14.jar",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.httpcomponents",
-      "artifactId": "httpcore",
-      "version": "4.4.14",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2014,8 +1467,10 @@
       "artifactId": "httpcore",
       "version": "4.4.16",
       "origins": [
+        "maven-runtime:httpcore-4.4.16.jar",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2025,6 +1480,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2034,6 +1490,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2043,6 +1500,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2052,6 +1510,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2061,24 +1520,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven",
-      "artifactId": "maven-aether-provider",
-      "version": "3.2.5",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven",
-      "artifactId": "maven-archiver",
-      "version": "3.5.2",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2090,6 +1532,7 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2099,6 +1542,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2108,6 +1552,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2115,8 +1560,10 @@
       "artifactId": "maven-archiver",
       "version": "3.6.6",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
+        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2126,92 +1573,177 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-artifact",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-artifact-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-artifact",
+      "version": "3.9.6",
+      "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-builder-support",
+      "version": "3.10.3",
+      "origins": [
+        "maven-runtime:maven-builder-support-3.10.3.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-compat",
+      "version": "3.10.3",
+      "origins": [
+        "maven-runtime:maven-compat-3.10.3.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-core",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-core-3.10.3.jar"
       ],
-      "advisories": [
-        {
-          "id": "GHSA-2f88-5hg8-9x2x",
-          "modified": "2026-09-10T03:49:15.144104Z"
-        }
-      ]
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-embedder",
+      "version": "3.10.3",
+      "origins": [
+        "maven-runtime:maven-embedder-3.10.3.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-jline",
+      "version": "3.10.3",
+      "origins": [
+        "maven-runtime:maven-jline-3.10.3.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-model",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-model-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-model",
+      "version": "3.9.6",
+      "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-model-builder",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-model-builder-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-plugin-api",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-plugin-api-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-plugin-api",
+      "version": "3.9.6",
+      "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-repository-metadata",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-repository-metadata-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-resolver-provider",
+      "version": "3.10.3",
+      "origins": [
+        "maven-runtime:maven-resolver-provider-3.10.3.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-settings",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-settings-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven",
       "artifactId": "maven-settings-builder",
-      "version": "3.2.5",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-settings-builder-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-core",
-      "version": "1.11.1",
+      "groupId": "org.apache.maven",
+      "artifactId": "maven-slf4j-provider",
+      "version": "3.10.3",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:maven-slf4j-provider-3.10.3.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2223,6 +1755,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2230,26 +1763,10 @@
       "artifactId": "doxia-core",
       "version": "2.1.0",
       "origins": [
-        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
+        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-decoration-model",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-integration-tools",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2261,6 +1778,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2268,26 +1786,10 @@
       "artifactId": "doxia-integration-tools",
       "version": "2.1.0",
       "origins": [
-        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
+        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-logging-api",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-apt",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2299,60 +1801,37 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-confluence",
-      "version": "1.11.1",
+      "artifactId": "doxia-module-apt",
+      "version": "2.1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-docbook-simple",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.doxia",
       "artifactId": "doxia-module-fml",
-      "version": "1.11.1",
+      "version": "2.1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.doxia",
       "artifactId": "doxia-module-markdown",
-      "version": "1.11.1",
+      "version": "2.1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-twiki",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-xdoc",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -2364,24 +1843,17 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-xhtml",
-      "version": "1.11.1",
+      "artifactId": "doxia-module-xdoc",
+      "version": "2.1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-module-xhtml5",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -2393,6 +1865,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2400,17 +1873,20 @@
       "artifactId": "doxia-module-xhtml5",
       "version": "2.1.0",
       "origins": [
-        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
+        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.doxia",
       "artifactId": "doxia-sink-api",
-      "version": "1.11.1",
+      "version": "1.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2421,6 +1897,7 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2429,8 +1906,10 @@
       "version": "2.1.0",
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2442,6 +1921,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2449,17 +1929,10 @@
       "artifactId": "doxia-site-model",
       "version": "2.1.0",
       "origins": [
-        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
+        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-site-renderer",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2471,6 +1944,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2478,17 +1952,10 @@
       "artifactId": "doxia-site-renderer",
       "version": "2.1.0",
       "origins": [
-        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
+        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.doxia",
-      "artifactId": "doxia-skin-model",
-      "version": "1.11.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2500,6 +1967,7 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2507,8 +1975,10 @@
       "artifactId": "doxia-skin-model",
       "version": "2.1.0",
       "origins": [
-        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
+        "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2518,6 +1988,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2527,24 +1998,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.plugin-tools",
-      "artifactId": "maven-plugin-annotations",
-      "version": "3.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.plugins",
-      "artifactId": "maven-antrun-plugin",
-      "version": "3.1.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-antrun-plugin:3.1.0"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2554,6 +2008,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2563,6 +2018,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2572,6 +2028,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-clean-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2581,6 +2038,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2590,6 +2048,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2599,6 +2058,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-deploy-plugin:3.2.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2608,6 +2068,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2617,6 +2078,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2626,6 +2088,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-install-plugin:3.2.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2635,6 +2098,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2644,15 +2108,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.plugins",
-      "artifactId": "maven-release-plugin",
-      "version": "3.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2662,6 +2118,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2671,15 +2128,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.plugins",
       "artifactId": "maven-site-plugin",
-      "version": "3.12.1",
+      "version": "3.22.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -2689,6 +2148,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2698,51 +2158,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.release",
-      "artifactId": "maven-release-api",
-      "version": "3.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.release",
-      "artifactId": "maven-release-manager",
-      "version": "3.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.release",
-      "artifactId": "maven-release-oddeven-policy",
-      "version": "3.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.release",
-      "artifactId": "maven-release-semver-policy",
-      "version": "3.0.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.reporting",
       "artifactId": "maven-reporting-api",
-      "version": "3.1.1",
+      "version": "3.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2753,17 +2179,20 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.apache.maven.reporting",
       "artifactId": "maven-reporting-exec",
-      "version": "1.6.0",
+      "version": "2.0.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -2775,6 +2204,7 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2787,8 +2217,10 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2798,6 +2230,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2807,8 +2240,110 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-deploy-plugin:3.2.0",
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3",
-        "plugin:org.apache.maven.plugins:maven-install-plugin:3.2.0"
+        "plugin:org.apache.maven.plugins:maven-install-plugin:3.2.0",
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-api",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-api-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-connector-basic",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-connector-basic-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-impl",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-impl-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-named-locks",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-named-locks-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-spi",
+      "version": "1.4.1",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-spi",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-spi-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-transport-apache",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-transport-apache-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-transport-file",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-transport-file-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-transport-wagon",
+      "version": "1.4.1",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-transport-wagon",
+      "version": "2.0.27",
+      "origins": [
+        "maven-runtime:maven-resolver-transport-wagon-2.0.27.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2818,8 +2353,10 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2829,6 +2366,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-util",
+      "version": "1.9.24",
+      "origins": [
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2838,6 +2386,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2849,87 +2398,17 @@
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3",
         "plugin:org.apache.maven.plugins:maven-install-plugin:3.2.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-api",
-      "version": "2.0.0",
+      "groupId": "org.apache.maven.resolver",
+      "artifactId": "maven-resolver-util",
+      "version": "2.0.27",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "maven-runtime:maven-resolver-util-2.0.27.jar"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-manager-plexus",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-provider-git-commons",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-provider-gitexe",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-provider-hg",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-provider-jgit",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-provider-svn-commons",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-provider-svnexe",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.scm",
-      "artifactId": "maven-scm-providers-standard",
-      "version": "2.0.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2937,8 +2416,10 @@
       "artifactId": "file-management",
       "version": "3.2.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
+        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2948,6 +2429,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2960,6 +2442,7 @@
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2969,6 +2452,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2978,6 +2462,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2987,6 +2472,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -2996,15 +2482,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.shared",
-      "artifactId": "maven-invoker",
-      "version": "3.2.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3014,6 +2492,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3023,15 +2502,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.maven.shared",
-      "artifactId": "maven-shared-utils",
-      "version": "3.3.4",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3043,8 +2514,9 @@
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3054,6 +2526,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3063,6 +2536,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3072,6 +2546,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3081,6 +2556,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3090,6 +2566,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3099,6 +2576,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3108,6 +2586,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3117,6 +2596,47 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.wagon",
+      "artifactId": "wagon-file",
+      "version": "3.5.3",
+      "origins": [
+        "maven-runtime:wagon-file-3.5.3.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.wagon",
+      "artifactId": "wagon-http",
+      "version": "3.5.3",
+      "origins": [
+        "maven-runtime:wagon-http-3.5.3.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.wagon",
+      "artifactId": "wagon-http-shared",
+      "version": "3.5.3",
+      "origins": [
+        "maven-runtime:wagon-http-shared-3.5.3.jar"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.apache.maven.wagon",
+      "artifactId": "wagon-provider-api",
+      "version": "3.0.0",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -3124,82 +2644,11 @@
       "artifactId": "wagon-provider-api",
       "version": "3.5.3",
       "origins": [
+        "maven-runtime:wagon-provider-api-3.5.3.jar",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-common",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-2326-hx7g-3m9r",
-          "modified": "2026-09-10T03:50:17.265389Z"
-        },
-        {
-          "id": "GHSA-fhw8-8j55-vwgq",
-          "modified": "2024-02-16T08:13:30.681636Z"
-        },
-        {
-          "id": "GHSA-mjmq-gwgm-5qhm",
-          "modified": "2026-09-10T03:50:02.653103Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-core",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-fhw8-8j55-vwgq",
-          "modified": "2024-02-16T08:13:30.681636Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-osgi",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.sshd",
-      "artifactId": "sshd-sftp",
-      "version": "2.7.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-mjmq-gwgm-5qhm",
-          "modified": "2026-09-10T03:50:02.653103Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.apache.velocity",
-      "artifactId": "velocity",
-      "version": "1.7",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-59j4-wjwp-mw9m",
-          "modified": "2024-03-15T05:20:53.420286Z"
-        }
-      ]
     },
     {
       "groupId": "org.apache.velocity",
@@ -3209,6 +2658,7 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3217,23 +2667,11 @@
       "version": "2.4.1",
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.apache.velocity",
-      "artifactId": "velocity-tools",
-      "version": "2.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-fh63-4r66-jc7v",
-          "modified": "2023-11-08T04:02:24.445339Z"
-        }
-      ]
     },
     {
       "groupId": "org.apache.velocity.tools",
@@ -3243,17 +2681,10 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.apache.xbean",
-      "artifactId": "xbean-reflect",
-      "version": "3.7",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3261,8 +2692,9 @@
       "artifactId": "apiguardian-api",
       "version": "1.1.2",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3272,6 +2704,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3281,6 +2714,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3290,6 +2724,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3299,6 +2734,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.codehaus.mojo",
+      "artifactId": "exec-maven-plugin",
+      "version": "3.8.0",
+      "origins": [
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3308,6 +2754,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3317,6 +2764,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3324,8 +2772,10 @@
       "artifactId": "plexus-archiver",
       "version": "4.11.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3335,6 +2785,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3344,21 +2795,8 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-archiver",
-      "version": "4.2.7",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-wh3p-fphp-9h2m",
-          "modified": "2026-09-10T03:49:57.364512Z"
-        }
-      ]
     },
     {
       "groupId": "org.codehaus.plexus",
@@ -3368,6 +2806,7 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3377,6 +2816,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3384,8 +2824,9 @@
       "artifactId": "plexus-cipher",
       "version": "2.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "maven-runtime:plexus-cipher-2.0.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3395,15 +2836,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.codehaus.plexus",
       "artifactId": "plexus-classworlds",
-      "version": "2.5.2",
+      "version": "2.12.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "maven-runtime:plexus-classworlds-2.12.2.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3414,6 +2857,17 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.codehaus.plexus",
+      "artifactId": "plexus-classworlds",
+      "version": "2.7.0",
+      "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3421,8 +2875,10 @@
       "artifactId": "plexus-classworlds",
       "version": "2.9.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3432,6 +2888,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3441,6 +2898,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3450,6 +2908,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3459,6 +2918,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3466,17 +2926,10 @@
       "artifactId": "plexus-component-annotations",
       "version": "2.1.0",
       "origins": [
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-component-annotations",
-      "version": "2.1.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3484,18 +2937,12 @@
       "artifactId": "plexus-component-annotations",
       "version": "2.2.0",
       "origins": [
+        "maven-runtime:plexus-component-annotations-2.2.0.jar",
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
-        "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
+        "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-container-default",
-      "version": "2.1.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3504,9 +2951,9 @@
       "version": "1.0-beta-10",
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3515,17 +2962,10 @@
       "version": "1.1.0",
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-interactivity-api",
-      "version": "1.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3535,16 +2975,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-interpolation",
-      "version": "1.26",
+      "artifactId": "plexus-interactivity-api",
+      "version": "1.5.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -3555,6 +2996,7 @@
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3564,6 +3006,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3573,8 +3016,10 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
-        "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0"
+        "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3584,6 +3029,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3591,17 +3037,10 @@
       "artifactId": "plexus-interpolation",
       "version": "1.30.1",
       "origins": [
+        "maven-runtime:plexus-interpolation-1.30.1.jar",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-io",
-      "version": "3.2.0",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3612,6 +3051,7 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3621,6 +3061,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3630,8 +3071,10 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
-        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
+        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3641,6 +3084,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3651,6 +3095,7 @@
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3660,6 +3105,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3669,15 +3115,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-resources",
-      "version": "1.3.1",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3687,6 +3125,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3694,62 +3133,25 @@
       "artifactId": "plexus-sec-dispatcher",
       "version": "2.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "maven-runtime:plexus-sec-dispatcher-2.0.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-utils",
-      "version": "3.4.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-antrun-plugin:3.1.0"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6fmv-xxpf-w3cw",
-          "modified": "2026-09-10T03:50:37.828087Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-utils",
-      "version": "3.4.2",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6fmv-xxpf-w3cw",
-          "modified": "2026-09-10T03:50:37.828087Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-utils",
-      "version": "3.5.1",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-6fmv-xxpf-w3cw",
-          "modified": "2026-09-10T03:50:37.828087Z"
-        }
-      ]
     },
     {
       "groupId": "org.codehaus.plexus",
       "artifactId": "plexus-utils",
       "version": "3.7.0",
       "origins": [
+        "maven-runtime:plexus-utils-3.7.0.jar",
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-gpg-plugin:3.2.8",
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0",
         "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2",
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3757,14 +3159,15 @@
       "artifactId": "plexus-utils",
       "version": "4.0.3",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-deploy-plugin:3.2.0",
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3",
         "plugin:org.apache.maven.plugins:maven-install-plugin:3.2.0",
-        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1"
+        "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3775,6 +3178,17 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.codehaus.plexus",
+      "artifactId": "plexus-utils",
+      "version": "4.2.0",
+      "origins": [
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3787,15 +3201,7 @@
         "plugin:org.apache.maven.plugins:maven-clean-plugin:3.5.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.codehaus.plexus",
-      "artifactId": "plexus-velocity",
-      "version": "1.2",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3807,6 +3213,17 @@
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.codehaus.plexus",
+      "artifactId": "plexus-velocity",
+      "version": "2.3.0",
+      "origins": [
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
+      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -3816,6 +3233,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3823,7 +3241,6 @@
       "artifactId": "plexus-xml",
       "version": "3.0.1",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0",
@@ -3832,8 +3249,10 @@
         "plugin:org.apache.maven.plugins:maven-enforcer-plugin:3.6.3",
         "plugin:org.apache.maven.plugins:maven-install-plugin:3.2.0",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3843,6 +3262,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.codehaus.plexus",
+      "artifactId": "plexus-xml",
+      "version": "3.1.1",
+      "origins": [
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -3852,92 +3282,46 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.eclipse.aether",
-      "artifactId": "aether-api",
-      "version": "1.0.0.v20140518",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.eclipse.aether",
-      "artifactId": "aether-impl",
-      "version": "1.0.0.v20140518",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.eclipse.aether",
-      "artifactId": "aether-spi",
-      "version": "1.0.0.v20140518",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.eclipse.aether",
-      "artifactId": "aether-util",
-      "version": "1.0.0.v20140518",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-http",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-355h-qmc2-wpwf",
           "modified": "2026-09-10T03:50:42.440988Z"
         },
         {
-          "id": "GHSA-cj7v-27pg-wf7q",
-          "modified": "2026-09-10T03:49:44.874394Z"
-        },
-        {
-          "id": "GHSA-hmr7-m48g-48f6",
-          "modified": "2026-09-10T03:49:58.471065Z"
-        },
-        {
           "id": "GHSA-qh8g-58pp-2wxh",
           "modified": "2026-09-10T03:50:19.940231Z"
-        },
-        {
-          "id": "GHSA-wjpw-4j6x-6rwh",
-          "modified": "2026-09-10T03:50:41.746719Z"
         }
       ]
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-io",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-security",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-2fvj-hgj9-j2gr",
@@ -3948,135 +3332,76 @@
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-server",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-7p3p-8qv8-m2vh",
           "modified": "2026-09-10T03:51:11.096731Z"
-        },
-        {
-          "id": "GHSA-g8m5-722r-8whq",
-          "modified": "2026-09-10T03:50:19.917500Z"
-        },
-        {
-          "id": "GHSA-p26g-97m4-6q7c",
-          "modified": "2026-09-10T03:50:01.307364Z"
-        },
-        {
-          "id": "GHSA-q4rv-gq96-w7c5",
-          "modified": "2026-09-10T03:50:24.634051Z"
-        },
-        {
-          "id": "GHSA-qw69-rqj8-6qw8",
-          "modified": "2026-09-10T03:50:01.303184Z"
         }
       ]
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-servlet",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-util",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-util-ajax",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-webapp",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.jetty",
       "artifactId": "jetty-xml",
-      "version": "9.4.46.v20220331",
+      "version": "9.4.58.v20250814",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": [
-        {
-          "id": "GHSA-58qw-p7qm-5rvh",
-          "modified": "2026-09-10T03:50:08.640067Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.eclipse.jgit",
-      "artifactId": "org.eclipse.jgit",
-      "version": "5.13.1.202206130422-r",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-3p86-9955-h393",
-          "modified": "2026-09-10T03:50:03.242975Z"
-        },
-        {
-          "id": "GHSA-vrpq-qp53-qv56",
-          "modified": "2026-09-10T03:50:24.825531Z"
-        }
-      ]
-    },
-    {
-      "groupId": "org.eclipse.jgit",
-      "artifactId": "org.eclipse.jgit",
-      "version": "7.7.0.202606012155-r",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.eclipse.jgit",
-      "artifactId": "org.eclipse.jgit.ssh.apache",
-      "version": "5.13.1.202206130422-r",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.eclipse.platform",
-      "artifactId": "org.eclipse.osgi",
-      "version": "3.24.200",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.sisu",
       "artifactId": "org.eclipse.sisu.inject",
-      "version": "0.3.5",
+      "version": "0.9.0.M2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4086,6 +3411,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4095,6 +3421,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4102,8 +3429,10 @@
       "artifactId": "org.eclipse.sisu.inject",
       "version": "1.0.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4113,15 +3442,27 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.eclipse.sisu",
+      "artifactId": "org.eclipse.sisu.inject",
+      "version": "1.1.2",
+      "origins": [
+        "maven-runtime:org.eclipse.sisu.inject-1.1.2.jar"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.eclipse.sisu",
       "artifactId": "org.eclipse.sisu.plexus",
-      "version": "0.3.5",
+      "version": "0.9.0.M2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4131,6 +3472,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4141,6 +3483,7 @@
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4148,8 +3491,10 @@
       "artifactId": "org.eclipse.sisu.plexus",
       "version": "1.0.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4159,30 +3504,18 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
-      "groupId": "org.hamcrest",
-      "artifactId": "hamcrest-core",
-      "version": "1.3",
+      "groupId": "org.eclipse.sisu",
+      "artifactId": "org.eclipse.sisu.plexus",
+      "version": "1.1.2",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "maven-runtime:org.eclipse.sisu.plexus-1.1.2.jar"
       ],
+      "configured_or_runtime": true,
       "advisories": []
-    },
-    {
-      "groupId": "org.iq80.snappy",
-      "artifactId": "snappy",
-      "version": "0.4",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": [
-        {
-          "id": "GHSA-8wh2-6qhj-h7j9",
-          "modified": "2026-09-10T03:50:15.013963Z"
-        }
-      ]
     },
     {
       "groupId": "org.iq80.snappy",
@@ -4192,6 +3525,37 @@
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.jacoco",
+      "artifactId": "jacoco-maven-plugin",
+      "version": "0.8.15",
+      "origins": [
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.jacoco",
+      "artifactId": "org.jacoco.core",
+      "version": "0.8.15",
+      "origins": [
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
+      ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.jacoco",
+      "artifactId": "org.jacoco.report",
+      "version": "0.8.15",
+      "origins": [
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4201,6 +3565,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4208,75 +3573,37 @@
       "artifactId": "jdom2",
       "version": "2.0.6.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
         "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.jetbrains",
       "artifactId": "annotations",
-      "version": "13.0",
+      "version": "26.1.0",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.jetbrains.kotlin",
-      "artifactId": "kotlin-stdlib",
-      "version": "1.8.21",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.jetbrains.kotlin",
-      "artifactId": "kotlin-stdlib-common",
-      "version": "1.9.10",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.jetbrains.kotlin",
-      "artifactId": "kotlin-stdlib-jdk7",
-      "version": "1.8.21",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.jetbrains.kotlin",
-      "artifactId": "kotlin-stdlib-jdk8",
-      "version": "1.8.21",
-      "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0"
-      ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
       "groupId": "org.jsoup",
       "artifactId": "jsoup",
-      "version": "1.10.2",
+      "version": "1.22.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": [
         {
           "id": "GHSA-65r4-943x-97jj",
           "modified": "2026-10-05T22:45:05.710363Z"
         },
         {
-          "id": "GHSA-gp7f-rwcx-9369",
-          "modified": "2026-09-10T03:49:45.687546Z"
-        },
-        {
-          "id": "GHSA-m72m-mhq2-9p6c",
-          "modified": "2026-09-10T03:49:08.139637Z"
+          "id": "GHSA-pmhh-3w7g-xqp8",
+          "modified": "2026-09-10T03:50:53.809983Z"
         }
       ]
     },
@@ -4285,8 +3612,9 @@
       "artifactId": "jspecify",
       "version": "1.0.0",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4294,10 +3622,13 @@
       "artifactId": "jspecify",
       "version": "1.0.1",
       "origins": [
+        "maven-runtime:jspecify-1.0.1.jar",
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
+        "plugin:com.spotify.fmt:fmt-maven-plugin:2.29",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4305,8 +3636,9 @@
       "artifactId": "junit-jupiter-api",
       "version": "6.1.2",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4314,8 +3646,9 @@
       "artifactId": "junit-jupiter-engine",
       "version": "6.1.2",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4323,8 +3656,9 @@
       "artifactId": "junit-platform-commons",
       "version": "6.1.2",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4332,8 +3666,9 @@
       "artifactId": "junit-platform-engine",
       "version": "6.1.2",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4341,8 +3676,9 @@
       "artifactId": "junit-platform-launcher",
       "version": "6.1.2",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4350,8 +3686,9 @@
       "artifactId": "mockito-core",
       "version": "5.23.0",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4359,8 +3696,9 @@
       "artifactId": "mockito-junit-jupiter",
       "version": "5.23.0",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4368,8 +3706,9 @@
       "artifactId": "autolink",
       "version": "0.6.0",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": false,
       "advisories": []
     },
     {
@@ -4377,8 +3716,9 @@
       "artifactId": "objenesis",
       "version": "3.3",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4386,17 +3726,9 @@
       "artifactId": "opentest4j",
       "version": "1.3.0",
       "origins": [
-        "project:test"
+        "project:rmatch:test"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.ow2.asm",
-      "artifactId": "asm",
-      "version": "5.0.3",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4406,6 +3738,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4413,8 +3746,10 @@
       "artifactId": "asm",
       "version": "9.10.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0"
+        "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0",
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4424,6 +3759,18 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.ow2.asm",
+      "artifactId": "asm",
+      "version": "9.11.1",
+      "origins": [
+        "maven-runtime:asm-9.11.1.jar",
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4434,6 +3781,7 @@
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4441,8 +3789,10 @@
       "artifactId": "asm",
       "version": "9.9.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
+        "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4452,15 +3802,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.ow2.asm",
       "artifactId": "asm-commons",
-      "version": "5.0.3",
+      "version": "9.10.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4470,6 +3822,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.ow2.asm",
+      "artifactId": "asm-commons",
+      "version": "9.11.1",
+      "origins": [
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4479,15 +3842,17 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
       "groupId": "org.ow2.asm",
       "artifactId": "asm-tree",
-      "version": "5.0.3",
+      "version": "9.10.1",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4497,6 +3862,17 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
+      "advisories": []
+    },
+    {
+      "groupId": "org.ow2.asm",
+      "artifactId": "asm-tree",
+      "version": "9.11.1",
+      "origins": [
+        "plugin:org.codehaus.mojo:exec-maven-plugin:3.8.0"
+      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4506,6 +3882,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4515,6 +3892,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4524,24 +3902,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.semver",
-      "artifactId": "api",
-      "version": "0.9.33",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.slf4j",
-      "artifactId": "jcl-over-slf4j",
-      "version": "1.7.36",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4549,19 +3910,20 @@
       "artifactId": "slf4j-api",
       "version": "1.7.36",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
         "plugin:org.apache.maven.plugins:maven-compiler-plugin:3.16.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
         "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-release-plugin:3.0.1",
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0",
         "plugin:org.apache.maven.plugins:maven-surefire-plugin:3.5.4",
+        "plugin:org.jacoco:jacoco-maven-plugin:0.8.15",
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4569,8 +3931,10 @@
       "artifactId": "slf4j-api",
       "version": "2.0.20",
       "origins": [
+        "maven-runtime:slf4j-api-2.0.20.jar",
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4580,6 +3944,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4589,6 +3954,7 @@
       "origins": [
         "plugin:org.sonatype.central:central-publishing-maven-plugin:0.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4596,29 +3962,11 @@
       "artifactId": "plexus-build-api",
       "version": "0.0.7",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0",
         "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
         "plugin:org.apache.maven.plugins:maven-resources-plugin:3.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.sonatype.plexus",
-      "artifactId": "plexus-cipher",
-      "version": "1.4",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
-      "advisories": []
-    },
-    {
-      "groupId": "org.sonatype.plexus",
-      "artifactId": "plexus-sec-dispatcher",
-      "version": "1.3",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4628,6 +3976,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-assembly-plugin:3.8.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4635,8 +3984,10 @@
       "artifactId": "xz",
       "version": "1.11",
       "origins": [
-        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0"
+        "plugin:org.apache.maven.plugins:maven-dependency-plugin:3.11.0",
+        "plugin:org.apache.maven.plugins:maven-site-plugin:3.22.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4647,6 +3998,7 @@
         "plugin:org.apache.maven.plugins:maven-jar-plugin:3.5.1",
         "plugin:org.apache.maven.plugins:maven-source-plugin:3.5.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4654,12 +4006,11 @@
       "artifactId": "xz",
       "version": "1.9",
       "origins": [
-        "plugin:com.diffplug.spotless:spotless-maven-plugin:3.8.0",
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0",
         "plugin:org.apache.maven.plugins:maven-checkstyle-plugin:3.6.0",
-        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0",
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
+        "plugin:org.apache.maven.plugins:maven-javadoc-plugin:3.12.0"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4669,6 +4020,7 @@
       "origins": [
         "plugin:org.apache.maven.plugins:maven-shade-plugin:3.6.2"
       ],
+      "configured_or_runtime": true,
       "advisories": []
     },
     {
@@ -4678,15 +4030,7 @@
       "origins": [
         "plugin:com.github.spotbugs:spotbugs-maven-plugin:4.10.5.0"
       ],
-      "advisories": []
-    },
-    {
-      "groupId": "oro",
-      "artifactId": "oro",
-      "version": "2.0.8",
-      "origins": [
-        "plugin:org.apache.maven.plugins:maven-site-plugin:3.12.1"
-      ],
+      "configured_or_runtime": true,
       "advisories": []
     }
   ]

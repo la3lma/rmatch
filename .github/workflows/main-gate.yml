@@ -76,7 +76,7 @@ jobs:
       - name: Record resolved dependency graphs
         if: matrix.java == '21'
         run: |
-          ./mvnw -B -N -Pcentral-release -Dgpg.skip=true dependency:resolve-plugins \
+          ./mvnw -B -N -Pcentral-release,coverage -Dgpg.skip=true dependency:resolve-plugins \
             -DoutputFile=target/plugin-dependencies.txt
           ./mvnw -B -pl rmatch dependency:tree -DoutputType=json \
             -DoutputFile=target/project-dependencies.json
