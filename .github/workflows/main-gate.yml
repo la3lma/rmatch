@@ -32,6 +32,7 @@ jobs:
         with:
           problem-matcher: true
           distribution: temurin
+          check-latest: true
           java-version: "25"
           cache: maven
 
@@ -64,6 +65,7 @@ jobs:
         with:
           problem-matcher: true
           distribution: temurin
+          check-latest: true
           java-version: ${{ matrix.java }}
           cache: maven
 
@@ -121,6 +123,7 @@ jobs:
         with:
           problem-matcher: true
           distribution: temurin
+          check-latest: true
           java-version: "21"
           cache: maven
 
@@ -184,6 +187,7 @@ jobs:
         with:
           problem-matcher: true
           distribution: temurin
+          check-latest: true
           java-version: "21"
           cache: maven
 

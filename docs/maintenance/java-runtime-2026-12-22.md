@@ -6,7 +6,8 @@ raising the minimum does not unlock those benefits. No newer language or API
 feature is needed for this maintenance work.
 
 The compatibility matrix now verifies Java 21, Java 25 (current LTS), and Java 27
-(current GA). The formatter moves from google-java-format 1.28.0 to 1.36.1 to fix
+(current GA). CI checks remote patch metadata instead of accepting an older
+matching major from the runner cache. The formatter moves from google-java-format 1.28.0 to 1.36.1 to fix
 its JDK 27 compiler-tree incompatibility. This retains the existing formatting
 without source churn. Byte Buddy core and its test agent are aligned at 1.18.11.
 All test/tool dependencies remain outside the published library's runtime graph.
