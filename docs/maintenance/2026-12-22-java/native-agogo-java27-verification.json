@@ -1,0 +1,32 @@
+{
+  "started_utc": "2026-12-22T22:33:54.522567+00:00",
+  "finished_utc": "2026-12-22T22:34:29.846234+00:00",
+  "elapsed_seconds": 35.32367788348347,
+  "exit_code": 0,
+  "uid": 1000,
+  "source_archive_sha256": "75b2afd6ad5c03fe8d983370d14189a97f0d617924acc21d71556fb1a57c1992",
+  "jdk_archive": {
+    "name": "OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+    "url": "https://github.com/adoptium/temurin27-binaries/releases/download/jdk-27.0.1.1%2B4/OpenJDK27U-jdk_x64_linux_hotspot_27.0.1.1_4.tar.gz",
+    "bytes": 142746421,
+    "sha256": "005e57ee860978acfeeff1be2b30f770664fe2b941e9b803c61c76992086d107"
+  },
+  "command": [
+    "timeout",
+    "--signal=TERM",
+    "--kill-after=10s",
+    "900s",
+    "$TASK_DIR/java-final-source/mvnw",
+    "-B",
+    "-s",
+    "$TASK_DIR/public-build-settings.xml",
+    "-Dmaven.repo.local=$TASK_DIR/m2-public-build",
+    "clean",
+    "verify"
+  ],
+  "JAVA_TOOL_OPTIONS": "-XX:ActiveProcessorCount=4",
+  "repository": "isolated public Maven repository; task-local settings with no credentials",
+  "new_access_grants": [],
+  "source_commit": "1ee9c108b5ca36f2bb017f09ae0812dda5f947b3",
+  "log_sha256": "ad22bf3dff0f8487ed96c0a8ce9c711d7b45c75aca38cb1dfbc489a2afd9890a"
+}
