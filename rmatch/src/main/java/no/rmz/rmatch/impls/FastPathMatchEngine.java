@@ -188,7 +188,7 @@ final class FastPathMatchEngine implements MatchEngine {
           && patterns.size() == regexpMappings.size()
           && patterns.size() < MIN_DICTIONARY_SIZE
           && System.getProperty("rmatch.prefilter.threshold") == null
-          && flags.values().stream().allMatch(flag -> flag == 0)) {
+          && noSmallSearchFlags(flags)) {
         smallSearch = compileSmallSearch(regexpMappings);
       }
       return;
@@ -222,7 +222,33 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
+  private static boolean noSmallSearchFlags(final Map<Integer, Integer> flags) {
+    // The plan is built lazily. Skip stream setup on a one-pattern first scan.
+    if (flags.size() == 1) {
+      return flags.values().iterator().next() == 0;
+    }
+    return flags.values().stream().allMatch(flag -> flag == 0);
+  }
+
+  // Other platforms retain the JDK search. In particular it wins on x86 after warmup.
+  private static boolean supportsPairFilter() {
+    try {
+      return "aarch64".equals(System.getProperty("os.arch"))
+          && "Mac OS X".equals(System.getProperty("os.name"));
+    } catch (SecurityException ignored) {
+      return false;
+    }
+  }
+
   private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
+    if (mappings.size() == 1 && supportsPairFilter()) {
+      final var entry = mappings.entrySet().iterator().next();
+      if (entry.getKey() != null
+          && TripleSearch.accepts(entry.getKey())
+          && SmallLiteralSearch.isLiteralEntry(entry.getKey(), entry.getValue())) {
+        return new TripleSearch(entry.getValue());
+      }
+    }
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
       return literals::scan;
