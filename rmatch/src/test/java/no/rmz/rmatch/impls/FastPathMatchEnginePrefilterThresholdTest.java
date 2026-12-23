@@ -16,9 +16,13 @@ package no.rmz.rmatch.impls;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Map;
+import no.rmz.rmatch.RMatch;
 import no.rmz.rmatch.interfaces.NodeStorage;
 import no.rmz.rmatch.interfaces.Regexp;
 import org.junit.jupiter.api.Test;
@@ -51,6 +55,42 @@ final class FastPathMatchEnginePrefilterThresholdTest {
 
       assertTrue(engine.hasConfiguredPrefilterForTesting());
     } finally {
+      restoreSystemProperty("rmatch.prefilter", oldPrefilter);
+    }
+  }
+
+  @Test
+  void dictionaryIndexIsLazyAndRespectsExplicitLimitsAndReconfiguration() {
+    final String oldThreshold = System.getProperty("rmatch.prefilter.threshold");
+    final String oldPrefilter = System.getProperty("rmatch.prefilter");
+    try {
+      System.setProperty("rmatch.prefilter", "aho");
+      System.clearProperty("rmatch.prefilter.threshold");
+      final var words = patterns(128);
+      final var mappings = regexpMappings(128);
+      mappings.forEach((word, regexp) -> when(regexp.getRexpString()).thenReturn(word));
+      final var engine = new FastPathMatchEngine(new NodeStorageImpl());
+      final var word = "literalPattern7";
+      final var input = RMatch.stringBuffer(word + "~".repeat(65536));
+      final var target = mappings.get(word);
+      engine.configurePrefilter(words, flags(128), mappings);
+      engine.match(RMatch.stringBuffer(word));
+      verifyNoInteractions(target);
+      engine.match(input);
+      verify(target).performActions(input, 0, word.length() - 1);
+
+      System.setProperty("rmatch.prefilter.threshold", "99999");
+      engine.configurePrefilter(words, flags(128), mappings);
+      engine.match(input);
+      System.clearProperty("rmatch.prefilter.threshold");
+      System.setProperty("rmatch.prefilter", "off");
+      final var disabled = new FastPathMatchEngine(new NodeStorageImpl());
+      disabled.configurePrefilter(words, flags(128), mappings);
+      disabled.match(input);
+      // Exactly one dispatch across all four scans.
+      verify(target).performActions(input, 0, word.length() - 1);
+    } finally {
+      restoreSystemProperty("rmatch.prefilter.threshold", oldThreshold);
       restoreSystemProperty("rmatch.prefilter", oldPrefilter);
     }
   }

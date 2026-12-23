@@ -1,0 +1,139 @@
+/**
+ * Copyright 2026. Bjørn Remseth (rmz@rmz.no).
+ *
+ * <p>Licensed under the Apache License, Version 2.0 (the "License"); you may not use this file
+ * except in compliance with the License. You may obtain a copy of the License at
+ *
+ * <p>http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * <p>Unless required by applicable law or agreed to in writing, software distributed under the
+ * License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either
+ * express or implied. See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package no.rmz.rmatch.impls;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.fail;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Set;
+import no.rmz.rmatch.Action;
+import no.rmz.rmatch.Buffer;
+import no.rmz.rmatch.Matcher;
+import no.rmz.rmatch.PatternFlag;
+import no.rmz.rmatch.RMatch;
+import no.rmz.rmatch.RegexpParserException;
+import org.junit.jupiter.api.Test;
+
+final class ExactLiteralTest {
+  private static final String PADDING = "~".repeat(70_000);
+  private Buffer input;
+
+  private record GenericBuffer(String text) implements Buffer {
+    @Override
+    public boolean hasCharAt(long pos) {
+      return pos >= 0 && pos < text.length();
+    }
+
+    @Override
+    public char charAt(long pos) {
+      return text.charAt(Math.toIntExact(pos));
+    }
+  }
+
+  private static void addDictionary(Matcher matcher) throws RegexpParserException {
+    for (int i = 0; i < 128; i++) {
+      matcher.add("absent_" + i, (b, start, end) -> fail("Unexpected dictionary match"));
+    }
+  }
+
+  @Test
+  void reportsEveryOverlappingSpanAcrossBufferChanges() throws RegexpParserException {
+    // Each list position has a distinct action, including the second registration for "aa".
+    List<String> words = List.of("a", "aa", "aaa", "he", "she", "hers", "A_1", "aa");
+    List<String> actual = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      addDictionary(matcher);
+      for (int i = 0; i < words.size(); i++) {
+        int id = i;
+        String word = words.get(i);
+        Action action =
+            (b, start, end) -> {
+              assertSame(input, b);
+              assertEquals(word, b.getString(start, end));
+              actual.add(id + "@" + start + "-" + end);
+            };
+        matcher.add(word, action);
+        matcher.add(word, action);
+      }
+      String text = "aaaa" + PADDING + "é🐈ushers A_1aaa";
+      for (Buffer buffer :
+          List.of(RMatch.stringBuffer(text), new GenericBuffer(text), RMatch.stringBuffer(text))) {
+        input = buffer;
+        actual.clear();
+        matcher.match(buffer);
+        Collections.sort(actual);
+        assertEquals(expectedSpans(words, text), actual);
+      }
+    }
+  }
+
+  @Test
+  void throwingActionStopsDeliveryAndNextScanStartsFromTheRoot() throws RegexpParserException {
+    final List<Long> starts = new ArrayList<>();
+    final IllegalStateException failure = new IllegalStateException("stop");
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      addDictionary(matcher);
+      matcher.add(
+          "aa",
+          (b, start, end) -> {
+            starts.add(start);
+            if (starts.size() == 1) {
+              throw failure;
+            }
+          });
+      Buffer text = RMatch.stringBuffer("aaa" + PADDING);
+      assertSame(failure, assertThrows(IllegalStateException.class, () -> matcher.match(text)));
+      assertEquals(List.of(0L), starts);
+      matcher.match(text);
+      assertEquals(List.of(0L, 0L, 1L), starts);
+    }
+  }
+
+  private static List<String> expectedSpans(List<String> words, String text) {
+    List<String> expected = new ArrayList<>();
+    for (int i = 0; i < words.size(); i++) {
+      String word = words.get(i);
+      for (int start = text.indexOf(word); start >= 0; start = text.indexOf(word, start + 1)) {
+        expected.add(i + "@" + start + "-" + (start + word.length()));
+      }
+    }
+    Collections.sort(expected);
+    return expected;
+  }
+
+  @Test
+  void oneRegexOrFlaggedWordKeepsItsSemanticsInALiteralDictionary() throws RegexpParserException {
+    assertMixedDictionary("c.t", Set.of(), "cut");
+    assertMixedDictionary("cat", Set.of(PatternFlag.CASE_INSENSITIVE), "CaT");
+  }
+
+  private static void assertMixedDictionary(String pattern, Set<PatternFlag> flags, String hit)
+      throws RegexpParserException {
+    List<String> found = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      addDictionary(matcher);
+      Action collect = (b, start, end) -> found.add(b.getString(start, end));
+      matcher.add("dog", collect);
+      matcher.add(pattern, flags, collect);
+      matcher.match(RMatch.stringBuffer("dog" + PADDING + hit));
+    }
+    Collections.sort(found);
+    assertEquals(List.of(hit, "dog"), found);
+  }
+}

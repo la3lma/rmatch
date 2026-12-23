@@ -98,6 +98,12 @@ final class FastPathMatchEngine implements MatchEngine {
   /** Optional AhoCorasick prefilter (null if disabled). */
   private AhoCorasickPrefilter prefilter;
 
+  // Small inputs do not reliably amortize construction of a dictionary index.
+  private static final int MIN_DICTIONARY_SIZE = 128;
+  private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
+  private boolean exactDictionary;
+  private AhoCorasickPrefilter dictionaryIndex;
+
   /** Map from pattern IDs to Regexp objects. */
   private Map<Integer, Regexp> patternIdToRegexp;
 
@@ -146,44 +152,90 @@ final class FastPathMatchEngine implements MatchEngine {
     Arrays.fill(twoCharStartCache, null);
     assertionStarts = null;
 
-    if (!prefilterEnabled
-        || patterns.isEmpty()
-        || patterns.size() < prefilterActivationThreshold()) {
-      prefilter = null;
-      patternIdToRegexp = null;
+    resetPrefilterCandidates();
+    prefilter = null;
+    dictionaryIndex = null;
+    patternIdToRegexp = null;
+    exactDictionary = false;
+    if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
       return;
     }
 
-    // Only enable prefilter when the pattern count is large enough.
+    final boolean general = patterns.size() >= prefilterActivationThreshold();
+    // An explicit threshold also limits the direct path, including when set to disable filtering.
+    exactDictionary =
+        patterns.size() >= MIN_DICTIONARY_SIZE
+            && (general || System.getProperty("rmatch.prefilter.threshold") == null)
+            && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
+            && flags.values().stream().allMatch(flag -> flag == 0);
+    if (!general && !exactDictionary) {
+      return;
+    }
 
-    final List<LiteralHint> hints = new ArrayList<>(patterns.size());
+    final List<LiteralHint> hints = new ArrayList<>();
     patternIdToRegexp = new HashMap<>(patterns.size());
-
     for (final Map.Entry<Integer, String> entry : patterns.entrySet()) {
-      final int patternId = entry.getKey();
+      final int id = entry.getKey();
       final String regex = entry.getValue();
-      final int regexFlags = flags.getOrDefault(patternId, 0);
-
       final Regexp regexp = regexpMappings.get(regex);
       if (regexp != null) {
-        patternIdToRegexp.put(patternId, regexp);
+        patternIdToRegexp.put(id, regexp);
+      } else {
+        exactDictionary = false;
       }
-
-      final Optional<LiteralHint> hint = LiteralPrefilter.extract(patternId, regex, regexFlags);
-      hint.filter(extracted -> PrefilterSafety.isSafeHint(regex, extracted)).ifPresent(hints::add);
+      if (general) {
+        LiteralPrefilter.extract(id, regex, flags.getOrDefault(id, 0))
+            .filter(hint -> PrefilterSafety.isSafeHint(regex, hint))
+            .ifPresent(hints::add);
+      }
     }
-
-    if (!hints.isEmpty() && hints.size() == patterns.size()) {
+    if (hints.size() == patterns.size()) {
       prefilter = new AhoCorasickPrefilter(hints);
-    } else {
-      prefilter = null;
+      if (exactDictionary
+          && hints.stream().allMatch(h -> h.literal().equals(patterns.get(h.patternId())))) {
+        dictionaryIndex = prefilter;
+      }
+    } else if (!exactDictionary) {
       patternIdToRegexp = null;
     }
+  }
+
+  // Deliberately exclude escapes, character classes, flags and every regexp operator.
+  private static boolean isPlainWord(final String pattern) {
+    for (int i = 0; i < pattern.length(); i++) {
+      final char c = pattern.charAt(i);
+      if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_')) {
+        return false;
+      }
+    }
+    return !pattern.isEmpty();
+  }
+
+  private void matchDictionary(final RegexStringBuffer input) {
+    if (dictionaryIndex == null) {
+      final List<LiteralHint> words = new ArrayList<>(patternIdToRegexp.size());
+      patternIdToRegexp.forEach(
+          (id, regexp) ->
+              words.add(new LiteralHint(id, regexp.getRexpString(), 0, false, false, 0)));
+      dictionaryIndex = new AhoCorasickPrefilter(words);
+    }
+    // Whole case-sensitive words need no DFA verification. Regexp expects inclusive ends.
+    dictionaryIndex.forEachHit(
+        input.getString(0, input.getLength()),
+        (hint, end, length) ->
+            patternIdToRegexp.get(hint.patternId()).performActions(input, end - length, end - 1));
   }
 
   @Override
   public void match(final Buffer b) {
     checkNotNull(b, "Buffer can't be null");
+
+    if (exactDictionary
+        && b instanceof RegexStringBuffer input
+        && input.getLength() >= MIN_DICTIONARY_INPUT) {
+      matchDictionary(input);
+      return;
+    }
 
     // Preserve the established fast-path warmup behavior without keeping an unused local.
     StateSetBuffers.get();
