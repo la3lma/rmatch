@@ -338,8 +338,11 @@ final class MatchSetImpl implements MatchSet {
     if (materialized.isEmpty()) {
       final Set<Regexp> alive = currentNode.getRegexps();
       boolean anyAlive = false;
-      for (final Regexp r : candidates) {
-        if ((spent == null || !spent.contains(r)) && alive.contains(r)) {
+      final boolean fewAlive = alive.size() < candidates.size();
+      final Set<Regexp> smaller = fewAlive ? alive : candidates;
+      final Set<Regexp> other = fewAlive ? candidates : alive;
+      for (final Regexp r : smaller) {
+        if ((spent == null || !spent.contains(r)) && other.contains(r)) {
           anyAlive = true;
           break;
         }
