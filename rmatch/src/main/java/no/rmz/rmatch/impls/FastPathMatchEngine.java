@@ -258,7 +258,7 @@ final class FastPathMatchEngine implements MatchEngine {
     final boolean contextAssertions = ns.hasContextAssertions();
 
     // Get a reusable holder for runnable matches
-    final RunnableMatchesHolder runnableMatches = new RunnableMatchesHolderImpl();
+    final RunnableMatchesHolderImpl runnableMatches = new RunnableMatchesHolderImpl();
 
     if (contextAssertions) {
       Character previousChar = null;
@@ -278,6 +278,12 @@ final class FastPathMatchEngine implements MatchEngine {
     } else {
       for (long pos = 0; b.hasCharAt(pos); pos++) {
         final Character nextChar = b.charAt(pos);
+        // No assertion context or prefilter cursor to advance in this case.
+        if (!prefilterActive
+            && activeMatchSets.isEmpty()
+            && ns.getNextFromStartNode(nextChar) == null) {
+          continue;
+        }
         final int currentPos = (int) pos;
         if (AsciiOptimizer.isAscii(nextChar)) {
           matcherProgressAscii(
@@ -321,7 +327,7 @@ final class FastPathMatchEngine implements MatchEngine {
       final Character currentChar,
       final int currentPos,
       final Set<MatchSet> activeMatchSets,
-      final RunnableMatchesHolder runnableMatches,
+      final RunnableMatchesHolderImpl runnableMatches,
       final boolean prefilterActive,
       final MatchContext context) {
 
@@ -330,22 +336,22 @@ final class FastPathMatchEngine implements MatchEngine {
     // checks here.
 
     // Clear runnable matches
-    ((RunnableMatchesHolderImpl) runnableMatches).clear();
+    runnableMatches.clear();
 
     // Progress active match sets
     if (!activeMatchSets.isEmpty()) {
-      final Set<MatchSet> toRemove = new HashSet<>();
-      for (final MatchSet ms : activeMatchSets) {
+      final Iterator<MatchSet> progress = activeMatchSets.iterator();
+      while (progress.hasNext()) {
+        final MatchSet ms = progress.next();
         if (context == MatchContext.NONE) {
           ms.progress(ns, currentChar, currentPos, runnableMatches);
         } else {
           ms.progress(ns, currentChar, currentPos, runnableMatches, context);
         }
         if (!ms.hasMatches()) {
-          toRemove.add(ms);
+          progress.remove();
         }
       }
-      activeMatchSets.removeAll(toRemove);
     }
 
     // Check if we should start new matches at this position
@@ -389,18 +395,21 @@ final class FastPathMatchEngine implements MatchEngine {
       }
     }
 
-    // Commit final matches
-    final Iterator<MatchSet> msIterator = activeMatchSets.iterator();
-    while (msIterator.hasNext()) {
-      final MatchSet ms = msIterator.next();
-      ms.finalCommit(runnableMatches);
-      if (!ms.hasMatches()) {
-        msIterator.remove();
+    if (!activeMatchSets.isEmpty()) {
+      // Commit final matches
+      final Iterator<MatchSet> msIterator = activeMatchSets.iterator();
+      while (msIterator.hasNext()) {
+        final MatchSet ms = msIterator.next();
+        ms.finalCommit(runnableMatches);
+        if (!ms.hasMatches()) {
+          msIterator.remove();
+        }
       }
     }
-
-    // Perform actions
-    performMatches(b, runnableMatches.getMatches(), false);
+    // The last set can queue a callback on the same step that removes it.
+    if (runnableMatches.hasMatches()) {
+      performMatches(b, runnableMatches.getMatches(), false);
+    }
   }
 
   /**
@@ -413,7 +422,7 @@ final class FastPathMatchEngine implements MatchEngine {
       final Character currentChar,
       final int currentPos,
       final Set<MatchSet> activeMatchSets,
-      final RunnableMatchesHolder runnableMatches,
+      final RunnableMatchesHolderImpl runnableMatches,
       final boolean prefilterActive,
       final MatchContext context) {
     // For now, use the same logic as ASCII
