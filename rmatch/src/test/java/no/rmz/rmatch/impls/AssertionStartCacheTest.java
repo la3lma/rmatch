@@ -37,22 +37,26 @@ final class AssertionStartCacheTest {
         matcher.add(rule.getValue(), (b, s, e) -> hits.add(rule.getKey() + "@" + s + "-" + e));
       }
       // The middle 'a' has all four context bits clear, yet both non-boundaries hold.
-      check(matcher, hits, "aaa", "start@0-1", "prefix@0-1", "inside@1-2", "suffix@2-3", "end@2-3");
-      check(matcher, hits, " a ", "word@1-2");
-      check(matcher, hits, "\na\n", "start@1-2", "word@1-2", "end@1-2");
+      assertHits(
+          matcher, hits, "aaa", "start@0-1", "prefix@0-1", "inside@1-2", "suffix@2-3", "end@2-3");
+      assertHits(matcher, hits, " a ", "word@1-2");
+      assertHits(matcher, hits, "\na\n", "start@1-2", "word@1-2", "end@1-2");
       // The word class is ASCII, so é separates the two words.
-      check(matcher, hits, "aéa", "start@0-1", "word@0-1", "between@1-2", "word@2-3", "end@2-3");
-      check(matcher, hits, "é", "line@0-1", "outside@0-1");
-      check(matcher, hits, "");
-      check(matcher, hits, "a", "start@0-1", "word@0-1", "end@0-1");
-      check(matcher, hits, "_a2", "inside@1-2");
+      assertHits(
+          matcher, hits, "aéa", "start@0-1", "word@0-1", "between@1-2", "word@2-3", "end@2-3");
+      assertHits(matcher, hits, "é", "line@0-1", "outside@0-1");
+      hits.clear();
+      matcher.match(RMatch.stringBuffer(""));
+      assertEquals(List.of(), hits);
+      assertHits(matcher, hits, "a", "start@0-1", "word@0-1", "end@0-1");
+      assertHits(matcher, hits, "_a2", "inside@1-2");
       // A cached miss for x in the middle of a line must not suppress a later whole line.
-      check(matcher, hits, " x \nx\n x ", "solo@4-5");
-      check(matcher, hits, "x", "solo@0-1");
+      assertHits(matcher, hits, " x \nx\n x ", "solo@4-5");
+      assertHits(matcher, hits, "x", "solo@0-1");
     }
   }
 
-  private static void check(
+  private static void assertHits(
       final Matcher matcher, final List<String> hits, final String text, final String... expected) {
     hits.clear();
     matcher.match(RMatch.stringBuffer(text));

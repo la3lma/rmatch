@@ -201,7 +201,8 @@ public final class AhoCorasickPrefilter {
     }
   }
 
-  private int advance(int state, final char ch) {
+  private int advance(final int current, final char ch) {
+    int state = current;
     while (state != 0) {
       final Node node = nodes.get(state);
       final Integer next = node.transitions.get(ch);

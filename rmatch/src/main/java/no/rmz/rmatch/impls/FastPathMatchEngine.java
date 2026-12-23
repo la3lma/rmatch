@@ -64,15 +64,18 @@ final class FastPathMatchEngine implements MatchEngine {
 
   private AssertionStart[][] assertionStarts;
 
+  private static int assertionIndex(final MatchContext context) {
+    return (context.atLineStart() ? 1 : 0)
+        | (context.atLineEnd() ? 2 : 0)
+        | (context.atWordBoundaryBefore() ? 4 : 0)
+        | (context.atWordBoundaryAfter() ? 8 : 0);
+  }
+
   private AssertionStart assertionStart(final char ch, final MatchContext context) {
     if (ch >= ASCII_LIMIT) {
       return computeAssertionStart(ch, context);
     }
-    final int bits =
-        (context.atLineStart() ? 1 : 0)
-            | (context.atLineEnd() ? 2 : 0)
-            | (context.atWordBoundaryBefore() ? 4 : 0)
-            | (context.atWordBoundaryAfter() ? 8 : 0);
+    final int bits = assertionIndex(context);
     if (assertionStarts == null) {
       assertionStarts = new AssertionStart[16][];
     }
@@ -246,6 +249,9 @@ final class FastPathMatchEngine implements MatchEngine {
       scan(b, activeMatchSets);
       activeMatchSets.clear();
     } finally {
+      // The index is reusable. Per-input candidates can be large, and later dictionary
+      // scans bypass the general prefilter entirely.
+      resetPrefilterCandidates();
       if (!activeMatchSets.isEmpty()) {
         MatchSetImpl.discardPending(activeMatchSets);
       }
@@ -261,20 +267,7 @@ final class FastPathMatchEngine implements MatchEngine {
     final RunnableMatchesHolderImpl runnableMatches = new RunnableMatchesHolderImpl();
 
     if (contextAssertions) {
-      Character previousChar = null;
-      for (long pos = 0; b.hasCharAt(pos); pos++) {
-        final Character nextChar = b.charAt(pos);
-        final int currentPos = (int) pos;
-        final MatchContext context = contextForPosition(b, pos, previousChar, nextChar);
-        if (AsciiOptimizer.isAscii(nextChar)) {
-          matcherProgressAscii(
-              b, nextChar, currentPos, activeMatchSets, runnableMatches, prefilterActive, context);
-        } else {
-          matcherProgressUnicode(
-              b, nextChar, currentPos, activeMatchSets, runnableMatches, prefilterActive, context);
-        }
-        previousChar = nextChar;
-      }
+      scanWithAssertions(b, activeMatchSets, runnableMatches);
     } else {
       for (long pos = 0; b.hasCharAt(pos); pos++) {
         final Character nextChar = b.charAt(pos);
@@ -311,6 +304,32 @@ final class FastPathMatchEngine implements MatchEngine {
     for (final MatchSet ms : activeMatchSets) {
       performMatches(b, ms.getMatches(), true);
     }
+  }
+
+  private void scanWithAssertions(
+      final Buffer b,
+      final Set<MatchSet> activeMatchSets,
+      final RunnableMatchesHolderImpl runnableMatches) {
+    Character previousChar = null;
+    for (long pos = 0; b.hasCharAt(pos); pos++) {
+      final Character nextChar = b.charAt(pos);
+      final int currentPos = (int) pos;
+      final MatchContext context = contextForPosition(b, pos, previousChar, nextChar);
+      if (AsciiOptimizer.isAscii(nextChar)) {
+        matcherProgressAscii(
+            b, nextChar, currentPos, activeMatchSets, runnableMatches, false, context);
+      } else {
+        matcherProgressUnicode(
+            b, nextChar, currentPos, activeMatchSets, runnableMatches, false, context);
+      }
+      previousChar = nextChar;
+    }
+  }
+
+  boolean hasPrefilterCandidatesForTesting() {
+    return candidatePositions.length != 0
+        || mappedRegexPositions.length != 0
+        || !mappedRegexps.isEmpty();
   }
 
   boolean hasConfiguredPrefilterForTesting() {
@@ -438,7 +457,6 @@ final class FastPathMatchEngine implements MatchEngine {
    */
   private boolean preparePrefilterForMatch(final Buffer b) {
     if (ns.hasContextAssertions() || !prefilterEnabled || prefilter == null) {
-      resetPrefilterCandidates();
       return false;
     }
 

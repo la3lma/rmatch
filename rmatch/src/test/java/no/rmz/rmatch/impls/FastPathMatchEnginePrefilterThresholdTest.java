@@ -14,6 +14,7 @@
 package no.rmz.rmatch.impls;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
@@ -89,6 +90,36 @@ final class FastPathMatchEnginePrefilterThresholdTest {
       disabled.match(input);
       // Exactly one dispatch across all four scans.
       verify(target).performActions(input, 0, word.length() - 1);
+    } finally {
+      restoreSystemProperty("rmatch.prefilter.threshold", oldThreshold);
+      restoreSystemProperty("rmatch.prefilter", oldPrefilter);
+    }
+  }
+
+  @Test
+  void releasesGeneralScanCandidatesOnSuccessAndFailure() {
+    final String oldThreshold = System.getProperty("rmatch.prefilter.threshold");
+    final String oldPrefilter = System.getProperty("rmatch.prefilter");
+    try {
+      System.setProperty("rmatch.prefilter", "aho");
+      System.setProperty("rmatch.prefilter.threshold", "128");
+      final var storage = mock(NodeStorage.class);
+      final var engine = new FastPathMatchEngine(storage);
+      engine.configurePrefilter(patterns(128), flags(128), regexpMappings(128));
+      final var input = RMatch.stringBuffer("literalPattern7");
+      // Observe the general path while its candidates are in use, then fail the second scan.
+      when(storage.getNextFromStartNode('l'))
+          .thenAnswer(
+              call -> {
+                assertTrue(engine.hasPrefilterCandidatesForTesting());
+                return null;
+              })
+          .thenThrow(new IllegalStateException("stop"));
+      engine.match(input);
+      assertFalse(engine.hasPrefilterCandidatesForTesting());
+      assertThrows(IllegalStateException.class, () -> engine.match(input));
+      assertFalse(engine.hasPrefilterCandidatesForTesting());
+      assertTrue(engine.hasConfiguredPrefilterForTesting());
     } finally {
       restoreSystemProperty("rmatch.prefilter.threshold", oldThreshold);
       restoreSystemProperty("rmatch.prefilter", oldPrefilter);
