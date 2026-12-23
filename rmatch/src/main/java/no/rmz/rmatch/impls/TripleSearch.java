@@ -51,21 +51,15 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
     suffix = (word.charAt(1) << 16) | last;
   }
 
-  static boolean accepts(final String word) {
-    return word.length() == 3 && (word.charAt(0) | word.charAt(1) | word.charAt(2)) <= 127;
-  }
-
   @Override
   public void accept(final RegexStringBuffer input) {
     final String text = input.getString(0, input.getLength());
-    final String word = term.getRexpString();
     if (pairFilter && usePairs(text)) {
-      final char[] chars = new char[BLOCK + 2];
-      final int from = scanPairs(input, text, chars);
-      scanAdaptive(input, text, word, from, chars);
+      scanPairs(input, text);
       return;
     }
-    for (int hit = text.indexOf(word, 0); hit >= 0; hit = text.indexOf(word, hit + step)) {
+    final String word = term.getRexpString();
+    for (int hit = text.indexOf(word); hit >= 0; hit = text.indexOf(word, hit + step)) {
       emit(input, hit);
     }
   }
@@ -141,7 +135,8 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
 
   // Copy only a fixed-size window. Two extra units cover matches beginning
   // at the last two starts in a block. The next block owns the following start.
-  private int scanPairs(final RegexStringBuffer input, final String text, final char[] chars) {
+  private void scanPairs(final RegexStringBuffer input, final String text) {
+    final char[] chars = new char[BLOCK + 2];
     final int limit = text.length() - 2;
     int start = 0;
     int batch = 0;
@@ -161,12 +156,21 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
       }
       start += BLOCK;
     }
-    return start;
+    scanAdaptive(input, text, term.getRexpString(), start, chars);
   }
 
   // Two consecutive starts share a pair. A match at the first requires
   // the suffix there. A match at the second requires the prefix there.
   private static boolean possible(final char[] chars, final int prefix, final int suffix) {
+    // Repeated units such as "aaa" only need one comparison per pair.
+    if (prefix == suffix) {
+      for (int i = 0; i < BLOCK; i += 2) {
+        if (((chars[i + 1] << 16) | chars[i + 2]) == prefix) {
+          return true;
+        }
+      }
+      return false;
+    }
     for (int i = 0; i < BLOCK; i += 2) {
       final int pair = (chars[i + 1] << 16) | chars[i + 2];
       if (pair == prefix || pair == suffix) {
