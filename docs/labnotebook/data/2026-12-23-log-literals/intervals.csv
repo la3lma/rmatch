@@ -1,0 +1,17 @@
+host,case,phase,processes,before_over_after,ci_low,ci_high,re2j_over_after,resharp_over_after,flag
+apple,sherlock-dense,first,44,0.9817,0.9503,1.0198,,,
+apple,sherlock-dense,scan4_12,44,0.9953,0.9706,1.0158,,,
+apple,sherlock-dense,late,44,0.9974,0.9796,1.0147,,,
+apple,sherlock-dense,total,44,0.9842,0.9616,1.0140,,,
+apple,slice-keywords,first,44,0.9865,0.9460,1.0260,,,
+apple,slice-keywords,scan4_12,44,0.9698,0.8578,1.0190,,,S
+apple,slice-keywords,late,44,1.0026,0.9883,1.0333,,,
+apple,slice-keywords,total,44,0.9945,0.9778,1.0171,,,
+linux,sherlock-dense,first,44,0.9817,0.9737,0.9930,,,C
+linux,sherlock-dense,scan4_12,44,0.9962,0.9890,1.0025,,,
+linux,sherlock-dense,late,44,1.0172,1.0001,1.0316,,,
+linux,sherlock-dense,total,44,0.9954,0.9911,0.9983,,,C
+linux,slice-keywords,first,44,1.0046,0.9942,1.0156,,,
+linux,slice-keywords,scan4_12,44,1.0022,0.9502,1.0152,,,
+linux,slice-keywords,late,44,1.0064,0.9918,1.0181,,,
+linux,slice-keywords,total,44,0.9957,0.9801,1.0134,,,

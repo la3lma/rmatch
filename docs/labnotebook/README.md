@@ -21,6 +21,8 @@ survived many attempted optimizations.
 | 2026-07-05 | [Match-count determinism](2026-07-05-match-count-determinism.md) | **Resolved** — engine deterministic; racy `int++` in perftest harness (fixed, `587e78a`) |
 | 2026-07-07 | [Line anchors `^` and `$`](2026-07-07-line-anchors.md) | **Merged** — tests pass; agogo external perf gate green |
 | 2026-07-08 | [Word boundaries `\b` and `\B`](2026-07-08-word-boundaries.md) | **Implemented** — tests pass; agogo gate green at 0.911/1.018 |
+| 2026-12-23 | [Small literal sets on large buffers](2026-12-23-log-literals.md) | Fixed-stride pair search improves all three log workloads on both hosts |
+| 2026-12-23 | [Why HotSpot search times differ](2026-12-23-hotspot.md) | Compilation trace and disabled-intrinsic control on both CPUs |
 
 ## Known bugs
 
