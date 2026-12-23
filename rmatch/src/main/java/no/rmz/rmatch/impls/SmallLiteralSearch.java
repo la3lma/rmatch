@@ -24,6 +24,12 @@ final class SmallLiteralSearch {
   private static final int MAX_LENGTH = 64;
   private static final int INDEX_THRESHOLD = 32;
   private static final int BUCKET_COUNT = 1024;
+  private static final int SAMPLE_COUNT = 64;
+  private static final int INITIAL_REGION = 32 * 1024;
+  private static final int INITIAL_WINDOW = 128;
+  private static final int CANDIDATE_BATCH = 8;
+  private static final int DENSE_SPAN = 2048;
+
   private final Regexp[] terms;
   private final Entry[] buckets;
 
@@ -107,12 +113,75 @@ final class SmallLiteralSearch {
       }
       return;
     }
+    if (terms.length == 1 && useCharacterSearch(text, terms[0].getRexpString())) {
+      scanCharacters(input, text, terms[0]);
+      return;
+    }
     // Callbacks are unordered. Resume one UTF-16 unit after each start to include overlaps.
     for (final Regexp term : terms) {
       final String word = term.getRexpString();
       for (int start = text.indexOf(word); start >= 0; start = text.indexOf(word, start + 1)) {
         term.performActions(input, start, start + word.length() - 1);
       }
+    }
+  }
+
+  // Only consider a multi-unit literal with an initial outside Latin-1. Sampling affects
+  // dispatch only. Either path checks the entire input, including the sampled positions.
+  private static boolean useCharacterSearch(final String text, final String word) {
+    final char first = word.charAt(0);
+    if (word.length() < 2 || first <= 0xff) {
+      return false;
+    }
+    final int stride = text.length() / SAMPLE_COUNT;
+    int offset = stride / 2;
+    for (int i = 0; i < SAMPLE_COUNT; i++, offset += stride) {
+      if (text.charAt(offset) == first) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static void scanCharacters(
+      final RegexStringBuffer input, final String text, final Regexp term) {
+    final String word = term.getRexpString();
+    final int first = word.charAt(0);
+    final int stop = text.length() - word.length() + 1;
+    int batchStart = 0;
+    int candidates = 0;
+    for (int from = 0; from < stop; ) {
+      // Short initial calls let HotSpot optimize the character search sooner. Limit
+      // candidate starts only. A word may extend past the end of the current window.
+      final int to = from < INITIAL_REGION ? Math.min(stop, from + INITIAL_WINDOW) : stop;
+      final int hit = text.indexOf(first, from, to);
+      if (hit < 0) {
+        from = to;
+        continue;
+      }
+      // A surrogate is a candidate like any other unit. Verify the complete literal.
+      if (text.startsWith(word, hit)) {
+        term.performActions(input, hit, hit + word.length() - 1);
+      }
+      from = hit + 1;
+      if (++candidates == CANDIDATE_BATCH) {
+        if (hit - batchStart < DENSE_SPAN) {
+          scanRemainder(input, text, term, from);
+          return;
+        }
+        batchStart = from;
+        candidates = 0;
+      }
+    }
+  }
+
+  // A later region can be dense even when the sample was sparse. Switch once for this
+  // scan, resuming one unit after the last verified candidate so that overlaps survive.
+  private static void scanRemainder(
+      final RegexStringBuffer input, final String text, final Regexp term, final int from) {
+    final String word = term.getRexpString();
+    for (int hit = text.indexOf(word, from); hit >= 0; hit = text.indexOf(word, hit + 1)) {
+      term.performActions(input, hit, hit + word.length() - 1);
     }
   }
 }
