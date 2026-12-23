@@ -250,7 +250,7 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
-  private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
+  private static Consumer<RegexStringBuffer> compileLiterals(final Map<String, Regexp> mappings) {
     if (mappings.size() == 1 && supportsPairFilter()) {
       final var entry = mappings.entrySet().iterator().next();
       if (entry.getKey() != null
@@ -262,6 +262,14 @@ final class FastPathMatchEngine implements MatchEngine {
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
       return literals::scan;
+    }
+    return AsciiCaseSearch.compile(mappings);
+  }
+
+  private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
+    final var search = compileLiterals(mappings);
+    if (search != null) {
+      return search;
     }
     if (mappings.values().stream().anyMatch(term -> term == null || !term.isCompiled())) {
       return null;
