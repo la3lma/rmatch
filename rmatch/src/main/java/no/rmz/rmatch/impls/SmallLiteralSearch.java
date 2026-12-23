@@ -64,7 +64,8 @@ final class SmallLiteralSearch {
         return null;
       }
       canIndex &= word.length() >= 2;
-      final char first = word.charAt(0);
+      // Collisions can only make the heuristic more conservative. Keep storage bounded.
+      final int first = word.charAt(0) & (initials.length - 1);
       if (!initials[first]) {
         initials[first] = true;
         distinct++;
@@ -83,7 +84,9 @@ final class SmallLiteralSearch {
     }
     for (int i = 0; i < word.length(); i++) {
       final char c = word.charAt(i);
-      if (c >= 128 || !(Character.isLetterOrDigit(c) || c == ' ' || c == '_')) {
+      // Syntax characters in SurfaceRegexpParser are ASCII. Other UTF-16 units (including
+      // surrogate pairs) are consumed literally, with no case folding or normalization.
+      if (c < 128 && !(Character.isLetterOrDigit(c) || c == ' ' || c == '_')) {
         return false;
       }
     }

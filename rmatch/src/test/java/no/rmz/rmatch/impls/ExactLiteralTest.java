@@ -94,12 +94,32 @@ final class ExactLiteralTest {
   }
 
   @Test
+  void unicodeTermsUseUtf16OffsetsWithNoFoldingOrNormalization() throws RegexpParserException {
+    final List<String> terms = List.of("🐈🐈", "🐈", "夏洛克·福尔摩斯", "é", "e\u0301", "Σ", "σ", "猫");
+    final String text = "🐈🐈🐈Σ" + PADDING + "夏洛克·福尔摩斯e\u0301éσ猫🐈";
+    final List<String> events = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (int i = 0; i < terms.size(); i++) {
+        int id = i;
+        matcher.add(terms.get(id), (b, s, e) -> events.add(id + "@" + s + "-" + e));
+      }
+      for (Buffer buffer : List.of(RMatch.stringBuffer(text), new GenericBuffer(text))) {
+        events.clear();
+        matcher.match(buffer);
+        Collections.sort(events);
+        assertEquals(expectedSpans(terms, text), events);
+      }
+    }
+  }
+
+  @Test
   void pairIndexChecksFullWordsIncludingCollisionsAndFinalPair() throws RegexpParserException {
-    List<String> words = new ArrayList<>(List.of("ab", "abc", "Ab", "bc", "ba", "aba", "abab"));
+    List<String> words =
+        new ArrayList<>(List.of("ab", "abc", "Ab", "bc", "ba", "aba", "abab", "🐈", "🐈a", "猫猫"));
     for (char c = 'a'; c <= 'z'; c++) {
       words.add(c + "zz");
     }
-    String text = "ababcAbzz" + PADDING + "🐈aBAbcaba";
+    String text = "ababcAbzz" + PADDING + "🐈aBAbc猫猫猫aba";
     List<String> events = new ArrayList<>();
     try (Matcher matcher = RMatch.newSingleMatcher()) {
       for (int i = 0; i < words.size(); i++) {
