@@ -133,6 +133,23 @@ final class ExactLiteralTest {
   }
 
   @Test
+  void blockSearchRequiresEnoughWorkAndLeavesLargerSetsIndexed() {
+    final var terms = new HashMap<String, Regexp>();
+    for (int i = 0; i < 32; i++) {
+      final String key = (char) ('a' + i % 10) + "xy" + i;
+      final Regexp term = mock(Regexp.class);
+      when(term.getRexpString()).thenReturn(key);
+      when(term.isCompiled()).thenReturn(true);
+      terms.put(key, term);
+      if (terms.size() == 9 || terms.size() == 32) {
+        assertNull(SmallLiteralSearch.compile(terms).blocks());
+      } else if (terms.size() == 10 || terms.size() == 31) {
+        assertNotNull(SmallLiteralSearch.compile(terms).blocks());
+      }
+    }
+  }
+
+  @Test
   void sharedPairsPreserveNestedWordsOverlapsAndTheLastPossibleStart()
       throws RegexpParserException {
     // Several words share the same pair at the shortest length. Others differ in a single bit.

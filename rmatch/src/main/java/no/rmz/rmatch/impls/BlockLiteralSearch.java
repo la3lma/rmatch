@@ -27,7 +27,7 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
 
   private record Entry(Regexp term, String word, int offset, Entry next) {}
 
-  private final Entry[] heads = new Entry[BUCKETS];
+  private Entry[] heads;
   private final Regexp[] terms;
   private final int stride;
 
@@ -56,13 +56,18 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
   private BlockLiteralSearch(final Regexp[] terms, final int stride) {
     this.terms = terms;
     this.stride = stride;
+  }
+
+  private Entry[] buildTable() {
+    final Entry[] table = new Entry[BUCKETS];
     for (final Regexp term : terms) {
       final String word = term.getRexpString();
       for (int offset = 0; offset < stride; offset++) {
         final int key = key(word, offset);
-        heads[key] = new Entry(term, word, offset, heads[key]);
+        table[key] = new Entry(term, word, offset, table[key]);
       }
     }
+    return table;
   }
 
   private static int key(final String s, final int i) {
@@ -71,6 +76,10 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
 
   @Override
   public void accept(final RegexStringBuffer input) {
+    // Short strings and generic buffers never reach this path.
+    if (heads == null) {
+      heads = buildTable();
+    }
     final String text = input.getString(0, input.getLength());
     final int limit = text.length() - stride;
     int start = 0;
@@ -78,7 +87,7 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
       // Batches own disjoint starts. In the final partial block the remaining
       // starts are too late for even the shortest word to fit.
       final int end = start + Math.min(BATCH * stride, limit - start);
-      if (scanBatch(input, text, start, end) > 2 * BATCH) {
+      if (scanBatch(input, text, start, end) >= BATCH) {
         // Repetitive text can make whole buckets candidates. Every start before end is done.
         for (final Regexp term : terms) {
           SmallLiteralSearch.scanRemainder(input, text, term, end);
