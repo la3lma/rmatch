@@ -40,6 +40,12 @@ The supported escaped literals include `\\`, `\.`, `\*`, `\+`, `\?`, `\[`,
 and `\(`. The control escapes `\n`, `\t`, `\r`, and `\f` are supported.
 Unknown escapes and a trailing backslash are errors.
 
+Inside a character class, a leading or trailing hyphen is literal, including
+after the negation marker in `[^-a]`. Use `\-` to request a literal hyphen
+anywhere. An unescaped hyphen joins two single-character range endpoints.
+A completed range or shorthand cannot supply the left endpoint of another
+range, so `[a-z-]` and `[\d-]` both include a literal hyphen.
+
 The shorthand and boundary definitions are intentionally ASCII-oriented:
 
 - `\d` is `[0-9]`.

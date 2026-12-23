@@ -134,6 +134,39 @@ public class EscapeSyntaxTest {
     assertEquals(Set.of("1-1", "3-3"), matchesOf("[\\t ]", "a\tb c"));
   }
 
+  @Test
+  void hyphensAtEitherEdgeAreLiterals() throws Exception {
+    for (String regex : Set.of("[-a]", "[a-]", "[a\\-]", "[\\-a]")) {
+      assertEquals(Set.of("0-0", "2-2"), matchesOf(regex, "-ba"), regex);
+    }
+    assertEquals(Set.of("1-1"), matchesOf("[-]", "x-y"));
+    assertEquals(Set.of("1-1"), matchesOf("[^a-]", "-ba"));
+    assertEquals(Set.of("1-1"), matchesOf("[^-a]", "-ba"));
+  }
+
+  @Test
+  void rangeAndShorthandDoNotProvideALeftEndpoint() throws Exception {
+    assertEquals(Set.of("0-0", "1-1", "2-2", "3-3"), matchesOf("[a-c-x]", "xb-ad"));
+    assertEquals(Set.of("0-0", "2-2", "3-3"), matchesOf("[\\d-a]", "3b-a"));
+    assertEquals(Set.of("0-0", "1-1", "2-2"), matchesOf("[a-c-]", "a-cd"));
+    assertEquals(Set.of("0-0", "1-1"), matchesOf("[\\w-]", "-_!"));
+  }
+
+  @Test
+  void caseInsensitiveDeviceBoundaryDoesNotAcceptAHyphen() throws Exception {
+    assertEquals(Set.of("5-6"), matchesOf("(?i)[^A-Z0-9_-]x", "-x_xa X"));
+    assertEquals(Set.of("0-1"), matchesOf("(?i)[-a-z]{2}", "-Z!"));
+  }
+
+  @Test
+  void escapedRangeEndpointsUseTheirLiteralValues() throws Exception {
+    assertEquals(Set.of("0-0", "1-1"), matchesOf("[\\t-\\r]", "\n\rX"));
+    assertEquals(Set.of("0-0", "1-1", "2-2"), matchesOf("[\\[-\\]]", "[\\]a"));
+    assertThrows(RegexpParserException.class, () -> matchesOf("[a-\\d]", "a"));
+    assertThrows(RegexpParserException.class, () -> matchesOf("[a-", "a"));
+    assertThrows(RegexpParserException.class, () -> matchesOf("[a-\\", "a"));
+  }
+
   // --- Errors
 
   @Test

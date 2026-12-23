@@ -66,6 +66,7 @@ final class FastPathMatchEngine implements MatchEngine {
   private record AssertionStart(DFANode node, Set<Regexp> candidates) {}
 
   private AssertionStart[][] assertionStarts;
+  private boolean wideStarts;
 
   private static int assertionIndex(final MatchContext context) {
     return (context.atLineStart() ? 1 : 0)
@@ -94,6 +95,11 @@ final class FastPathMatchEngine implements MatchEngine {
 
   private AssertionStart computeAssertionStart(final char ch, final MatchContext context) {
     final DFANode node = ns.getNextFromStartNode(ch, context);
+    // In the standard compiler each expression owns a disjoint graph. Every regexp
+    // in this first DFA state has just consumed ch under this exact context.
+    if (wideStarts && node != null) {
+      return new AssertionStart(node, node.getRegexps());
+    }
     return new AssertionStart(
         node, node == null ? Set.of() : node.getRegexpsThatCanStartWith(ch, context));
   }
@@ -165,6 +171,14 @@ final class FastPathMatchEngine implements MatchEngine {
     // The pattern set changed: cached two-character start candidates are stale.
     Arrays.fill(twoCharStartCache, null);
     assertionStarts = null;
+    wideStarts = false;
+    if (standardCompiler
+        && ns.hasContextAssertions()
+        && patterns.size() >= WideTransition.MIN_WIDTH
+        && ns instanceof NodeStorageImpl storage) {
+      storage.enableWideTransitions();
+      wideStarts = true;
+    }
 
     resetPrefilterCandidates();
     prefilter = null;

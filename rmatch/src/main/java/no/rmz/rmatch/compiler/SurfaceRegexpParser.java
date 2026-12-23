@@ -502,77 +502,69 @@ final class SurfaceRegexpParser {
     }
 
     private void parseCharSet() throws RegexpParserException {
-      char ch;
       arb.startCharSet();
-      final Character nxt = src.peek();
-
-      if (nxt == null) {
-        throw new RegexpParserException("Unterminated character class, missing ']'");
-      }
-
-      if (nxt == '^') {
+      if (Character.valueOf('^').equals(src.peek())) {
         arb.invertCharSet();
         src.next();
       }
 
-      boolean parsingRange = false;
-      boolean terminated = false;
+      final StringBuilder pending = new StringBuilder();
       while (src.hasNext()) {
-        ch = src.next();
+        final char ch = src.next();
         if (ch == ']') {
-          terminated = true;
-          break;
-        } else if (ch == '\\') {
-          if (!src.hasNext()) {
-            throw new RegexpParserException("Expected char after escape char in charset");
+          flushMembers(pending);
+          arb.endCharSet();
+          return;
+        }
+        if (ch == '\\') {
+          final char esc = classEscape();
+          if (esc == 'd' || esc == 'w' || esc == 's') {
+            flushMembers(pending);
+            addShorthandMembers(esc);
+          } else {
+            pending.append(escapedMember(esc));
           }
-          final char esc = src.next();
-          switch (esc) {
-            case '\\', ']', '[', '-', '^' -> sb.append(esc);
-            case 'n' -> sb.append('\n');
-            case 't' -> sb.append('\t');
-            case 'r' -> sb.append('\r');
-            case 'f' -> sb.append('\f');
-            case 'd', 'w', 's' -> {
-              // Flush accumulated plain chars first, then add the class members.
-              final String pending = sb.toString();
-              if (!pending.isEmpty()) {
-                addCharsToSet(pending);
-                sb = new StringBuilder();
-              }
-              addShorthandMembers(esc);
-            }
-            default ->
-                throw new RegexpParserException(
-                    "Unsupported escape '\\" + esc + "' inside character set");
-          }
-        } else if (ch == '-') {
-          parsingRange = true;
-        } else if (parsingRange) {
-          final String s = sb.toString();
-          final int l = sb.length();
-          if (l > 1) {
-            addCharsToSet(s.substring(0, l - 1));
-          }
-          addRangeToSet(s.charAt(l - 1), ch);
-          sb = new StringBuilder();
-          parsingRange = false;
+        } else if (ch == '-' && !pending.isEmpty() && src.hasNext() && src.peek() != ']') {
+          // Only a pending literal can start a range. Neither a completed
+          // range nor a shorthand such as \d supplies a left endpoint.
+          final int last = pending.length() - 1;
+          final char start = pending.charAt(last);
+          pending.setLength(last);
+          flushMembers(pending);
+          final char end = src.next();
+          addRangeToSet(start, end == '\\' ? escapedMember(classEscape()) : end);
         } else {
-          sb.append(ch);
+          pending.append(ch);
         }
       }
+      throw new RegexpParserException("Unterminated character class, missing ']'");
+    }
 
-      if (!terminated) {
-        throw new RegexpParserException("Unterminated character class, missing ']'");
+    private void flushMembers(final StringBuilder pending) {
+      if (!pending.isEmpty()) {
+        addCharsToSet(pending.toString());
+        pending.setLength(0);
       }
+    }
 
-      final String cs = sb.toString();
-      if (!cs.isEmpty()) {
-        addCharsToSet(cs);
-        sb = new StringBuilder();
+    private char classEscape() throws RegexpParserException {
+      if (!src.hasNext()) {
+        throw new RegexpParserException("Expected char after escape char in charset");
       }
+      return src.next();
+    }
 
-      arb.endCharSet();
+    private static char escapedMember(final char esc) throws RegexpParserException {
+      return switch (esc) {
+        case '\\', ']', '[', '-', '^' -> esc;
+        case 'n' -> '\n';
+        case 't' -> '\t';
+        case 'r' -> '\r';
+        case 'f' -> '\f';
+        default ->
+            throw new RegexpParserException(
+                "Expected a single escaped character in class, got '\\" + esc + "'");
+      };
     }
 
     /** Add chars to the open charset, adding case-folded variants when folding. */
