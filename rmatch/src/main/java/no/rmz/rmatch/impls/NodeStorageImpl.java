@@ -131,7 +131,6 @@ final class NodeStorageImpl implements NodeStorage {
     checkNotNull(ndfaset, "Illegal to use  null Set of NDFANodes");
 
     // First try compressed lookup for better performance
-    NDFANodeIdMapper.getInstance().registerNodes(ndfaset);
     CompressedDFAState compressedKey = new CompressedDFAState(ndfaset);
     DFANode result = compressedNdfaMap.get(compressedKey);
 
@@ -143,7 +142,7 @@ final class NodeStorageImpl implements NodeStorage {
     result = ndfamap.get(ndfaset);
 
     if (result == null) {
-      result = new DFANodeImpl(ndfaset);
+      result = new DFANodeImpl(ndfaset, compressedKey);
 
       // Store in both maps for future lookups
       DFANode existingOriginal = ndfamap.putIfAbsent(ndfaset, result);

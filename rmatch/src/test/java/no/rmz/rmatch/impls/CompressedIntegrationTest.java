@@ -15,6 +15,8 @@ package no.rmz.rmatch.impls;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.util.*;
@@ -65,12 +67,26 @@ public class CompressedIntegrationTest {
     assertTrue(compressedBasis.contains(100), "Should contain node1 ID");
     assertTrue(compressedBasis.contains(200), "Should contain node2 ID");
     assertTrue(compressedBasis.contains(300), "Should contain node3 ID");
+  }
 
-    // Verify nodes were registered with mapper
-    NDFANodeIdMapper mapper = NDFANodeIdMapper.getInstance();
-    assertEquals(node1, mapper.getNodeById(100), "Node1 should be registered");
-    assertEquals(node2, mapper.getNodeById(200), "Node2 should be registered");
-    assertEquals(node3, mapper.getNodeById(300), "Node3 should be registered");
+  @Test
+  void transitionUsesItsOwnNodesEvenWhenAnotherGraphUsesTheSameIds() {
+    final DFANodeImpl first = new DFANodeImpl(testNodeSet);
+    testNodeSet.clear();
+    final NDFANode other = mock(NDFANode.class);
+    when(other.getId()).thenReturn(100L);
+    when(other.getRegexp()).thenReturn(mock(Regexp.class));
+    final DFANodeImpl second = new DFANodeImpl(Set.of(other));
+
+    assertNull(first.getNext('a', new NodeStorageImpl()));
+    verify(node1).getNextSet('a');
+    verify(node2).getNextSet('a');
+    verify(node3).getNextSet('a');
+    verify(other, never()).getNextSet('a');
+
+    assertNull(second.getNext('b', new NodeStorageImpl()));
+    verify(other).getNextSet('b');
+    verify(node1, never()).getNextSet('b');
   }
 
   @Test

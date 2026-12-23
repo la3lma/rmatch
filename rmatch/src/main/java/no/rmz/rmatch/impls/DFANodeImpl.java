@@ -105,11 +105,8 @@ final class DFANodeImpl implements DFANode {
   /** Compressed representation of the basis set for memory efficiency and faster operations. */
   private final CompressedDFAState compressedBasis;
 
-  /**
-   * Cache for reconstructed basis list - only created when needed. This provides the old interface
-   * while using compressed storage internally.
-   */
-  private volatile List<NDFANode> basisList;
+  /** Keep the actual nodes local. A process-wide ID map would also retain their actions. */
+  private final List<NDFANode> basis;
 
   /**
    * Create new DFA based representing a set of NDFA nodes.
@@ -118,10 +115,12 @@ final class DFANodeImpl implements DFANode {
    */
   @SuppressWarnings("SpellCheckingInspection")
   public DFANodeImpl(final Set<NDFANode> ndfanodeset) {
-    // Register nodes and create compressed representation FIRST
-    NDFANodeIdMapper.getInstance().registerNodes(ndfanodeset);
-    this.compressedBasis = new CompressedDFAState(ndfanodeset);
+    this(ndfanodeset, new CompressedDFAState(ndfanodeset));
+  }
 
+  DFANodeImpl(final Set<NDFANode> ndfanodeset, final CompressedDFAState compressedBasis) {
+    this.basis = List.copyOf(ndfanodeset);
+    this.compressedBasis = compressedBasis;
     initialize(ndfanodeset);
 
     id = COUNTER.inc();
@@ -286,9 +285,7 @@ final class DFANodeImpl implements DFANode {
   private SortedSet<NDFANode> getNextThroughBasis(final Character ch, final MatchContext context) {
     final TreeSet<NDFANode> result = new TreeSet<>();
 
-    // Use compressed representation for better memory efficiency
-    final List<NDFANode> basisNodes = getBasisList();
-    for (final NDFANode n : basisNodes) {
+    for (final NDFANode n : basis) {
       result.addAll(context == MatchContext.NONE ? n.getNextSet(ch) : n.getNextSet(ch, context));
     }
 
@@ -371,7 +368,7 @@ final class DFANodeImpl implements DFANode {
    */
   private boolean baseIsFinalFor(final Regexp r) {
     return baseIsFinalCache.computeIfAbsent(
-        r, key -> getBasisList().parallelStream().anyMatch(key::hasTerminalNdfaNode));
+        r, key -> basis.parallelStream().anyMatch(key::hasTerminalNdfaNode));
   }
 
   @Override
@@ -412,32 +409,6 @@ final class DFANodeImpl implements DFANode {
    */
   CompressedDFAState getCompressedBasis() {
     return compressedBasis;
-  }
-
-  /**
-   * Get the basis nodes as a list, reconstructed from compressed storage. Uses double-checked
-   * locking for thread-safe lazy initialization.
-   *
-   * @return list of NDFANode objects that form this DFA node's basis
-   */
-  private List<NDFANode> getBasisList() {
-    if (basisList == null) {
-      synchronized (this) {
-        if (basisList == null) {
-          // Reconstruct from compressed state
-          final NDFANodeIdMapper mapper = NDFANodeIdMapper.getInstance();
-          final List<NDFANode> reconstructed = new ArrayList<>();
-          for (final int nodeId : compressedBasis.getNodeIds()) {
-            final NDFANode node = mapper.getNodeById(nodeId);
-            if (node != null) {
-              reconstructed.add(node);
-            }
-          }
-          this.basisList = reconstructed;
-        }
-      }
-    }
-    return basisList;
   }
 
   private record ContextCharKey(Character ch, MatchContext context) {}
