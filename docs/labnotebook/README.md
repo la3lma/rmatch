@@ -23,6 +23,7 @@ survived many attempted optimizations.
 | 2026-07-08 | [Word boundaries `\b` and `\B`](2026-07-08-word-boundaries.md) | **Implemented** — tests pass; agogo gate green at 0.911/1.018 |
 | 2026-12-23 | [Small literal sets on large buffers](2026-12-23-log-literals.md) | Fixed-stride pair search improves all three log workloads on both hosts |
 | 2026-12-23 | [Why HotSpot search times differ](2026-12-23-hotspot.md) | Compilation trace and disabled-intrinsic control on both CPUs |
+| 2026-12-23 | [Dense and absent triples](2026-12-23-sherlock-triples.md) | Faster dense matches on both hosts. Three regressions found and retested |
 
 ## Known bugs
 
