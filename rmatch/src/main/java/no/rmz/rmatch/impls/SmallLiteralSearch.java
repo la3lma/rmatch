@@ -81,7 +81,7 @@ final class SmallLiteralSearch {
     if (mappings.size() > 4 * distinct) {
       return null;
     }
-    return new SmallLiteralSearch(mappings.values().toArray(Regexp[]::new), canIndex);
+    return new SmallLiteralSearch(mappings.values().toArray(new Regexp[mappings.size()]), canIndex);
   }
 
   private static boolean isLiteral(final String word) {

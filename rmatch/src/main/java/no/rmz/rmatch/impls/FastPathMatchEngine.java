@@ -181,14 +181,14 @@ final class FastPathMatchEngine implements MatchEngine {
         patterns.size() >= MIN_DICTIONARY_SIZE
             && (general || System.getProperty("rmatch.prefilter.threshold") == null)
             && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
-            && flags.values().stream().allMatch(flag -> flag == 0);
+            && noFlags(flags);
     if (!general && !exactDictionary) {
       // An explicit threshold or nonstandard compiler must retain its own matching semantics.
       if (standardCompiler
           && patterns.size() == regexpMappings.size()
           && patterns.size() < MIN_DICTIONARY_SIZE
           && System.getProperty("rmatch.prefilter.threshold") == null
-          && flags.values().stream().allMatch(flag -> flag == 0)) {
+          && noFlags(flags)) {
         smallSearch = compileSmallSearch(regexpMappings);
       }
       return;
@@ -222,9 +222,36 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
+  // Prefilter setup runs on the first scan. Avoid linking a stream predicate on this path.
+  private static boolean noFlags(final Map<Integer, Integer> flags) {
+    for (final int flag : flags.values()) {
+      if (flag != 0) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private static boolean supportsPairFilter() {
+    try {
+      // The JDK substring search wins on x86 after warmup. Limit the alternate
+      // implementation to the platform where it improves both cold and repeated scans.
+      return "aarch64".equals(System.getProperty("os.arch"))
+          && "Mac OS X".equals(System.getProperty("os.name"));
+    } catch (SecurityException ignored) {
+      return false;
+    }
+  }
+
   private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
+      if (mappings.size() == 1 && supportsPairFilter()) {
+        final Regexp only = mappings.values().iterator().next();
+        if (TripleSearch.accepts(only.getRexpString())) {
+          return new TripleSearch(only);
+        }
+      }
       return literals::scan;
     }
     if (mappings.values().stream().anyMatch(term -> term == null || !term.isCompiled())) {
