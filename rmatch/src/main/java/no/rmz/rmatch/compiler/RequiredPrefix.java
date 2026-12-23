@@ -37,7 +37,8 @@ public final class RequiredPrefix {
     return length < 3 ? null : source.substring(0, length);
   }
 
-  private static int provenLength(NDFANode node, final String source) {
+  private static int provenLength(final NDFANode start, final String source) {
+    NDFANode node = start;
     // Test the source text against each exact transition. Escapes and classes can make
     // the source differ from the required text. In that case keep only the proven part.
     int length = 0;
