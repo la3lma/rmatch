@@ -283,7 +283,7 @@ final class FastPathMatchEngine implements MatchEngine {
     }
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
-      final BlockLiteralSearch blocks = literals.blocks();
+      final Consumer<RegexStringBuffer> blocks = literals.blocks();
       return blocks != null ? blocks : literals::scan;
     }
     return AsciiCaseSearch.compile(mappings);

@@ -14,6 +14,7 @@
 package no.rmz.rmatch.impls;
 
 import java.util.Map;
+import java.util.function.Consumer;
 import no.rmz.rmatch.Action;
 import no.rmz.rmatch.interfaces.Regexp;
 import no.rmz.rmatch.utils.RegexStringBuffer;
@@ -118,10 +119,21 @@ final class SmallLiteralSearch {
     return true;
   }
 
-  BlockLiteralSearch blocks() {
-    return terms.length >= 3 && terms.length < INDEX_THRESHOLD
-        ? BlockLiteralSearch.compile(terms)
-        : null;
+  Consumer<RegexStringBuffer> blocks() {
+    if (terms.length < 3 || terms.length >= INDEX_THRESHOLD) {
+      return null;
+    }
+    final BlockLiteralSearch ordinary = BlockLiteralSearch.compile(terms);
+    if (ordinary == null) {
+      return null;
+    }
+    // Leave the mixed scanner unloaded for sets without a four-unit term.
+    for (final Regexp term : terms) {
+      if (term.getRexpString().length() == MixedLiteralSearch.SHORT_LENGTH) {
+        return MixedLiteralSearch.compile(terms, ordinary);
+      }
+    }
+    return ordinary;
   }
 
   // A call per position lets the JVM compile the check during short jobs.
