@@ -172,13 +172,16 @@ final class ExactLiteralTest {
       int start = 512 + i * 257;
       text.replace(start, start + 9, "abca_tail");
     }
-    checkLiteralSets(
-        words,
-        List.of(
-            text + "abcabcabca",
-            "ab\u0163a|abc\u0161|🐈" + text + "abca",
-            PADDING + "abca_tai",
-            PADDING + "abc"));
+    // Both registrations of abca count, even when the longer tail is truncated.
+    assertEquals(
+        List.of(219, 211, 2, 0),
+        checkLiteralSets(
+            words,
+            List.of(
+                text + "abcabcabca",
+                "ab\u0163a|abc\u0161|🐈" + text + "abca",
+                PADDING + "abca_tai",
+                PADDING + "abc")));
   }
 
   @Test
@@ -225,8 +228,10 @@ final class ExactLiteralTest {
       int start = 4096 + i * 101;
       text.replace(start, start + word.length(), word);
     }
-    checkLiteralSets(
-        words, List.of(text + "Jxxxxxxxxx transfe", PADDING + "A transfer", text.toString()));
+    assertEquals(
+        List.of(90, 1, 90),
+        checkLiteralSets(
+            words, List.of(text + "Jxxxxxxxxx transfe", PADDING + "A transfer", text.toString())));
   }
 
   private void addWords(Matcher matcher, List<String> words, List<String> actual)
@@ -245,8 +250,9 @@ final class ExactLiteralTest {
     }
   }
 
-  private void checkLiteralSets(List<String> words, List<String> texts)
+  private List<Integer> checkLiteralSets(List<String> words, List<String> texts)
       throws RegexpParserException {
+    List<Integer> counts = new ArrayList<>();
     List<String> hits = new ArrayList<>();
     try (Matcher matcher = RMatch.newSingleMatcher()) {
       addWords(matcher, words, hits);
@@ -256,8 +262,10 @@ final class ExactLiteralTest {
         matcher.match(input);
         Collections.sort(hits);
         assertEquals(expectedSpans(words, text), hits);
+        counts.add(hits.size());
       }
     }
+    return counts;
   }
 
   private int verifyOverlaps(boolean large) throws RegexpParserException {

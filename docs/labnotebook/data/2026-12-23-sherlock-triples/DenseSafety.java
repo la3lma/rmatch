@@ -12,8 +12,11 @@ import no.rmz.rmatch.utils.RegexStringBuffer;
 public final class DenseSafety {
   private static final int MIN = 65536;
 
+  private DenseSafety() {}
+
   private static final class Check {
-    private final RuntimeException abort = new IllegalArgumentException("deliberate");
+    // This exact IllegalArgumentException uses Object.equals, so a replacement will fail.
+    private final IllegalArgumentException abort = new IllegalArgumentException("deliberate");
     private int[] expected;
     private Buffer current;
     private int stopAt;
@@ -53,79 +56,109 @@ public final class DenseSafety {
           scan.accept(buf);
           throw new AssertionError("abort was swallowed");
         } catch (IllegalArgumentException ex) {
-          if (ex != abort || position != stopAt) throw new AssertionError("incorrect abort", ex);
+          if (!abort.equals(ex) || position != stopAt) throw new AssertionError("incorrect abort", ex);
         }
         ++aborts;
       }
       position = stopAt = 0;
       scan.accept(buf);
       if (position != expected.length * actionCount) {
-        throw new AssertionError(word + " emitted " + position + " events, wanted " + expected.length * actionCount);
+        throw new AssertionError(
+            word + " emitted " + position + " events, wanted " + expected.length * actionCount);
       }
       ++full;
       callbacks += position;
     }
   }
 
-  @SuppressWarnings("unchecked")
-  private static Consumer<RegexStringBuffer> make(String type, Regexp term, boolean pairs) throws Exception {
-    Class<?> cls = Class.forName("no.rmz.rmatch.impls." + type);
+  private static String sample(String word, int n, Random rng) {
+    int size = MIN + n + 48 * rng.nextInt(4);
+    char[] text = new char[size];
+    Arrays.fill(text, '~');
+    if (n % 2 == 1) {
+      text[0] = '\ufeff';
+      for (int j = size / 32; j < size; j += size / 32) {
+        text[j] = word.charAt(0);
+      }
+    }
+    int base = n < 4 ? 7 : 9130;
+    for (int j = 0; j < 12; j++) {
+      word.getChars(0, 3, text, base + j * 51);
+    }
+    for (int j = 1; j < 8; j++) {
+      int x = base + 1111 + 47 * j;
+      word.getChars(0, 3, text, x);
+      text[x + j % 3] |= 0x8000;
+    }
+    for (int j = 0; j < 100; j++) {
+      int x = rng.nextInt(base + 2000, size - 3);
+      word.getChars(0, 3, text, x);
+    }
+    for (int j = 0; j < 512; j += 3) {
+      word.getChars(0, 3, text, 20000 + j);
+    }
+    word.getChars(0, 3, text, size - 3);
+    return new String(text);
+  }
+
+  // The original build has only the one-argument constructor. Keep the same
+  // oracle usable with both JARs without accepting a class name from the caller.
+  private static TripleSearch strategy(Regexp term, boolean pairs) {
     try {
-      return (Consumer<RegexStringBuffer>) cls.getDeclaredConstructor(Regexp.class,boolean.class).newInstance(term, pairs);
-    } catch (NoSuchMethodException single) {
-      return (Consumer<RegexStringBuffer>) cls.getDeclaredConstructor(Regexp.class).newInstance(term);
+      return TripleSearch.class.getDeclaredConstructor(Regexp.class, boolean.class)
+          .newInstance(term, pairs);
+    } catch (NoSuchMethodException originalBuild) {
+      return new TripleSearch(term);
+    } catch (ReflectiveOperationException failure) {
+      throw new AssertionError("Could not construct TripleSearch", failure);
     }
   }
 
-  public static void main(String[] types) throws Exception {
-    if (types.length == 0) types = new String[] {"TripleSearch"};
-    for (String type: types) {
-      var rng = new Random(20261223);
-      int full = 0, aborts = 0, events = 0;
-      for (boolean pairs : new boolean[] {false, true}) {
-        for (String word : new String[]{"the","aei","aaa","aba","xxY","Qzz","A A","12_"}) {
-          for (int count : new int[] {1,2}) {
-            RegexpImpl term = new RegexpImpl(word);
-            Check check = new Check(count);
-            for (int i = 0; i < count; i++) {
-              int id = i;
-              Action callback = (b,s,e) -> check.callback(id,b,s,e);
-              term.add(callback);
-              term.add(callback);
-            }
-            var strategy = make(type, term, pairs);
-            for (int n = 0; n < 9; ++n) {
-              int size = MIN + n + 48 * rng.nextInt(4);
-              char[] text = new char[size];
-              Arrays.fill(text, '~');
-              if (n % 2 == 1) {
-                text[0] = '\ufeff';
-                for(int j = size / 32; j < size; j += size / 32) text[j] = word.charAt(0);
-              }
-              int base = n < 4 ? 7 : 9130;
-              for (int j=0; j<12; j++) word.getChars(0,3,text,base+j*51);
-              for (int j=1; j<8; j++) {
-                int x=base+1111+47*j;
-                word.getChars(0,3,text,x);
-                text[x+j%3] |= 0x8000;
-              }
-              for (int j=0; j<100; j++) {
-                int x = rng.nextInt(base + 2000, size - 3);
-                word.getChars(0,3,text,x);
-              }
-              for (int j=0; j<512; j+=3) word.getChars(0,3,text,20000+j);
-              word.getChars(0,3,text,size-3);
-              check.test(word, new String(text), strategy);
-            }
-            check.test(word, "x~".repeat(MIN / 2) + word.substring(0,2), strategy);
-            check.test(word, word.repeat(MIN / 3 + 1), strategy);
-            full += check.full;
-            aborts += check.aborts;
-            events += check.callbacks;
-          }
+  private static Check exercise(String word, boolean pairs, int count, Random rng) {
+    RegexpImpl term = new RegexpImpl(word);
+    Check check = new Check(count);
+    for (int i = 0; i < count; i++) {
+      int id = i;
+      Action callback = (b, s, e) -> check.callback(id, b, s, e);
+      term.add(callback);
+      term.add(callback);
+    }
+    TripleSearch strategy = strategy(term, pairs);
+    for (int n = 0; n < 9; ++n) {
+      check.test(word, sample(word, n, rng), strategy);
+    }
+    check.test(word, "x~".repeat(MIN / 2) + word.substring(0, 2), strategy);
+    check.test(word, word.repeat(MIN / 3 + 1), strategy);
+    return check;
+  }
+
+  private static void run() {
+    Random rng = new Random(20261223);
+    int full = 0, aborts = 0, events = 0;
+    for (boolean pairs : new boolean[] {false, true}) {
+      for (String word : new String[] {"the", "aei", "aaa", "aba", "xxY", "Qzz", "A A", "12_"}) {
+        for (int count : new int[] {1, 2}) {
+          Check check = exercise(word, pairs, count, rng);
+          full += check.full;
+          aborts += check.aborts;
+          events += check.callbacks;
         }
       }
-      System.out.printf("PASS %s - %d scans, %d aborts and retries, %d callbacks%n", type, full, aborts, events);
+    }
+    System.out.printf(
+        "PASS %s - %d scans, %d aborts and retries, %d callbacks%n",
+        "TripleSearch", full, aborts, events);
+  }
+
+  public static void main(String[] types) {
+    if (types.length == 0) {
+      run();
+    }
+    for (String type : types) {
+      if (!"TripleSearch".equals(type)) {
+        throw new IllegalArgumentException("Expected TripleSearch");
+      }
+      run();
     }
   }
 }

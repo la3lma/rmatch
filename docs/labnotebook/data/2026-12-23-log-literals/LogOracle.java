@@ -51,23 +51,26 @@ public final class LogOracle {
     return out;
   }
 
+  private void verifyAbort(Matcher matcher, int expectedHits) {
+    if (expectedHits == 0) throw new AssertionError("Empty abort trial");
+    throwAt = 1 + rnd.nextInt(expectedHits);
+    seen.clear();
+    try {
+      matcher.match(current);
+      throw new AssertionError("Missing callback failure");
+    } catch (IllegalStateException ex) {
+      // The plain IllegalStateException we throw inherits identity equality from Object.
+      if (!stop.equals(ex) || seen.size() != throwAt) throw new AssertionError("Wrong abort", ex);
+    }
+    throwAt = 0;
+    aborts++;
+  }
+
   private void scan(
       Matcher matcher, List<String> words, String text, boolean generic, boolean fail) {
     current = generic ? new Plain(text) : RMatch.stringBuffer(text);
     var want = expected(words, text);
-    if (fail) {
-      if (want.isEmpty()) throw new AssertionError("Empty abort trial");
-      throwAt = 1 + rnd.nextInt(want.size());
-      seen.clear();
-      try {
-        matcher.match(current);
-        throw new AssertionError("Missing callback failure");
-      } catch (IllegalStateException ex) {
-        if (ex != stop || seen.size() != throwAt) throw new AssertionError("Wrong abort", ex);
-      }
-      throwAt = 0;
-      aborts++;
-    }
+    if (fail) verifyAbort(matcher, want.size());
     seen.clear();
     matcher.match(current);
     seen.sort(ORDER);
@@ -174,7 +177,7 @@ public final class LogOracle {
     verify(words, variants, trial % 11 == 0, trial % 5 == 0);
   }
 
-  private void boundaries() throws Exception {
+  private void verifyRepeatedPairs() throws Exception {
     var words =
         List.of(
             "aaab", "aaaa", "aaaaa", "baaa", "caaa", "dcaa", "ecAa", "ccaa", "ga_A", "za_a",
@@ -209,6 +212,9 @@ public final class LogOracle {
       samples.add(PAD + "b" + "a".repeat(count + 8) + "b" + PAD + "iaaaaaaaa");
     }
     verify(ten, samples, true, true);
+  }
+
+  private void verifyCollisionsAndFallback() throws Exception {
     // A whole block of candidate pairs with no real matches, followed by real matches.
     var alias =
         List.of("abcd", "abcD", "abcDefgh", "cbcd", "decd", "dbcd", "dcCD", "xxcd", "zccD", "bcdD");
@@ -248,7 +254,8 @@ public final class LogOracle {
 
   public static void main(String[] args) throws Exception {
     var checker = new LogOracle();
-    checker.boundaries();
+    checker.verifyRepeatedPairs();
+    checker.verifyCollisionsAndFallback();
     int trial = 0;
     for (int m : LENGTHS) for (int n : COUNTS) checker.random(n, m, trial++);
     if (checker.sets < 280 || checker.scans < 1400 || checker.hits < 250_000 || checker.aborts < 60)
