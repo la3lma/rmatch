@@ -88,7 +88,7 @@ final class MatchEngineImpl implements MatchEngine {
   private final Map<Integer, Set<Regexp>> reusablePositionToRegexps = new HashMap<>();
 
   /** Reusable runnable matches holder to avoid repeated allocations. */
-  private final RunnableMatchesHolder reusableRunnableMatches = new RunnableMatchesHolderImpl();
+  private final RunnableMatchesHolderImpl reusableRunnableMatches = new RunnableMatchesHolderImpl();
 
   /** Whether prefiltering is enabled via system property. */
   private final boolean prefilterEnabled;
@@ -200,7 +200,7 @@ final class MatchEngineImpl implements MatchEngine {
     // the runnables.  The runnables may or may not be
     // active when they run, but they must be final.
     // Clear and reuse the runnable matches holder to avoid allocation
-    ((RunnableMatchesHolderImpl) reusableRunnableMatches).clear();
+    reusableRunnableMatches.clear();
     final RunnableMatchesHolder runnableMatches = reusableRunnableMatches;
 
     if (!activeMatchSets.isEmpty()) {
@@ -294,6 +294,19 @@ final class MatchEngineImpl implements MatchEngine {
     // Synchronization is unnecessary since match() is not called concurrently
     final Set<MatchSet> activeMatchSets = new HashSet<>();
 
+    try {
+      scan(b, activeMatchSets);
+      activeMatchSets.clear();
+    } finally {
+      if (!activeMatchSets.isEmpty()) {
+        MatchSetImpl.discardPending(activeMatchSets);
+      }
+      reusableSetsToRemove.clear();
+      reusableRunnableMatches.clear();
+    }
+  }
+
+  private void scan(final Buffer b, final Set<MatchSet> activeMatchSets) {
     // Only activate prefiltering for this invocation if we can safely extract text.
     final boolean prefilterActive = preparePrefilterForMatch(b);
     final boolean contextAssertions = ns.hasContextAssertions();
@@ -321,8 +334,6 @@ final class MatchEngineImpl implements MatchEngine {
       // Be permissive when handling stragglers
       performMatches(b, ms.getMatches(), true);
     }
-
-    activeMatchSets.clear();
   }
 
   /** Collects the full text from the buffer for prefilter scanning without consuming it. */

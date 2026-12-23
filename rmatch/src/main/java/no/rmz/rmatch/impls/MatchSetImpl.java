@@ -39,6 +39,19 @@ import no.rmz.rmatch.utils.FastCounters;
  * die before ever reaching a terminal state never allocate anything.
  */
 final class MatchSetImpl implements MatchSet {
+  /**
+   * Drop the scan's outstanding registrations without running actions. At EOF some callbacks may
+   * already have returned, so remove by set (idempotent) instead of abandoning individual matches
+   * twice.
+   */
+  static void discardPending(final Set<MatchSet> active) {
+    for (final MatchSet set : active) {
+      for (final Match match : set.getMatches()) {
+        match.getRegexp().abandonMatchSet(set);
+      }
+    }
+  }
+
   /** A counter for MatchSetImpls. */
   private static final FastCounter MY_COUNTER = FastCounters.newCounter(CounterType.MATCH_SET_IMPL);
 

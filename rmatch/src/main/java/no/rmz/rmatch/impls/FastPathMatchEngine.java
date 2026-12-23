@@ -155,6 +155,17 @@ final class FastPathMatchEngine implements MatchEngine {
 
     final Set<MatchSet> activeMatchSets = new HashSet<>();
 
+    try {
+      scan(b, activeMatchSets);
+      activeMatchSets.clear();
+    } finally {
+      if (!activeMatchSets.isEmpty()) {
+        MatchSetImpl.discardPending(activeMatchSets);
+      }
+    }
+  }
+
+  private void scan(final Buffer b, final Set<MatchSet> activeMatchSets) {
     // Only activate prefiltering for this invocation if we can safely extract text.
     final boolean prefilterActive = preparePrefilterForMatch(b);
     final boolean contextAssertions = ns.hasContextAssertions();
@@ -207,8 +218,6 @@ final class FastPathMatchEngine implements MatchEngine {
     for (final MatchSet ms : activeMatchSets) {
       performMatches(b, ms.getMatches(), true);
     }
-
-    activeMatchSets.clear();
   }
 
   boolean hasConfiguredPrefilterForTesting() {
