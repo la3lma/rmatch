@@ -101,8 +101,8 @@ public final class AhoCorasickPrefilter {
   /** The Aho-Corasick trie for efficient string matching. */
   private final List<Node> nodes = new ArrayList<>();
 
-  /** Map from literal string to the pattern hints that contain it. */
-  private final Map<String, Bucket> buckets = new HashMap<>();
+  /** Fast transitions from the root, where most unsuccessful searches spend their time. */
+  private final int[] rootAscii = new int[128];
 
   private record Bucket(LiteralHint[] hints, int literalLength) {}
 
@@ -123,10 +123,18 @@ public final class AhoCorasickPrefilter {
     for (final Map.Entry<String, List<LiteralHint>> entry : tmpBuckets.entrySet()) {
       final String key = entry.getKey();
       final Bucket bucket = new Bucket(entry.getValue().toArray(LiteralHint[]::new), key.length());
-      buckets.put(key, bucket);
       addKeyword(key, bucket);
     }
     buildFailureLinks();
+    nodes
+        .get(0)
+        .transitions
+        .forEach(
+            (ch, next) -> {
+              if (ch < rootAscii.length) {
+                rootAscii[ch] = next;
+              }
+            });
   }
 
   /**
@@ -161,30 +169,52 @@ public final class AhoCorasickPrefilter {
    */
   public List<Candidate> scan(final CharSequence text) {
     final List<Candidate> out = new ArrayList<>();
+    forEachHit(
+        text,
+        (hint, end, length) ->
+            out.add(new Candidate(hint.patternId(), end, length, hint.literalOffsetInMatch())));
+    return out;
+  }
+
+  /** Receives the end-exclusive offset and actual length of each matching literal. */
+  @FunctionalInterface
+  public interface HitConsumer {
+    void accept(LiteralHint hint, int end, int length);
+  }
+
+  /** Stream every hit, including overlaps and suffixes inherited through failure links. */
+  public void forEachHit(final CharSequence text, final HitConsumer consumer) {
     int state = 0;
     for (int i = 0; i < text.length(); i++) {
-      final char ch = text.charAt(i);
-      while (state != 0 && !nodes.get(state).transitions.containsKey(ch)) {
-        state = nodes.get(state).failure;
+      state = advance(state, text.charAt(i));
+      if (state == 0) {
+        continue;
       }
-      final Integer next = nodes.get(state).transitions.get(ch);
-      state = next == null ? 0 : next;
       final Node node = nodes.get(state);
       if (!node.outputs.isEmpty()) {
-        final int endIdxExclusive = i + 1;
         for (final Bucket bucket : node.outputs) {
           for (final LiteralHint hint : bucket.hints) {
-            out.add(
-                new Candidate(
-                    hint.patternId(),
-                    endIdxExclusive,
-                    bucket.literalLength,
-                    hint.literalOffsetInMatch()));
+            consumer.accept(hint, i + 1, bucket.literalLength);
           }
         }
       }
     }
-    return out;
+  }
+
+  private int advance(final int current, final char ch) {
+    int state = current;
+    while (state != 0) {
+      final Node node = nodes.get(state);
+      final Integer next = node.transitions.get(ch);
+      if (next != null) {
+        return next;
+      }
+      state = node.failure;
+    }
+    if (ch < rootAscii.length) {
+      return rootAscii[ch];
+    }
+    return nodes.get(0).transitions.getOrDefault(ch, 0);
   }
 
   private void addKeyword(final String keyword, final Bucket bucket) {

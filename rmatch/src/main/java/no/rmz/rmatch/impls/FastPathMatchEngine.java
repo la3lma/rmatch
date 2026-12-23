@@ -58,11 +58,54 @@ final class FastPathMatchEngine implements MatchEngine {
   @SuppressWarnings("unchecked")
   private final Set<Regexp>[][] twoCharStartCache = new Set[ASCII_LIMIT][];
 
+  // The four assertion flags give 16 contexts. Allocate rows only as they occur.
+  // NONE is an identity sentinel, distinct from a real position with all flags clear.
+  private record AssertionStart(DFANode node, Set<Regexp> candidates) {}
+
+  private AssertionStart[][] assertionStarts;
+
+  private static int assertionIndex(final MatchContext context) {
+    return (context.atLineStart() ? 1 : 0)
+        | (context.atLineEnd() ? 2 : 0)
+        | (context.atWordBoundaryBefore() ? 4 : 0)
+        | (context.atWordBoundaryAfter() ? 8 : 0);
+  }
+
+  private AssertionStart assertionStart(final char ch, final MatchContext context) {
+    if (ch >= ASCII_LIMIT) {
+      return computeAssertionStart(ch, context);
+    }
+    final int bits = assertionIndex(context);
+    if (assertionStarts == null) {
+      assertionStarts = new AssertionStart[16][];
+    }
+    if (assertionStarts[bits] == null) {
+      assertionStarts[bits] = new AssertionStart[ASCII_LIMIT];
+    }
+    final AssertionStart[] row = assertionStarts[bits];
+    if (row[ch] == null) {
+      row[ch] = computeAssertionStart(ch, context);
+    }
+    return row[ch];
+  }
+
+  private AssertionStart computeAssertionStart(final char ch, final MatchContext context) {
+    final DFANode node = ns.getNextFromStartNode(ch, context);
+    return new AssertionStart(
+        node, node == null ? Set.of() : node.getRegexpsThatCanStartWith(ch, context));
+  }
+
   /** The NodeStorage instance. */
   private final NodeStorage ns;
 
   /** Optional AhoCorasick prefilter (null if disabled). */
   private AhoCorasickPrefilter prefilter;
+
+  // Small inputs do not reliably amortize construction of a dictionary index.
+  private static final int MIN_DICTIONARY_SIZE = 128;
+  private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
+  private boolean exactDictionary;
+  private AhoCorasickPrefilter dictionaryIndex;
 
   /** Map from pattern IDs to Regexp objects. */
   private Map<Integer, Regexp> patternIdToRegexp;
@@ -110,76 +153,130 @@ final class FastPathMatchEngine implements MatchEngine {
       final Map<String, Regexp> regexpMappings) {
     // The pattern set changed: cached two-character start candidates are stale.
     Arrays.fill(twoCharStartCache, null);
+    assertionStarts = null;
 
-    if (!prefilterEnabled
-        || patterns.isEmpty()
-        || patterns.size() < prefilterActivationThreshold()) {
-      prefilter = null;
-      patternIdToRegexp = null;
+    resetPrefilterCandidates();
+    prefilter = null;
+    dictionaryIndex = null;
+    patternIdToRegexp = null;
+    exactDictionary = false;
+    if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
       return;
     }
 
-    // Only enable prefilter when the pattern count is large enough.
+    final boolean general = patterns.size() >= prefilterActivationThreshold();
+    // An explicit threshold also limits the direct path, including when set to disable filtering.
+    exactDictionary =
+        patterns.size() >= MIN_DICTIONARY_SIZE
+            && (general || System.getProperty("rmatch.prefilter.threshold") == null)
+            && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
+            && flags.values().stream().allMatch(flag -> flag == 0);
+    if (!general && !exactDictionary) {
+      return;
+    }
 
-    final List<LiteralHint> hints = new ArrayList<>(patterns.size());
+    final List<LiteralHint> hints = new ArrayList<>();
     patternIdToRegexp = new HashMap<>(patterns.size());
-
     for (final Map.Entry<Integer, String> entry : patterns.entrySet()) {
-      final int patternId = entry.getKey();
+      final int id = entry.getKey();
       final String regex = entry.getValue();
-      final int regexFlags = flags.getOrDefault(patternId, 0);
-
       final Regexp regexp = regexpMappings.get(regex);
       if (regexp != null) {
-        patternIdToRegexp.put(patternId, regexp);
+        patternIdToRegexp.put(id, regexp);
+      } else {
+        exactDictionary = false;
       }
-
-      final Optional<LiteralHint> hint = LiteralPrefilter.extract(patternId, regex, regexFlags);
-      hint.filter(extracted -> PrefilterSafety.isSafeHint(regex, extracted)).ifPresent(hints::add);
+      if (general) {
+        LiteralPrefilter.extract(id, regex, flags.getOrDefault(id, 0))
+            .filter(hint -> PrefilterSafety.isSafeHint(regex, hint))
+            .ifPresent(hints::add);
+      }
     }
-
-    if (!hints.isEmpty() && hints.size() == patterns.size()) {
+    if (hints.size() == patterns.size()) {
       prefilter = new AhoCorasickPrefilter(hints);
-    } else {
-      prefilter = null;
+      if (exactDictionary
+          && hints.stream().allMatch(h -> h.literal().equals(patterns.get(h.patternId())))) {
+        dictionaryIndex = prefilter;
+      }
+    } else if (!exactDictionary) {
       patternIdToRegexp = null;
     }
+  }
+
+  // Deliberately exclude escapes, character classes, flags and every regexp operator.
+  private static boolean isPlainWord(final String pattern) {
+    for (int i = 0; i < pattern.length(); i++) {
+      final char c = pattern.charAt(i);
+      if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_')) {
+        return false;
+      }
+    }
+    return !pattern.isEmpty();
+  }
+
+  private void matchDictionary(final RegexStringBuffer input) {
+    if (dictionaryIndex == null) {
+      final List<LiteralHint> words = new ArrayList<>(patternIdToRegexp.size());
+      patternIdToRegexp.forEach(
+          (id, regexp) ->
+              words.add(new LiteralHint(id, regexp.getRexpString(), 0, false, false, 0)));
+      dictionaryIndex = new AhoCorasickPrefilter(words);
+    }
+    // Whole case-sensitive words need no DFA verification. Regexp expects inclusive ends.
+    dictionaryIndex.forEachHit(
+        input.getString(0, input.getLength()),
+        (hint, end, length) ->
+            patternIdToRegexp.get(hint.patternId()).performActions(input, end - length, end - 1));
   }
 
   @Override
   public void match(final Buffer b) {
     checkNotNull(b, "Buffer can't be null");
 
+    if (exactDictionary
+        && b instanceof RegexStringBuffer input
+        && input.getLength() >= MIN_DICTIONARY_INPUT) {
+      matchDictionary(input);
+      return;
+    }
+
     // Preserve the established fast-path warmup behavior without keeping an unused local.
     StateSetBuffers.get();
 
     final Set<MatchSet> activeMatchSets = new HashSet<>();
 
+    try {
+      scan(b, activeMatchSets);
+      activeMatchSets.clear();
+    } finally {
+      // The index is reusable. Per-input candidates can be large, and later dictionary
+      // scans bypass the general prefilter entirely.
+      resetPrefilterCandidates();
+      if (!activeMatchSets.isEmpty()) {
+        MatchSetImpl.discardPending(activeMatchSets);
+      }
+    }
+  }
+
+  private void scan(final Buffer b, final Set<MatchSet> activeMatchSets) {
     // Only activate prefiltering for this invocation if we can safely extract text.
     final boolean prefilterActive = preparePrefilterForMatch(b);
     final boolean contextAssertions = ns.hasContextAssertions();
 
     // Get a reusable holder for runnable matches
-    final RunnableMatchesHolder runnableMatches = new RunnableMatchesHolderImpl();
+    final RunnableMatchesHolderImpl runnableMatches = new RunnableMatchesHolderImpl();
 
     if (contextAssertions) {
-      Character previousChar = null;
-      for (long pos = 0; b.hasCharAt(pos); pos++) {
-        final Character nextChar = b.charAt(pos);
-        final int currentPos = (int) pos;
-        final MatchContext context = contextForPosition(b, pos, previousChar, nextChar);
-        if (AsciiOptimizer.isAscii(nextChar)) {
-          matcherProgressAscii(
-              b, nextChar, currentPos, activeMatchSets, runnableMatches, prefilterActive, context);
-        } else {
-          matcherProgressUnicode(
-              b, nextChar, currentPos, activeMatchSets, runnableMatches, prefilterActive, context);
-        }
-        previousChar = nextChar;
-      }
+      scanWithAssertions(b, activeMatchSets, runnableMatches);
     } else {
       for (long pos = 0; b.hasCharAt(pos); pos++) {
         final Character nextChar = b.charAt(pos);
+        // No assertion context or prefilter cursor to advance in this case.
+        if (!prefilterActive
+            && activeMatchSets.isEmpty()
+            && ns.getNextFromStartNode(nextChar) == null) {
+          continue;
+        }
         final int currentPos = (int) pos;
         if (AsciiOptimizer.isAscii(nextChar)) {
           matcherProgressAscii(
@@ -207,8 +304,32 @@ final class FastPathMatchEngine implements MatchEngine {
     for (final MatchSet ms : activeMatchSets) {
       performMatches(b, ms.getMatches(), true);
     }
+  }
 
-    activeMatchSets.clear();
+  private void scanWithAssertions(
+      final Buffer b,
+      final Set<MatchSet> activeMatchSets,
+      final RunnableMatchesHolderImpl runnableMatches) {
+    Character previousChar = null;
+    for (long pos = 0; b.hasCharAt(pos); pos++) {
+      final Character nextChar = b.charAt(pos);
+      final int currentPos = (int) pos;
+      final MatchContext context = contextForPosition(b, pos, previousChar, nextChar);
+      if (AsciiOptimizer.isAscii(nextChar)) {
+        matcherProgressAscii(
+            b, nextChar, currentPos, activeMatchSets, runnableMatches, false, context);
+      } else {
+        matcherProgressUnicode(
+            b, nextChar, currentPos, activeMatchSets, runnableMatches, false, context);
+      }
+      previousChar = nextChar;
+    }
+  }
+
+  boolean hasPrefilterCandidatesForTesting() {
+    return candidatePositions.length != 0
+        || mappedRegexPositions.length != 0
+        || !mappedRegexps.isEmpty();
   }
 
   boolean hasConfiguredPrefilterForTesting() {
@@ -225,7 +346,7 @@ final class FastPathMatchEngine implements MatchEngine {
       final Character currentChar,
       final int currentPos,
       final Set<MatchSet> activeMatchSets,
-      final RunnableMatchesHolder runnableMatches,
+      final RunnableMatchesHolderImpl runnableMatches,
       final boolean prefilterActive,
       final MatchContext context) {
 
@@ -234,22 +355,22 @@ final class FastPathMatchEngine implements MatchEngine {
     // checks here.
 
     // Clear runnable matches
-    ((RunnableMatchesHolderImpl) runnableMatches).clear();
+    runnableMatches.clear();
 
     // Progress active match sets
     if (!activeMatchSets.isEmpty()) {
-      final Set<MatchSet> toRemove = new HashSet<>();
-      for (final MatchSet ms : activeMatchSets) {
+      final Iterator<MatchSet> progress = activeMatchSets.iterator();
+      while (progress.hasNext()) {
+        final MatchSet ms = progress.next();
         if (context == MatchContext.NONE) {
           ms.progress(ns, currentChar, currentPos, runnableMatches);
         } else {
           ms.progress(ns, currentChar, currentPos, runnableMatches, context);
         }
         if (!ms.hasMatches()) {
-          toRemove.add(ms);
+          progress.remove();
         }
       }
-      activeMatchSets.removeAll(toRemove);
     }
 
     // Check if we should start new matches at this position
@@ -264,14 +385,14 @@ final class FastPathMatchEngine implements MatchEngine {
     }
 
     if (shouldStartMatch) {
-      final DFANode startNode =
-          context == MatchContext.NONE
-              ? ns.getNextFromStartNode(currentChar)
-              : ns.getNextFromStartNode(currentChar, context);
+      final AssertionStart start =
+          context == MatchContext.NONE ? null : assertionStart(currentChar, context);
+      final DFANode startNode = start == null ? ns.getNextFromStartNode(currentChar) : start.node();
       if (startNode != null) {
-        Set<Regexp> candidateRegexps;
-
-        if (prefilterActive) {
+        final Set<Regexp> candidateRegexps;
+        if (start != null) {
+          candidateRegexps = start.candidates();
+        } else if (prefilterActive) {
           mappedRegexCursor = advanceCursor(mappedRegexPositions, mappedRegexCursor, currentPos);
           if (mappedRegexCursor < mappedRegexPositions.length
               && mappedRegexPositions[mappedRegexCursor] == currentPos) {
@@ -280,7 +401,7 @@ final class FastPathMatchEngine implements MatchEngine {
             candidateRegexps = startCandidates(b, currentPos, currentChar, startNode);
           }
         } else {
-          candidateRegexps = startCandidates(b, currentPos, currentChar, startNode, context);
+          candidateRegexps = startCandidates(b, currentPos, currentChar, startNode);
         }
 
         if (!candidateRegexps.isEmpty()) {
@@ -293,18 +414,21 @@ final class FastPathMatchEngine implements MatchEngine {
       }
     }
 
-    // Commit final matches
-    final Iterator<MatchSet> msIterator = activeMatchSets.iterator();
-    while (msIterator.hasNext()) {
-      final MatchSet ms = msIterator.next();
-      ms.finalCommit(runnableMatches);
-      if (!ms.hasMatches()) {
-        msIterator.remove();
+    if (!activeMatchSets.isEmpty()) {
+      // Commit final matches
+      final Iterator<MatchSet> msIterator = activeMatchSets.iterator();
+      while (msIterator.hasNext()) {
+        final MatchSet ms = msIterator.next();
+        ms.finalCommit(runnableMatches);
+        if (!ms.hasMatches()) {
+          msIterator.remove();
+        }
       }
     }
-
-    // Perform actions
-    performMatches(b, runnableMatches.getMatches(), false);
+    // The last set can queue a callback on the same step that removes it.
+    if (runnableMatches.hasMatches()) {
+      performMatches(b, runnableMatches.getMatches(), false);
+    }
   }
 
   /**
@@ -317,7 +441,7 @@ final class FastPathMatchEngine implements MatchEngine {
       final Character currentChar,
       final int currentPos,
       final Set<MatchSet> activeMatchSets,
-      final RunnableMatchesHolder runnableMatches,
+      final RunnableMatchesHolderImpl runnableMatches,
       final boolean prefilterActive,
       final MatchContext context) {
     // For now, use the same logic as ASCII
@@ -333,7 +457,6 @@ final class FastPathMatchEngine implements MatchEngine {
    */
   private boolean preparePrefilterForMatch(final Buffer b) {
     if (ns.hasContextAssertions() || !prefilterEnabled || prefilter == null) {
-      resetPrefilterCandidates();
       return false;
     }
 
@@ -458,18 +581,6 @@ final class FastPathMatchEngine implements MatchEngine {
    */
   private Set<Regexp> startCandidates(
       final Buffer b, final int currentPos, final char c1, final DFANode startNode) {
-    return startCandidates(b, currentPos, c1, startNode, MatchContext.NONE);
-  }
-
-  private Set<Regexp> startCandidates(
-      final Buffer b,
-      final int currentPos,
-      final char c1,
-      final DFANode startNode,
-      final MatchContext context) {
-    if (context != MatchContext.NONE) {
-      return startNode.getRegexpsThatCanStartWith(c1, context);
-    }
     final Set<Regexp> oneChar = startNode.getRegexpsThatCanStartWith(c1);
     if (oneChar.isEmpty() || c1 >= ASCII_LIMIT) {
       return oneChar;
