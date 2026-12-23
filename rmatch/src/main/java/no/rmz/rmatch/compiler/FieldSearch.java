@@ -118,22 +118,29 @@ public final class FieldSearch {
     private boolean hasSet;
 
     private Rule build(final Regexp regexp) {
-      final int width = atoms.size();
-      if (!hasSet || width < 2) {
+      if (!hasSet || atoms.size() < 2 || !isDelimited()) {
         return null;
       }
-      // The run cannot start inside another run, and it must end before the next atom.
+      return anchoredRule(regexp);
+    }
+
+    private boolean isDelimited() {
+      if (repeat < 0) {
+        return true;
+      }
+      // A run cannot restart inside itself, and must end before the next atom.
       // This bounds verification work and proves each start has at most one possible end.
-      if (repeat >= 0
-          && (repeat == 0
-              || repeat == width - 1
-              || atoms.get(repeat).intersects(atoms.get(repeat - 1))
-              || atoms.get(repeat).intersects(atoms.get(repeat + 1)))) {
-        return null;
-      }
+      final BitSet run = atoms.get(repeat);
+      return repeat > 0
+          && repeat + 1 < atoms.size()
+          && !run.intersects(atoms.get(repeat - 1))
+          && !run.intersects(atoms.get(repeat + 1));
+    }
+
+    private Rule anchoredRule(final Regexp regexp) {
       // Only the portion before a variable run has a constant offset from the start.
       // Choose its longest contiguous sequence of singletons as the search key.
-      final int fixed = repeat < 0 ? width : repeat;
+      final int fixed = repeat < 0 ? atoms.size() : repeat;
       int offset = 0;
       int length = 0;
       int run = 0;

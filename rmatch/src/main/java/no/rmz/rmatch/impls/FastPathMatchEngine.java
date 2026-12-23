@@ -275,27 +275,32 @@ final class FastPathMatchEngine implements MatchEngine {
       return;
     }
     for (; start >= 0; start = text.indexOf(prefix, start + 1)) {
-      DFANode state = prefixState;
-      int next = start + prefix.length();
-      int lastEnd = state.isTerminalFor(regexp) ? next - 1 : -1;
-      while (next < text.length()) {
-        state = state.getNext(text.charAt(next), ns);
-        if (state == null) {
-          break;
-        }
-        if (state.isFailingFor(regexp)) {
-          lastEnd = -1;
-          break;
-        }
-        if (state.isTerminalFor(regexp)) {
-          lastEnd = next;
-        }
-        next++;
-      }
+      final int lastEnd = longestEnd(text, start + prefix.length(), prefixState, regexp);
       if (lastEnd >= 0) {
         regexp.performActions(input, start, lastEnd);
       }
     }
+  }
+
+  // Extending a match may pass through a nonterminal state before failing or reaching EOF.
+  // Preserve the last accepting end just as MatchImpl does on the general path.
+  private int longestEnd(
+      final String text, final int afterPrefix, final DFANode prefixState, final Regexp regexp) {
+    DFANode state = prefixState;
+    int end = state.isTerminalFor(regexp) ? afterPrefix - 1 : -1;
+    for (int pos = afterPrefix; pos < text.length(); pos++) {
+      state = state.getNext(text.charAt(pos), ns);
+      if (state == null) {
+        break;
+      }
+      if (state.isFailingFor(regexp)) {
+        return -1;
+      }
+      if (state.isTerminalFor(regexp)) {
+        end = pos;
+      }
+    }
+    return end;
   }
 
   private void matchDictionary(final RegexStringBuffer input) {

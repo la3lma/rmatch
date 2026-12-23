@@ -60,7 +60,7 @@ final class ExactLiteralTest {
 
   @Test
   void reportsEveryOverlappingSpanAcrossBufferChanges() throws RegexpParserException {
-    checkOverlaps(true);
+    assertEquals(25, verifyOverlaps(true));
   }
 
   @Test
@@ -90,7 +90,7 @@ final class ExactLiteralTest {
 
   @Test
   void smallSetReportsEveryOverlappingSpanAcrossBufferChanges() throws RegexpParserException {
-    checkOverlaps(false);
+    assertEquals(25, verifyOverlaps(false));
   }
 
   @Test
@@ -132,7 +132,7 @@ final class ExactLiteralTest {
     assertEquals(expectedSpans(words, text), events);
   }
 
-  private void checkOverlaps(boolean large) throws RegexpParserException {
+  private int verifyOverlaps(boolean large) throws RegexpParserException {
     // Each list position has a distinct action, including the second registration for "aa".
     List<String> words =
         List.of("a", "aa", "aaa", "he", "she", "hers", "A_1", "aa", large ? "ers" : "hers A_1");
@@ -163,19 +163,20 @@ final class ExactLiteralTest {
         assertEquals(expectedSpans(words, text), actual);
       }
     }
+    return actual.size();
   }
 
   @Test
   void throwingActionStopsDeliveryAndNextScanStartsFromTheRoot() throws RegexpParserException {
-    checkAbort(true);
+    assertEquals(List.of(0L, 0L, 1L), startsAfterRetry(true));
   }
 
   @Test
   void smallTermCanRetryAfterThrowingCallback() throws RegexpParserException {
-    checkAbort(false);
+    assertEquals(List.of(0L, 0L, 1L), startsAfterRetry(false));
   }
 
-  private static void checkAbort(boolean large) throws RegexpParserException {
+  private static List<Long> startsAfterRetry(boolean large) throws RegexpParserException {
     final List<Long> starts = new ArrayList<>();
     final IllegalStateException failure = new IllegalStateException("stop");
     try (Matcher matcher = RMatch.newSingleMatcher()) {
@@ -194,7 +195,7 @@ final class ExactLiteralTest {
       assertSame(failure, assertThrows(IllegalStateException.class, () -> matcher.match(text)));
       assertEquals(List.of(0L), starts);
       matcher.match(text);
-      assertEquals(List.of(0L, 0L, 1L), starts);
+      return starts;
     }
   }
 

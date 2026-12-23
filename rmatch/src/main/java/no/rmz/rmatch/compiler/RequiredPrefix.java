@@ -33,7 +33,11 @@ public final class RequiredPrefix {
     if (source.startsWith("(?")) {
       return null;
     }
-    NDFANode node = regexp.getMyNode();
+    final int length = provenLength(regexp.getMyNode(), source);
+    return length < 3 ? null : source.substring(0, length);
+  }
+
+  private static int provenLength(NDFANode node, final String source) {
     // Test the source text against each exact transition. Escapes and classes can make
     // the source differ from the required text. In that case keep only the proven part.
     int length = 0;
@@ -54,6 +58,6 @@ public final class RequiredPrefix {
         break;
       }
     }
-    return length < 3 ? null : source.substring(0, length);
+    return length;
   }
 }
