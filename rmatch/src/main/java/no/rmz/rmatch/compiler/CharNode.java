@@ -52,6 +52,10 @@ final class CharNode extends AbstractNDFANode {
     this.ch = ch;
   }
 
+  boolean isAscii() {
+    return ch < 128;
+  }
+
   @Override
   public NDFANode getNextNDFA(final Character chr) {
     if (ch.equals(chr)) {
