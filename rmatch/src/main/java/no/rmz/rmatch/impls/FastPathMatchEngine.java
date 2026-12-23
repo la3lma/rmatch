@@ -268,12 +268,12 @@ final class FastPathMatchEngine implements MatchEngine {
   }
 
   private static Consumer<RegexStringBuffer> compileLiterals(final Map<String, Regexp> mappings) {
-    if (mappings.size() == 1 && supportsPairFilter()) {
+    if (mappings.size() == 1) {
       final var entry = mappings.entrySet().iterator().next();
       if (entry.getKey() != null
           && TripleSearch.accepts(entry.getKey())
           && SmallLiteralSearch.isLiteralEntry(entry.getKey(), entry.getValue())) {
-        return new TripleSearch(entry.getValue());
+        return new TripleSearch(entry.getValue(), supportsPairFilter());
       }
     }
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
