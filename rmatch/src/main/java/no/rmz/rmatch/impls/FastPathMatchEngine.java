@@ -111,6 +111,7 @@ final class FastPathMatchEngine implements MatchEngine {
   private Consumer<RegexStringBuffer> smallSearch;
   private boolean exactDictionary;
   private AhoCorasickPrefilter dictionaryIndex;
+  private PackedDictionary packed;
 
   /** Map from pattern IDs to Regexp objects. */
   private Map<Integer, Regexp> patternIdToRegexp;
@@ -168,6 +169,7 @@ final class FastPathMatchEngine implements MatchEngine {
     resetPrefilterCandidates();
     prefilter = null;
     dictionaryIndex = null;
+    packed = null;
     smallSearch = null;
     patternIdToRegexp = null;
     exactDictionary = false;
@@ -212,11 +214,19 @@ final class FastPathMatchEngine implements MatchEngine {
       }
     }
     if (hints.size() == patterns.size()) {
-      prefilter = new AhoCorasickPrefilter(hints);
-      if (exactDictionary
-          && hints.stream().allMatch(h -> h.literal().equals(patterns.get(h.patternId())))) {
-        dictionaryIndex = prefilter;
+      final boolean fullWords =
+          exactDictionary
+              && hints.stream().allMatch(h -> h.literal().equals(patterns.get(h.patternId())));
+      if (fullWords
+          && patterns.size() == regexpMappings.size()
+          && patterns.entrySet().stream()
+              .allMatch(
+                  e -> e.getValue().equals(patternIdToRegexp.get(e.getKey()).getRexpString()))) {
+        packed = packDictionary(true);
+        if (packed != null) return;
       }
+      prefilter = new AhoCorasickPrefilter(hints);
+      if (fullWords) dictionaryIndex = prefilter;
     } else if (!exactDictionary) {
       patternIdToRegexp = null;
     }
@@ -329,7 +339,25 @@ final class FastPathMatchEngine implements MatchEngine {
     return end;
   }
 
+  private PackedDictionary packDictionary(boolean large) {
+    if (!standardCompiler
+        || System.getProperty("rmatch.prefilter.threshold") != null
+        || !patternIdToRegexp.values().stream()
+            .allMatch(r -> r instanceof RegexpImpl && r.isCompiled())) {
+      return null;
+    }
+    return PackedDictionary.build(patternIdToRegexp, large);
+  }
+
   private void matchDictionary(final RegexStringBuffer input) {
+    // Below the general threshold keep construction lazy until the first long string.
+    if (packed == null && dictionaryIndex == null && prefilter == null) {
+      packed = packDictionary(false);
+    }
+    if (packed != null) {
+      packed.scan(input);
+      return;
+    }
     if (dictionaryIndex == null) {
       final List<LiteralHint> words = new ArrayList<>(patternIdToRegexp.size());
       patternIdToRegexp.forEach(
@@ -452,7 +480,11 @@ final class FastPathMatchEngine implements MatchEngine {
   }
 
   boolean hasConfiguredPrefilterForTesting() {
-    return prefilter != null;
+    return hasGeneralPrefilter();
+  }
+
+  private boolean hasGeneralPrefilter() {
+    return prefilter != null || (packed != null && packed.replacesPrefilter());
   }
 
   /**
@@ -575,7 +607,7 @@ final class FastPathMatchEngine implements MatchEngine {
    * @return true when prefilter candidates are prepared and can be used
    */
   private boolean preparePrefilterForMatch(final Buffer b) {
-    if (ns.hasContextAssertions() || !prefilterEnabled || prefilter == null) {
+    if (ns.hasContextAssertions() || !prefilterEnabled || !hasGeneralPrefilter()) {
       return false;
     }
 
@@ -605,24 +637,23 @@ final class FastPathMatchEngine implements MatchEngine {
 
   /** Run prefilter scan to identify candidate positions. */
   private void runPrefilterScan(final String text) {
-    if (text == null || prefilter == null) {
-      resetPrefilterCandidates();
-      return;
-    }
-
-    final List<AhoCorasickPrefilter.Candidate> candidates = prefilter.scan(text);
-    final Set<Integer> candidatePositionSet = new HashSet<>();
     final Map<Integer, Set<Regexp>> mappedRegexpsByPosition = new HashMap<>();
+    final Set<Integer> candidatePositionSet;
+    if (packed != null) {
+      packed.collectCandidates(text, mappedRegexpsByPosition);
+      candidatePositionSet = mappedRegexpsByPosition.keySet();
+    } else {
+      candidatePositionSet = new HashSet<>();
+      for (final AhoCorasickPrefilter.Candidate candidate : prefilter.scan(text)) {
+        final int startPos = candidate.startIndexForMatch();
+        if (startPos >= 0) {
+          candidatePositionSet.add(startPos);
 
-    for (final AhoCorasickPrefilter.Candidate candidate : candidates) {
-      final int startPos = candidate.startIndexForMatch();
-      if (startPos >= 0) {
-        candidatePositionSet.add(startPos);
-
-        if (patternIdToRegexp != null) {
-          final Regexp regexp = patternIdToRegexp.get(candidate.patternId());
-          if (regexp != null) {
-            mappedRegexpsByPosition.computeIfAbsent(startPos, k -> new HashSet<>()).add(regexp);
+          if (patternIdToRegexp != null) {
+            final Regexp regexp = patternIdToRegexp.get(candidate.patternId());
+            if (regexp != null) {
+              mappedRegexpsByPosition.computeIfAbsent(startPos, k -> new HashSet<>()).add(regexp);
+            }
           }
         }
       }
