@@ -38,6 +38,10 @@ import org.junit.jupiter.api.Test;
 
 final class ExactLiteralTest {
   private static final String PADDING = "~".repeat(70_000);
+  private static final List<String> MIXED_WORDS =
+      List.of(
+          "aaaa", "aaaaaa", "Baaaab", "Caaaab", "Daaaab", "Eaaaab", "Faaaab", "Gaaaab", "Haaaab",
+          "Iaaaab");
   private Buffer input;
 
   private record GenericBuffer(String text) implements Buffer {
@@ -147,6 +151,121 @@ final class ExactLiteralTest {
         assertNotNull(SmallLiteralSearch.compile(terms).blocks());
       }
     }
+  }
+
+  @Test
+  void oneShortWordKeepsTheOriginalWorkThreshold() {
+    Regexp[] terms = MIXED_WORDS.stream().map(RegexpImpl::new).toArray(Regexp[]::new);
+    assertNull(BlockLiteralSearch.compile(java.util.Arrays.copyOf(terms, 9)));
+    assertNotNull(BlockLiteralSearch.compile(terms));
+  }
+
+  @Test
+  void mixedSearchCanChangeItsProbeChoiceBetweenInputs() throws RegexpParserException {
+    // Both modes see an isolated short word. The frequent suffix cannot
+    // contain the four-unit word, but its first unit aliases the same column.
+    String frequent = "a~~~a".repeat(14000);
+    String sparse = "~".repeat(70000);
+    assertEquals(
+        List.of(1, 1, 1, 1),
+        checkLiteralSets(
+            MIXED_WORDS,
+            List.of(frequent + "~aaaa", sparse + "~aaaa", "aaaa~" + frequent, "aaaa~" + sparse)));
+  }
+
+  @Test
+  void oneShortWordMatchesAtEveryFinalAlignment() throws RegexpParserException {
+    // The last possible short start is either unprobed or already owned by the final group.
+    assertEquals(
+        List.of(1, 1, 1, 1, 1, 2, 2, 1, 4),
+        checkLiteralSets(
+            MIXED_WORDS,
+            List.of(
+                PADDING + "aaaa",
+                PADDING + "~aaaa",
+                PADDING + "~~aaaa",
+                PADDING + "~~~aaaa",
+                PADDING + "~~~~aaaa",
+                PADDING + "aaaaa",
+                PADDING + "Baaaab",
+                PADDING + "Baaaa",
+                "aaaaaa" + PADDING)));
+  }
+
+  @Test
+  void shortWordAllowsEveryFollowingUnitAndVerifiesHashCollisions() throws RegexpParserException {
+    StringBuilder text = new StringBuilder(PADDING);
+    for (int i = 0; i < 64; i++) {
+      text.append("~aaaa").append((char) (256 + i)).append("~~~~");
+      text.append("~~~~").append((char) (256 + i)).append("aaaa~");
+    }
+    // The low six bits of š equal those of a. The same holds for Ģ and b.
+    text.append("~aaaš~~~~~~ašaa~~~~~BaaaaĢ~~~~");
+    assertEquals(List.of(129), checkLiteralSets(MIXED_WORDS, List.of(text.toString())));
+  }
+
+  @Test
+  void mixedWordsDeliverEachDistinctActionInEveryUnrolledTail() throws RegexpParserException {
+    // addWords registers each action twice. Only the short word has two distinct actions.
+    List<String> words = new ArrayList<>(MIXED_WORDS);
+    words.add("aaaa");
+    // Vary the last pair across both positions in the loop and the scalar tail.
+    assertEquals(
+        List.of(3, 3, 3, 3),
+        checkLiteralSets(
+            words,
+            List.of(
+                PADDING + "Baaaab",
+                PADDING + "~~~~~Baaaab",
+                PADDING + "~~~~~~~~~~Baaaab",
+                PADDING + "~~~~~~~~~~~~~~~Baaaab")));
+  }
+
+  @Test
+  void mixedWordsCanRetryAfterTheSoleShortActionThrows() throws RegexpParserException {
+    List<Long> starts = new ArrayList<>();
+    IllegalStateException stop = new IllegalStateException("stop");
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (String word : MIXED_WORDS.subList(1, MIXED_WORDS.size())) {
+        matcher.add(word, (b, start, end) -> fail("Unexpected long match"));
+      }
+      matcher.add(
+          "aaaa",
+          (b, start, end) -> {
+            assertEquals(start + 4, end);
+            starts.add(start);
+            if (starts.size() == 1) {
+              throw stop;
+            }
+          });
+      // The hits use opposite wildcard endpoints, both inside the unrolled loop.
+      Buffer buffer = RMatch.stringBuffer("~aaaa~~~~~aaaa" + PADDING);
+      assertSame(stop, assertThrows(IllegalStateException.class, () -> matcher.match(buffer)));
+      matcher.match(RMatch.stringBuffer(PADDING));
+      assertEquals(1, starts.size());
+      matcher.match(buffer);
+      assertEquals(List.of(1L, 10L), starts.stream().skip(1).sorted().toList());
+    }
+  }
+
+  @Test
+  void repetitiveFinalBatchDeliversTheLastShortStartExactlyOnce() throws RegexpParserException {
+    String sparse = "~".repeat(66_560);
+    String dense = "a".repeat(1280);
+    // A full batch owns 1280 starts. Check fallback in a partial last batch,
+    // at its exact boundary and before a long suffix of overlapping matches.
+    assertEquals(
+        List.of(2552, 2554, 2556, 2558, 2560, 2562, 5112),
+        checkLiteralSets(
+            MIXED_WORDS,
+            List.of(
+                sparse + dense,
+                sparse + dense + "a",
+                sparse + dense + "aa",
+                sparse + dense + "aaa",
+                sparse + dense + "aaaa",
+                sparse + dense + "aaaaa",
+                sparse + dense + dense)));
   }
 
   @Test
