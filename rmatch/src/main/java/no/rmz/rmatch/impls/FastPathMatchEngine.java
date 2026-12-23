@@ -267,18 +267,24 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
+  // Check the shape here so unrelated single expressions never load TripleSearch.
+  private static boolean isAsciiTriple(final String word) {
+    return word.length() == 3 && (word.charAt(0) | word.charAt(1) | word.charAt(2)) <= 127;
+  }
+
   private static Consumer<RegexStringBuffer> compileLiterals(final Map<String, Regexp> mappings) {
-    if (mappings.size() == 1 && supportsPairFilter()) {
+    if (mappings.size() == 1) {
       final var entry = mappings.entrySet().iterator().next();
       if (entry.getKey() != null
-          && TripleSearch.accepts(entry.getKey())
+          && isAsciiTriple(entry.getKey())
           && SmallLiteralSearch.isLiteralEntry(entry.getKey(), entry.getValue())) {
-        return new TripleSearch(entry.getValue());
+        return new TripleSearch(entry.getValue(), supportsPairFilter());
       }
     }
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
-      return literals::scan;
+      final BlockLiteralSearch blocks = literals.blocks();
+      return blocks != null ? blocks : literals::scan;
     }
     return AsciiCaseSearch.compile(mappings);
   }

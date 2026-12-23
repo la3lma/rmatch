@@ -103,6 +103,12 @@ final class SmallLiteralSearch {
     return true;
   }
 
+  BlockLiteralSearch blocks() {
+    return terms.length >= 3 && terms.length < INDEX_THRESHOLD
+        ? BlockLiteralSearch.compile(terms)
+        : null;
+  }
+
   void scan(final RegexStringBuffer input) {
     final String text = input.getString(0, input.getLength());
     if (buckets != null) {
@@ -181,7 +187,7 @@ final class SmallLiteralSearch {
 
   // A later region can be dense even when the sample was sparse. Switch once for this
   // scan, resuming one unit after the last verified candidate so that overlaps survive.
-  private static void scanRemainder(
+  static void scanRemainder(
       final RegexStringBuffer input, final String text, final Regexp term, final int from) {
     final String word = term.getRexpString();
     for (int hit = text.indexOf(word, from); hit >= 0; hit = text.indexOf(word, hit + 1)) {

@@ -132,6 +132,142 @@ final class ExactLiteralTest {
     assertEquals(expectedSpans(words, text), events);
   }
 
+  @Test
+  void blockSearchRequiresEnoughWorkAndLeavesLargerSetsIndexed() {
+    final var terms = new HashMap<String, Regexp>();
+    for (int i = 0; i < 32; i++) {
+      final String key = (char) ('a' + i % 10) + "xy" + i;
+      final Regexp term = mock(Regexp.class);
+      when(term.getRexpString()).thenReturn(key);
+      when(term.isCompiled()).thenReturn(true);
+      terms.put(key, term);
+      if (terms.size() == 9 || terms.size() == 32) {
+        assertNull(SmallLiteralSearch.compile(terms).blocks());
+      } else if (terms.size() == 10 || terms.size() == 31) {
+        assertNotNull(SmallLiteralSearch.compile(terms).blocks());
+      }
+    }
+  }
+
+  @Test
+  void sharedPairsPreserveNestedWordsOverlapsAndTheLastPossibleStart()
+      throws RegexpParserException {
+    // Several words share the same pair at the shortest length. Others differ in a single bit.
+    List<String> words =
+        List.of(
+            "abca",
+            "abcA",
+            "abca_tail",
+            "bcab",
+            "cabc",
+            "caBc",
+            "ABca",
+            "BcAB",
+            "xxca",
+            "zzca",
+            "abca");
+    String prefix = "abcabcabca_tail|abcA|ABca|xxca|zzca|BcAB|caBc|";
+    StringBuilder text = new StringBuilder(prefix + PADDING);
+    for (int i = 0; i < 64; i++) {
+      int start = 512 + i * 257;
+      text.replace(start, start + 9, "abca_tail");
+    }
+    // Both registrations of abca count, even when the longer tail is truncated.
+    assertEquals(
+        List.of(219, 211, 2, 0),
+        checkLiteralSets(
+            words,
+            List.of(
+                text + "abcabcabca",
+                "ab\u0163a|abc\u0161|🐈" + text + "abca",
+                PADDING + "abca_tai",
+                PADDING + "abc")));
+  }
+
+  @Test
+  void denseRunAfterSparsePrefixKeepsEveryStartAndCanRetryAfterAbort()
+      throws RegexpParserException {
+    List<String> words = new ArrayList<>(List.of("aaaaaaaaaa"));
+    for (char c = 'a'; c <= 'i'; c++) {
+      words.add(c + "aaaaaaaa");
+    }
+    String text = PADDING + "b" + "a".repeat(4096) + "!" + PADDING + "iaaaaaaaa";
+    List<String> hits = new ArrayList<>();
+    IllegalStateException stop = new IllegalStateException("stop");
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (int i = 0; i < words.size(); i++) {
+        int id = i;
+        matcher.add(
+            words.get(id),
+            (b, start, end) -> {
+              hits.add(id + "@" + start + "-" + end);
+              if (hits.size() == 17) {
+                throw stop;
+              }
+            });
+      }
+      Buffer buffer = RMatch.stringBuffer(text);
+      assertSame(stop, assertThrows(IllegalStateException.class, () -> matcher.match(buffer)));
+      assertEquals(17, hits.size());
+      matcher.match(RMatch.stringBuffer(PADDING));
+      assertEquals(17, hits.size());
+      matcher.match(buffer);
+      assertEquals(expectedSpans(words, text), hits.stream().skip(17).sorted().toList());
+    }
+  }
+
+  @Test
+  void sharedSearchChecksLongerTailsAndTruncation() throws RegexpParserException {
+    List<String> words = new ArrayList<>();
+    for (char c = 'A'; c <= 'J'; c++) {
+      words.add(c + "x".repeat(c - 'A') + " transfer");
+    }
+    StringBuilder text = new StringBuilder(PADDING);
+    for (int i = 0; i < 90; i++) {
+      String word = words.get(i % words.size());
+      int start = 4096 + i * 101;
+      text.replace(start, start + word.length(), word);
+    }
+    assertEquals(
+        List.of(90, 1, 90),
+        checkLiteralSets(
+            words, List.of(text + "Jxxxxxxxxx transfe", PADDING + "A transfer", text.toString())));
+  }
+
+  private void addWords(Matcher matcher, List<String> words, List<String> actual)
+      throws RegexpParserException {
+    for (int i = 0; i < words.size(); i++) {
+      int id = i;
+      String word = words.get(i);
+      Action action =
+          (b, start, end) -> {
+            assertSame(input, b);
+            assertEquals(word, b.getString(start, end));
+            actual.add(id + "@" + start + "-" + end);
+          };
+      matcher.add(word, action);
+      matcher.add(word, action);
+    }
+  }
+
+  private List<Integer> checkLiteralSets(List<String> words, List<String> texts)
+      throws RegexpParserException {
+    List<Integer> counts = new ArrayList<>();
+    List<String> hits = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      addWords(matcher, words, hits);
+      for (String text : texts) {
+        input = RMatch.stringBuffer(text);
+        hits.clear();
+        matcher.match(input);
+        Collections.sort(hits);
+        assertEquals(expectedSpans(words, text), hits);
+        counts.add(hits.size());
+      }
+    }
+    return counts;
+  }
+
   private int verifyOverlaps(boolean large) throws RegexpParserException {
     // Each list position has a distinct action, including the second registration for "aa".
     List<String> words =
@@ -141,18 +277,7 @@ final class ExactLiteralTest {
       if (large) {
         addDictionary(matcher);
       }
-      for (int i = 0; i < words.size(); i++) {
-        int id = i;
-        String word = words.get(i);
-        Action action =
-            (b, start, end) -> {
-              assertSame(input, b);
-              assertEquals(word, b.getString(start, end));
-              actual.add(id + "@" + start + "-" + end);
-            };
-        matcher.add(word, action);
-        matcher.add(word, action);
-      }
+      addWords(matcher, words, actual);
       String text = "aaaa" + PADDING + "é🐈ushers A_1aaa";
       for (Buffer buffer :
           List.of(RMatch.stringBuffer(text), new GenericBuffer(text), RMatch.stringBuffer(text))) {

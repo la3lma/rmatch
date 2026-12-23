@@ -1,0 +1,9 @@
+host,jar,FastPathMatchEngine,SmallLiteralSearch,TripleSearch
+apple,base,1,1,1
+apple,guarded,1,1,1
+apple,final,1,1,1
+apple,revised,1,1,0
+linux,base,1,1,0
+linux,guarded,1,1,0
+linux,final,1,1,1
+linux,revised,1,1,0
