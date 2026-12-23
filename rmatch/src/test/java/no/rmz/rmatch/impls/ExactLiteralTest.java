@@ -93,6 +93,25 @@ final class ExactLiteralTest {
     checkOverlaps(false);
   }
 
+  @Test
+  void pairIndexChecksFullWordsIncludingCollisionsAndFinalPair() throws RegexpParserException {
+    List<String> words = new ArrayList<>(List.of("ab", "abc", "Ab", "bc", "ba", "aba", "abab"));
+    for (char c = 'a'; c <= 'z'; c++) {
+      words.add(c + "zz");
+    }
+    String text = "ababcAbzz" + PADDING + "🐈aBAbcaba";
+    List<String> events = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (int i = 0; i < words.size(); i++) {
+        int id = i;
+        matcher.add(words.get(id), (b, s, e) -> events.add(id + "@" + s + "-" + e));
+      }
+      matcher.match(RMatch.stringBuffer(text));
+    }
+    Collections.sort(events);
+    assertEquals(expectedSpans(words, text), events);
+  }
+
   private void checkOverlaps(boolean large) throws RegexpParserException {
     // Each list position has a distinct action, including the second registration for "aa".
     List<String> words =
