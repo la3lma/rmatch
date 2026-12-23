@@ -61,6 +61,10 @@ final class CharRangeNode extends AbstractNDFANode {
     this(range.start(), range.end(), r, next);
   }
 
+  boolean isAscii() {
+    return end < 128;
+  }
+
   @Override
   public NDFANode getNextNDFA(final Character ch) {
     if (start.compareTo(ch) <= 0 && ch.compareTo(end) <= 0) {

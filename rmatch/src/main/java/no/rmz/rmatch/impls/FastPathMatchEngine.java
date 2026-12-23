@@ -19,6 +19,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import no.rmz.rmatch.Buffer;
 import no.rmz.rmatch.compiler.FieldSearch;
+import no.rmz.rmatch.compiler.PrefixSearch;
 import no.rmz.rmatch.compiler.RequiredPrefix;
 import no.rmz.rmatch.engine.fastpath.AsciiOptimizer;
 import no.rmz.rmatch.engine.fastpath.StateSetBuffers;
@@ -115,6 +116,7 @@ final class FastPathMatchEngine implements MatchEngine {
   private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
   private final boolean standardCompiler;
   private Consumer<RegexStringBuffer> smallSearch;
+  private Collection<Regexp> pendingPrefixes;
   private boolean exactDictionary;
   private AhoCorasickPrefilter dictionaryIndex;
   private PackedDictionary packed;
@@ -185,6 +187,7 @@ final class FastPathMatchEngine implements MatchEngine {
     dictionaryIndex = null;
     packed = null;
     smallSearch = null;
+    pendingPrefixes = null;
     patternIdToRegexp = null;
     exactDictionary = false;
     if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
@@ -298,6 +301,9 @@ final class FastPathMatchEngine implements MatchEngine {
       if (prefix != null) {
         return input -> matchSingle(input, only, prefix);
       }
+    } else {
+      // Defer subset construction until a string is long enough to use it.
+      pendingPrefixes = List.copyOf(mappings.values());
     }
     return null;
   }
@@ -406,6 +412,15 @@ final class FastPathMatchEngine implements MatchEngine {
       if (exactDictionary) {
         matchDictionary(input);
         return;
+      }
+      if (pendingPrefixes != null) {
+        final PrefixSearch prefixes = PrefixSearch.compile(pendingPrefixes);
+        pendingPrefixes = null;
+        if (prefixes != null) {
+          smallSearch = prefixes::scan;
+          prefixes.scan(input);
+          return;
+        }
       }
     }
 
