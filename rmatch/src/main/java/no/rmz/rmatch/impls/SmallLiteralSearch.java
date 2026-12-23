@@ -14,6 +14,7 @@
 package no.rmz.rmatch.impls;
 
 import java.util.Map;
+import no.rmz.rmatch.Action;
 import no.rmz.rmatch.interfaces.Regexp;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 
@@ -33,7 +34,21 @@ final class SmallLiteralSearch {
   private final Regexp[] terms;
   private final Entry[] buckets;
 
-  private record Entry(Regexp term, Entry next) {}
+  private record Entry(Regexp term, Entry next, Action action, int prefix) {
+    // Registration is frozen before the search plan is built. Preserve the generic
+    // dispatch for terms with multiple actions and for other Regexp implementations.
+    Entry(final Regexp term, final Entry next) {
+      this(
+          term,
+          next,
+          term instanceof RegexpImpl t ? t.soleAction() : null,
+          pair(term.getRexpString(), 0));
+    }
+  }
+
+  private static int pair(final String text, final int start) {
+    return (text.charAt(start) << 16) | text.charAt(start + 1);
+  }
 
   private static int bucket(final String text, final int start) {
     return ((text.charAt(start) << 5) ^ text.charAt(start + 1)) & (BUCKET_COUNT - 1);
@@ -109,17 +124,29 @@ final class SmallLiteralSearch {
         : null;
   }
 
+  // A call per position lets the JVM compile the check during short jobs.
+  // A bucket may contain unrelated prefixes. Only an exact pair proves a two-unit hit.
+  private void checkStart(final RegexStringBuffer input, final String text, final int start) {
+    for (Entry entry = buckets[bucket(text, start)]; entry != null; entry = entry.next()) {
+      if (entry.prefix() != pair(text, start)) {
+        continue;
+      }
+      final String word = entry.term().getRexpString();
+      if (word.length() == 2 || text.startsWith(word, start)) {
+        if (entry.action() != null) {
+          entry.action().performMatch(input, start, start + word.length());
+        } else {
+          entry.term().performActions(input, start, start + word.length() - 1);
+        }
+      }
+    }
+  }
+
   void scan(final RegexStringBuffer input) {
     final String text = input.getString(0, input.getLength());
     if (buckets != null) {
       for (int start = 0; start < text.length() - 1; start++) {
-        for (Entry entry = buckets[bucket(text, start)]; entry != null; entry = entry.next()) {
-          final String word = entry.term().getRexpString();
-          // The pair only chooses a bucket. Check the entire term, including the pair.
-          if (text.startsWith(word, start)) {
-            entry.term().performActions(input, start, start + word.length() - 1);
-          }
-        }
+        checkStart(input, text, start);
       }
       return;
     }
