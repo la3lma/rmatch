@@ -42,6 +42,18 @@ final class ExactLiteralTest {
       List.of(
           "aaaa", "aaaaaa", "Baaaab", "Caaaab", "Daaaab", "Eaaaab", "Faaaab", "Gaaaab", "Haaaab",
           "Iaaaab");
+  private static final List<String> LOG_WORDS =
+      List.of(
+          "disk read",
+          "read error",
+          "disk read error",
+          "queue full",
+          "node restart",
+          "cache miss",
+          "disk sync",
+          "block lost",
+          "link reset",
+          "user login");
   private Buffer input;
 
   private record GenericBuffer(String text) implements Buffer {
@@ -266,6 +278,47 @@ final class ExactLiteralTest {
                 sparse + dense + "aaaa",
                 sparse + dense + "aaaaa",
                 sparse + dense + dense)));
+  }
+
+  @Test
+  void blockSearchKeepsSingleAndMultipleCallbacksAcrossFallback() throws RegexpParserException {
+    List<String> words = new ArrayList<>(LOG_WORDS);
+    // addWords registers every action twice. Only read error has two distinct actions.
+    words.add("read error");
+    String line = "🐈 disk read error | queue full " + "~".repeat(100);
+    // The shortest term gives stride eight. In the dense input every other probe hits
+    // the shared "ad" bucket, triggering fallback before the final nested matches.
+    String dense = "disk read error ".repeat(512) + PADDING + "disk read error";
+    assertEquals(
+        List.of(5 * 512 + 1, 4 * 513, 4),
+        checkLiteralSets(
+            words, List.of(line.repeat(512) + "link reset", dense, PADDING + "disk read error")));
+  }
+
+  @Test
+  void blockSearchCanRetryWhenTwoTermsShareOneThrowingAction() throws RegexpParserException {
+    List<String> hits = new ArrayList<>();
+    IllegalStateException stop = new IllegalStateException("stop");
+    Action action =
+        (b, start, end) -> {
+          hits.add(b.getString(start, end) + "@" + start + "-" + end);
+          if (hits.size() == 1) {
+            throw stop;
+          }
+        };
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (String word : LOG_WORDS.subList(2, LOG_WORDS.size())) {
+        matcher.add(word, (b, start, end) -> fail("Unexpected log match"));
+      }
+      matcher.add("disk read", action);
+      matcher.add("read error", action);
+      Buffer text = RMatch.stringBuffer("🐈disk read|read error" + PADDING);
+      assertSame(stop, assertThrows(IllegalStateException.class, () -> matcher.match(text)));
+      assertEquals(1, hits.size());
+      matcher.match(text);
+      assertEquals(
+          List.of("disk read@2-11", "read error@12-22"), hits.stream().skip(1).sorted().toList());
+    }
   }
 
   @Test
