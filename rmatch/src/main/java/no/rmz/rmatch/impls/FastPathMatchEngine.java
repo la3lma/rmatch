@@ -16,7 +16,10 @@ package no.rmz.rmatch.impls;
 import static no.rmz.rmatch.internal.Checks.checkNotNull;
 
 import java.util.*;
+import java.util.function.Consumer;
 import no.rmz.rmatch.Buffer;
+import no.rmz.rmatch.compiler.FieldSearch;
+import no.rmz.rmatch.compiler.RequiredPrefix;
 import no.rmz.rmatch.engine.fastpath.AsciiOptimizer;
 import no.rmz.rmatch.engine.fastpath.StateSetBuffers;
 import no.rmz.rmatch.engine.prefilter.AhoCorasickPrefilter;
@@ -104,6 +107,8 @@ final class FastPathMatchEngine implements MatchEngine {
   // Small inputs do not reliably amortize construction of a dictionary index.
   private static final int MIN_DICTIONARY_SIZE = 128;
   private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
+  private final boolean standardCompiler;
+  private Consumer<RegexStringBuffer> smallSearch;
   private boolean exactDictionary;
   private AhoCorasickPrefilter dictionaryIndex;
 
@@ -136,6 +141,11 @@ final class FastPathMatchEngine implements MatchEngine {
    * @param ns the NodeStorage instance
    */
   public FastPathMatchEngine(final NodeStorage ns) {
+    this(ns, true);
+  }
+
+  FastPathMatchEngine(final NodeStorage ns, final boolean standardCompiler) {
+    this.standardCompiler = standardCompiler;
     this.ns = checkNotNull(ns, "NodeStorage can't be null");
     this.prefilterEnabled = "aho".equalsIgnoreCase(System.getProperty("rmatch.prefilter", "aho"));
   }
@@ -158,6 +168,7 @@ final class FastPathMatchEngine implements MatchEngine {
     resetPrefilterCandidates();
     prefilter = null;
     dictionaryIndex = null;
+    smallSearch = null;
     patternIdToRegexp = null;
     exactDictionary = false;
     if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
@@ -172,6 +183,14 @@ final class FastPathMatchEngine implements MatchEngine {
             && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
             && flags.values().stream().allMatch(flag -> flag == 0);
     if (!general && !exactDictionary) {
+      // An explicit threshold or nonstandard compiler must retain its own matching semantics.
+      if (standardCompiler
+          && patterns.size() == regexpMappings.size()
+          && patterns.size() < MIN_DICTIONARY_SIZE
+          && System.getProperty("rmatch.prefilter.threshold") == null
+          && flags.values().stream().allMatch(flag -> flag == 0)) {
+        smallSearch = compileSmallSearch(regexpMappings);
+      }
       return;
     }
 
@@ -203,6 +222,28 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
+  private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
+    final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
+    if (literals != null) {
+      return literals::scan;
+    }
+    if (mappings.values().stream().anyMatch(term -> term == null || !term.isCompiled())) {
+      return null;
+    }
+    final FieldSearch fields = FieldSearch.compile(mappings);
+    if (fields != null) {
+      return fields::scan;
+    }
+    if (mappings.size() == 1) {
+      final Regexp only = mappings.values().iterator().next();
+      final String prefix = RequiredPrefix.find(only);
+      if (prefix != null) {
+        return input -> matchSingle(input, only, prefix);
+      }
+    }
+    return null;
+  }
+
   // Deliberately exclude escapes, character classes, flags and every regexp operator.
   private static boolean isPlainWord(final String pattern) {
     for (int i = 0; i < pattern.length(); i++) {
@@ -212,6 +253,54 @@ final class FastPathMatchEngine implements MatchEngine {
       }
     }
     return !pattern.isEmpty();
+  }
+
+  /**
+   * With a single expression, each start has exactly one possible result: the last terminal reached
+   * before that start dies or the input ends. There is no competition between expressions. Search
+   * for the required prefix and resume the real DFA there. Always try overlapping starts.
+   */
+  private void matchSingle(
+      final RegexStringBuffer input, final Regexp regexp, final String prefix) {
+    final String text = input.getString(0, input.getLength());
+    int start = text.indexOf(prefix);
+    if (start < 0) {
+      return;
+    }
+    DFANode prefixState = ns.getNextFromStartNode(prefix.charAt(0));
+    for (int i = 1; prefixState != null && i < prefix.length(); i++) {
+      prefixState = prefixState.getNext(prefix.charAt(i), ns);
+    }
+    if (prefixState == null) {
+      return;
+    }
+    for (; start >= 0; start = text.indexOf(prefix, start + 1)) {
+      final int lastEnd = longestEnd(text, start + prefix.length(), prefixState, regexp);
+      if (lastEnd >= 0) {
+        regexp.performActions(input, start, lastEnd);
+      }
+    }
+  }
+
+  // Extending a match may pass through a nonterminal state before failing or reaching EOF.
+  // Preserve the last accepting end just as MatchImpl does on the general path.
+  private int longestEnd(
+      final String text, final int afterPrefix, final DFANode prefixState, final Regexp regexp) {
+    DFANode state = prefixState;
+    int end = state.isTerminalFor(regexp) ? afterPrefix - 1 : -1;
+    for (int pos = afterPrefix; pos < text.length(); pos++) {
+      state = state.getNext(text.charAt(pos), ns);
+      if (state == null) {
+        break;
+      }
+      if (state.isFailingFor(regexp)) {
+        return -1;
+      }
+      if (state.isTerminalFor(regexp)) {
+        end = pos;
+      }
+    }
+    return end;
   }
 
   private void matchDictionary(final RegexStringBuffer input) {
@@ -233,11 +322,15 @@ final class FastPathMatchEngine implements MatchEngine {
   public void match(final Buffer b) {
     checkNotNull(b, "Buffer can't be null");
 
-    if (exactDictionary
-        && b instanceof RegexStringBuffer input
-        && input.getLength() >= MIN_DICTIONARY_INPUT) {
-      matchDictionary(input);
-      return;
+    if (b instanceof RegexStringBuffer input && input.getLength() >= MIN_DICTIONARY_INPUT) {
+      if (smallSearch != null) {
+        smallSearch.accept(input);
+        return;
+      }
+      if (exactDictionary) {
+        matchDictionary(input);
+        return;
+      }
     }
 
     // Preserve the established fast-path warmup behavior without keeping an unused local.

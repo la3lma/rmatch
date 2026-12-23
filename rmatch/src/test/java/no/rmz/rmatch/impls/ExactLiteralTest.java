@@ -14,12 +14,17 @@
 package no.rmz.rmatch.impls;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.fail;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Set;
 import no.rmz.rmatch.Action;
@@ -28,6 +33,7 @@ import no.rmz.rmatch.Matcher;
 import no.rmz.rmatch.PatternFlag;
 import no.rmz.rmatch.RMatch;
 import no.rmz.rmatch.RegexpParserException;
+import no.rmz.rmatch.interfaces.Regexp;
 import org.junit.jupiter.api.Test;
 
 final class ExactLiteralTest {
@@ -54,11 +60,87 @@ final class ExactLiteralTest {
 
   @Test
   void reportsEveryOverlappingSpanAcrossBufferChanges() throws RegexpParserException {
+    assertEquals(25, verifyOverlaps(true));
+  }
+
+  @Test
+  void independentSearchAvoidsSetsWithHighlySharedInitials() {
+    final var terms = new HashMap<String, Regexp>();
+    for (String word :
+        List.of(
+            "Read block",
+            "Write block",
+            "Run",
+            "ReAd",
+            "READ",
+            "Read",
+            "ReAD",
+            "Readers",
+            "Readout")) {
+      final Regexp term = mock(Regexp.class);
+      when(term.getRexpString()).thenReturn(word);
+      when(term.isCompiled()).thenReturn(true);
+      terms.put(word, term);
+      if (terms.size() == 2) {
+        assertNotNull(SmallLiteralSearch.compile(terms));
+      }
+    }
+    assertNull(SmallLiteralSearch.compile(terms));
+  }
+
+  @Test
+  void smallSetReportsEveryOverlappingSpanAcrossBufferChanges() throws RegexpParserException {
+    assertEquals(25, verifyOverlaps(false));
+  }
+
+  @Test
+  void unicodeTermsUseUtf16OffsetsWithNoFoldingOrNormalization() throws RegexpParserException {
+    final List<String> terms = List.of("🐈🐈", "🐈", "夏洛克·福尔摩斯", "é", "e\u0301", "Σ", "σ", "猫");
+    final String text = "🐈🐈🐈Σ" + PADDING + "夏洛克·福尔摩斯e\u0301éσ猫🐈";
+    final List<String> events = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (int i = 0; i < terms.size(); i++) {
+        int id = i;
+        matcher.add(terms.get(id), (b, s, e) -> events.add(id + "@" + s + "-" + e));
+      }
+      for (Buffer buffer : List.of(RMatch.stringBuffer(text), new GenericBuffer(text))) {
+        events.clear();
+        matcher.match(buffer);
+        Collections.sort(events);
+        assertEquals(expectedSpans(terms, text), events);
+      }
+    }
+  }
+
+  @Test
+  void pairIndexChecksFullWordsIncludingCollisionsAndFinalPair() throws RegexpParserException {
+    List<String> words =
+        new ArrayList<>(List.of("ab", "abc", "Ab", "bc", "ba", "aba", "abab", "🐈", "🐈a", "猫猫"));
+    for (char c = 'a'; c <= 'z'; c++) {
+      words.add(c + "zz");
+    }
+    String text = "ababcAbzz" + PADDING + "🐈aBAbc猫猫猫aba";
+    List<String> events = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      for (int i = 0; i < words.size(); i++) {
+        int id = i;
+        matcher.add(words.get(id), (b, s, e) -> events.add(id + "@" + s + "-" + e));
+      }
+      matcher.match(RMatch.stringBuffer(text));
+    }
+    Collections.sort(events);
+    assertEquals(expectedSpans(words, text), events);
+  }
+
+  private int verifyOverlaps(boolean large) throws RegexpParserException {
     // Each list position has a distinct action, including the second registration for "aa".
-    List<String> words = List.of("a", "aa", "aaa", "he", "she", "hers", "A_1", "aa");
+    List<String> words =
+        List.of("a", "aa", "aaa", "he", "she", "hers", "A_1", "aa", large ? "ers" : "hers A_1");
     List<String> actual = new ArrayList<>();
     try (Matcher matcher = RMatch.newSingleMatcher()) {
-      addDictionary(matcher);
+      if (large) {
+        addDictionary(matcher);
+      }
       for (int i = 0; i < words.size(); i++) {
         int id = i;
         String word = words.get(i);
@@ -81,14 +163,26 @@ final class ExactLiteralTest {
         assertEquals(expectedSpans(words, text), actual);
       }
     }
+    return actual.size();
   }
 
   @Test
   void throwingActionStopsDeliveryAndNextScanStartsFromTheRoot() throws RegexpParserException {
+    assertEquals(List.of(0L, 0L, 1L), startsAfterRetry(true));
+  }
+
+  @Test
+  void smallTermCanRetryAfterThrowingCallback() throws RegexpParserException {
+    assertEquals(List.of(0L, 0L, 1L), startsAfterRetry(false));
+  }
+
+  private static List<Long> startsAfterRetry(boolean large) throws RegexpParserException {
     final List<Long> starts = new ArrayList<>();
     final IllegalStateException failure = new IllegalStateException("stop");
     try (Matcher matcher = RMatch.newSingleMatcher()) {
-      addDictionary(matcher);
+      if (large) {
+        addDictionary(matcher);
+      }
       matcher.add(
           "aa",
           (b, start, end) -> {
@@ -101,7 +195,7 @@ final class ExactLiteralTest {
       assertSame(failure, assertThrows(IllegalStateException.class, () -> matcher.match(text)));
       assertEquals(List.of(0L), starts);
       matcher.match(text);
-      assertEquals(List.of(0L, 0L, 1L), starts);
+      return starts;
     }
   }
 
@@ -119,15 +213,20 @@ final class ExactLiteralTest {
 
   @Test
   void oneRegexOrFlaggedWordKeepsItsSemanticsInALiteralDictionary() throws RegexpParserException {
-    assertMixedDictionary("c.t", Set.of(), "cut");
-    assertMixedDictionary("cat", Set.of(PatternFlag.CASE_INSENSITIVE), "CaT");
+    for (boolean large : List.of(false, true)) {
+      assertMixedDictionary(large, "c.t", Set.of(), "cut");
+      assertMixedDictionary(large, "cat", Set.of(PatternFlag.CASE_INSENSITIVE), "CaT");
+    }
   }
 
-  private static void assertMixedDictionary(String pattern, Set<PatternFlag> flags, String hit)
+  private static void assertMixedDictionary(
+      boolean large, String pattern, Set<PatternFlag> flags, String hit)
       throws RegexpParserException {
     List<String> found = new ArrayList<>();
     try (Matcher matcher = RMatch.newSingleMatcher()) {
-      addDictionary(matcher);
+      if (large) {
+        addDictionary(matcher);
+      }
       Action collect = (b, start, end) -> found.add(b.getString(start, end));
       matcher.add("dog", collect);
       matcher.add(pattern, flags, collect);
