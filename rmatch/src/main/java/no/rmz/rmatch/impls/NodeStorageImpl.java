@@ -45,6 +45,12 @@ final class NodeStorageImpl implements NodeStorage {
   /** There is only one start node, and this is that node. */
   private final StartNode sn;
 
+  private WideTransition wideStart;
+
+  void enableWideTransitions() {
+    wideStart = new WideTransition(sn.getEpsilons());
+  }
+
   /** Map from NDFA state sets to the DFA nodes that represent them. */
   private final Map<SortedSet<NDFANode>, DFANode> ndfamap =
       new ConcurrentSkipListMap<>(SORTED_NDFANODE_SET_COMPARATOR);
@@ -65,6 +71,7 @@ final class NodeStorageImpl implements NodeStorage {
   public void addToStartnode(final NDFANode n) {
     checkNotNull(n, "Illegal to add null NDFANode");
     sn.add(n);
+    wideStart = null;
     // A new regexp may start with characters that previously had no (or a different) start
     // transition, so the cached start transitions must be recomputed.
     Arrays.fill(asciiNextFromStart, null);
@@ -111,6 +118,10 @@ final class NodeStorageImpl implements NodeStorage {
     if (context == MatchContext.NONE) {
       return getNextFromStartNode(ch);
     }
+    if (wideStart != null) {
+      final SortedSet<NDFANode> reached = wideStart.step(ch, context);
+      return reached.isEmpty() ? null : getDFANode(reached);
+    }
     return sn.getNextDFA(ch, this, context);
   }
 
@@ -142,7 +153,7 @@ final class NodeStorageImpl implements NodeStorage {
     result = ndfamap.get(ndfaset);
 
     if (result == null) {
-      result = new DFANodeImpl(ndfaset, compressedKey);
+      result = new DFANodeImpl(ndfaset, compressedKey, wideStart != null);
 
       // Store in both maps for future lookups
       DFANode existingOriginal = ndfamap.putIfAbsent(ndfaset, result);

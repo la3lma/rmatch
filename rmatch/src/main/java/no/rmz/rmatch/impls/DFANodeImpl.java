@@ -108,6 +108,8 @@ final class DFANodeImpl implements DFANode {
   /** Keep the actual nodes local. A process-wide ID map would also retain their actions. */
   private final List<NDFANode> basis;
 
+  private final WideTransition wide;
+
   /**
    * Create new DFA based representing a set of NDFA nodes.
    *
@@ -115,12 +117,17 @@ final class DFANodeImpl implements DFANode {
    */
   @SuppressWarnings("SpellCheckingInspection")
   public DFANodeImpl(final Set<NDFANode> ndfanodeset) {
-    this(ndfanodeset, new CompressedDFAState(ndfanodeset));
+    this(ndfanodeset, new CompressedDFAState(ndfanodeset), false);
   }
 
-  DFANodeImpl(final Set<NDFANode> ndfanodeset, final CompressedDFAState compressedBasis) {
+  DFANodeImpl(
+      final Set<NDFANode> ndfanodeset,
+      final CompressedDFAState compressedBasis,
+      final boolean wideEnabled) {
     this.basis = List.copyOf(ndfanodeset);
     this.compressedBasis = compressedBasis;
+    wide =
+        wideEnabled && basis.size() >= WideTransition.MIN_WIDTH ? new WideTransition(basis) : null;
     initialize(ndfanodeset);
 
     id = COUNTER.inc();
@@ -283,6 +290,9 @@ final class DFANodeImpl implements DFANode {
   }
 
   private SortedSet<NDFANode> getNextThroughBasis(final Character ch, final MatchContext context) {
+    if (context != MatchContext.NONE && wide != null) {
+      return wide.step(ch, context);
+    }
     final TreeSet<NDFANode> result = new TreeSet<>();
 
     for (final NDFANode n : basis) {
