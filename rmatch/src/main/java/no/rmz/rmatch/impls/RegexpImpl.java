@@ -141,10 +141,15 @@ public final class RegexpImpl implements Regexp {
     actions.add(a);
   }
 
+  /** A dictionary may cache this callback only after registration has been frozen. */
+  Action soleAction() {
+    return actions.size() == 1 ? actions.get(0) : null;
+  }
+
   @Override
   public void performActions(final Buffer b, final int start, final int end) {
     // Engines track matches with inclusive end offsets; the public Action
-    // contract is half-open [start, end), so convert at this single point.
+    // contract is half-open [start, end), so convert before dispatch.
     for (final Action a : actions) {
       a.performMatch(b, start, end + 1);
     }
