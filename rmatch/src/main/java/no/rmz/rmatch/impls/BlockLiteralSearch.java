@@ -14,6 +14,7 @@
 package no.rmz.rmatch.impls;
 
 import java.util.function.Consumer;
+import no.rmz.rmatch.Action;
 import no.rmz.rmatch.interfaces.Regexp;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 
@@ -25,7 +26,16 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
   private static final int BUCKETS = 1 << 12;
   private static final int MIN_WORK = 30;
 
-  private record Entry(Regexp term, String word, int offset, Entry next) {}
+  private record Entry(Regexp term, String word, int offset, Entry next, Action action) {
+    // Actions receive an exclusive end. The general dispatcher takes an inclusive one.
+    void emit(final RegexStringBuffer input, final int pos) {
+      if (action != null) {
+        action.performMatch(input, pos, pos + word.length());
+      } else {
+        term.performActions(input, pos, pos + word.length() - 1);
+      }
+    }
+  }
 
   private Entry[] heads;
   private final Regexp[] terms;
@@ -62,9 +72,12 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
     final Entry[] table = new Entry[BUCKETS];
     for (final Regexp term : terms) {
       final String word = term.getRexpString();
+      // Registration is frozen before the first scan. Share the single action
+      // across all offsets, keeping the dispatcher for other terms.
+      final Action action = term instanceof RegexpImpl t ? t.soleAction() : null;
       for (int offset = 0; offset < stride; offset++) {
         final int key = key(word, offset);
-        table[key] = new Entry(term, word, offset, table[key]);
+        table[key] = new Entry(term, word, offset, table[key], action);
       }
     }
     return table;
@@ -114,7 +127,7 @@ final class BlockLiteralSearch implements Consumer<RegexStringBuffer> {
     for (Entry entry = heads[key(text, index)]; entry != null; entry = entry.next) {
       final int pos = index - entry.offset;
       if (text.startsWith(entry.word, pos)) {
-        entry.term.performActions(input, pos, pos + entry.word.length() - 1);
+        entry.emit(input, pos);
       }
       checks++;
     }
