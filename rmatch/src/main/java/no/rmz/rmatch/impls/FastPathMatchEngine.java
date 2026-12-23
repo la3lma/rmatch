@@ -19,6 +19,7 @@ import java.util.*;
 import java.util.function.Consumer;
 import no.rmz.rmatch.Buffer;
 import no.rmz.rmatch.compiler.FieldSearch;
+import no.rmz.rmatch.compiler.RequiredPrefix;
 import no.rmz.rmatch.engine.fastpath.AsciiOptimizer;
 import no.rmz.rmatch.engine.fastpath.StateSetBuffers;
 import no.rmz.rmatch.engine.prefilter.AhoCorasickPrefilter;
@@ -221,8 +222,7 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
-  private static Consumer<RegexStringBuffer> compileSmallSearch(
-      final Map<String, Regexp> mappings) {
+  private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
       return literals::scan;
@@ -231,7 +231,17 @@ final class FastPathMatchEngine implements MatchEngine {
       return null;
     }
     final FieldSearch fields = FieldSearch.compile(mappings);
-    return fields == null ? null : fields::scan;
+    if (fields != null) {
+      return fields::scan;
+    }
+    if (mappings.size() == 1) {
+      final Regexp only = mappings.values().iterator().next();
+      final String prefix = RequiredPrefix.find(only);
+      if (prefix != null) {
+        return input -> matchSingle(input, only, prefix);
+      }
+    }
+    return null;
   }
 
   // Deliberately exclude escapes, character classes, flags and every regexp operator.
@@ -243,6 +253,49 @@ final class FastPathMatchEngine implements MatchEngine {
       }
     }
     return !pattern.isEmpty();
+  }
+
+  /**
+   * With a single expression, each start has exactly one possible result: the last terminal reached
+   * before that start dies or the input ends. There is no competition between expressions. Search
+   * for the required prefix and resume the real DFA there. Always try overlapping starts.
+   */
+  private void matchSingle(
+      final RegexStringBuffer input, final Regexp regexp, final String prefix) {
+    final String text = input.getString(0, input.getLength());
+    int start = text.indexOf(prefix);
+    if (start < 0) {
+      return;
+    }
+    DFANode prefixState = ns.getNextFromStartNode(prefix.charAt(0));
+    for (int i = 1; prefixState != null && i < prefix.length(); i++) {
+      prefixState = prefixState.getNext(prefix.charAt(i), ns);
+    }
+    if (prefixState == null) {
+      return;
+    }
+    for (; start >= 0; start = text.indexOf(prefix, start + 1)) {
+      DFANode state = prefixState;
+      int next = start + prefix.length();
+      int lastEnd = state.isTerminalFor(regexp) ? next - 1 : -1;
+      while (next < text.length()) {
+        state = state.getNext(text.charAt(next), ns);
+        if (state == null) {
+          break;
+        }
+        if (state.isFailingFor(regexp)) {
+          lastEnd = -1;
+          break;
+        }
+        if (state.isTerminalFor(regexp)) {
+          lastEnd = next;
+        }
+        next++;
+      }
+      if (lastEnd >= 0) {
+        regexp.performActions(input, start, lastEnd);
+      }
+    }
   }
 
   private void matchDictionary(final RegexStringBuffer input) {
