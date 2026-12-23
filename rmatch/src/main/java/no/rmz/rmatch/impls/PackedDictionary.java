@@ -54,34 +54,55 @@ final class PackedDictionary {
 
   /** Return null to use the existing sparse index when a bound or alphabet check fails. */
   static PackedDictionary build(Map<Integer, Regexp> words, boolean large) {
+    int bound = stateBound(words, large);
+    if (bound == 0) return null;
+    Trie trie = new Trie(bound);
+    byte[] pairs = large ? null : new byte[WIDTH * WIDTH];
+    for (Regexp term : words.values()) {
+      if (!trie.insert(term)) return null;
+      if (pairs != null) pairs[key(term.getRexpString(), 0)] = 1;
+    }
+    return new PackedDictionary(trie, pairs);
+  }
+
+  private static int stateBound(Map<Integer, Regexp> words, boolean large) {
     int limit = large ? LARGE_STATES : SMALL_STATES;
-    if (words.size() >= limit) return null;
+    if (words.size() >= limit) return 0;
     int units = 0;
     for (Regexp term : words.values()) {
       String word = term.getRexpString();
-      if (word == null || word.length() < 2 || word.length() > MAX_UNITS - units) return null;
+      if (word == null || word.length() < 2 || word.length() > MAX_UNITS - units) return 0;
       units += word.length();
     }
-    if (!large && units >= SMALL_STATES) return null;
+    if (!large && units >= SMALL_STATES) return 0;
+    return Math.min(limit, units + 1);
+  }
 
-    // Count distinct prefixes with a bounded sparse trie before allocating dense rows.
-    int bound = Math.min(limit, units + 1);
-    short[] child = new short[bound], sibling = new short[bound];
-    byte[] edge = new byte[bound];
-    Hit[] outputs = new Hit[bound];
-    byte[] pairs = large ? null : new byte[WIDTH * WIDTH];
-    int count = 1;
-    for (Regexp term : words.values()) {
+  /** Count distinct prefixes before allocating dense rows. Discard the sparse edges after build. */
+  private static final class Trie {
+    private final short[] child;
+    private final short[] sibling;
+    private final byte[] edge;
+    private final Hit[] outputs;
+    private int count = 1;
+
+    Trie(int bound) {
+      child = new short[bound];
+      sibling = new short[bound];
+      edge = new byte[bound];
+      outputs = new Hit[bound];
+    }
+
+    boolean insert(Regexp term) {
       String word = term.getRexpString();
-      if (pairs != null) pairs[key(word, 0)] = 1;
       int state = 0;
       for (int i = 0; i < word.length(); i++) {
         byte c = LETTERS[word.charAt(i)];
-        if (c == 0) return null;
+        if (c == 0) return false;
         int next = child[state];
         while (next != 0 && edge[next] != c) next = sibling[next];
         if (next == 0) {
-          if (count == bound) return null;
+          if (count == child.length) return false;
           next = count++;
           sibling[next] = child[state];
           child[state] = (short) next;
@@ -90,14 +111,16 @@ final class PackedDictionary {
         state = next;
       }
       outputs[state] = new Hit(term, word.length(), outputs[state]);
+      return true;
     }
-    return new PackedDictionary(count, child, sibling, edge, outputs, pairs);
   }
 
-  private PackedDictionary(
-      int count, short[] child, short[] sibling, byte[] edge, Hit[] outputs, byte[] pairs) {
+  private PackedDictionary(Trie trie, byte[] pairs) {
+    int count = trie.count;
+    short[] child = trie.child, sibling = trie.sibling;
+    byte[] edge = trie.edge;
     this.pairs = pairs;
-    hits = Arrays.copyOf(outputs, count);
+    hits = Arrays.copyOf(trie.outputs, count);
     table = new short[count * WIDTH];
     int[] failure = new int[count], queue = new int[count];
     int length = 0;
