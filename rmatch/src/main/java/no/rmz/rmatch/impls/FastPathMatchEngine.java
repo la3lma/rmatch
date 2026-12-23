@@ -181,14 +181,14 @@ final class FastPathMatchEngine implements MatchEngine {
         patterns.size() >= MIN_DICTIONARY_SIZE
             && (general || System.getProperty("rmatch.prefilter.threshold") == null)
             && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
-            && noFlags(flags);
+            && flags.values().stream().allMatch(flag -> flag == 0);
     if (!general && !exactDictionary) {
       // An explicit threshold or nonstandard compiler must retain its own matching semantics.
       if (standardCompiler
           && patterns.size() == regexpMappings.size()
           && patterns.size() < MIN_DICTIONARY_SIZE
           && System.getProperty("rmatch.prefilter.threshold") == null
-          && noFlags(flags)) {
+          && noSmallSearchFlags(flags)) {
         smallSearch = compileSmallSearch(regexpMappings);
       }
       return;
@@ -222,20 +222,17 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
-  // Prefilter setup runs on the first scan. Avoid linking a stream predicate on this path.
-  private static boolean noFlags(final Map<Integer, Integer> flags) {
-    for (final int flag : flags.values()) {
-      if (flag != 0) {
-        return false;
-      }
+  private static boolean noSmallSearchFlags(final Map<Integer, Integer> flags) {
+    // The plan is built lazily. Skip stream setup on a one-pattern first scan.
+    if (flags.size() == 1) {
+      return flags.values().iterator().next() == 0;
     }
-    return true;
+    return flags.values().stream().allMatch(flag -> flag == 0);
   }
 
+  // Other platforms retain the JDK search. In particular it wins on x86 after warmup.
   private static boolean supportsPairFilter() {
     try {
-      // The JDK substring search wins on x86 after warmup. Limit the alternate
-      // implementation to the platform where it improves both cold and repeated scans.
       return "aarch64".equals(System.getProperty("os.arch"))
           && "Mac OS X".equals(System.getProperty("os.name"));
     } catch (SecurityException ignored) {
@@ -244,14 +241,16 @@ final class FastPathMatchEngine implements MatchEngine {
   }
 
   private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
+    if (mappings.size() == 1 && supportsPairFilter()) {
+      final var entry = mappings.entrySet().iterator().next();
+      if (entry.getKey() != null
+          && TripleSearch.accepts(entry.getKey())
+          && SmallLiteralSearch.isLiteralEntry(entry.getKey(), entry.getValue())) {
+        return new TripleSearch(entry.getValue());
+      }
+    }
     final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
     if (literals != null) {
-      if (mappings.size() == 1 && supportsPairFilter()) {
-        final Regexp only = mappings.values().iterator().next();
-        if (TripleSearch.accepts(only.getRexpString())) {
-          return new TripleSearch(only);
-        }
-      }
       return literals::scan;
     }
     if (mappings.values().stream().anyMatch(term -> term == null || !term.isCompiled())) {

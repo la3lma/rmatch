@@ -17,7 +17,7 @@ import java.util.function.Consumer;
 import no.rmz.rmatch.interfaces.Regexp;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 
-/** Filter pairs of adjacent starts for a single three-unit literal in large UTF-16 strings. */
+/** Filter pairs of adjacent starts for a single three-unit literal in large strings. */
 final class TripleSearch implements Consumer<RegexStringBuffer> {
   // Keep the buffer small enough for short scans. Each step covers two starts.
   private static final int BLOCK = 48;
@@ -51,9 +51,9 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
     }
   }
 
-  // This path targets ASCII literals in UTF-16 text. Require evidence of a wide
-  // character and a common first letter, and reject common pairs. Sampling only
-  // selects the algorithm. Both searches cover the entire original string.
+  // The mixed-encoding JDK search benefits when the first character is common.
+  // For compact text require a much denser initial before paying for the copy.
+  // Sampling only chooses an algorithm. Both searches cover the entire input.
   private boolean usePairs(final String text) {
     final int stride = text.length() / SAMPLES;
     if (stride < 2) {
@@ -68,7 +68,7 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
         initials++;
       }
     }
-    if (units <= 0xff || initials < 2) {
+    if (initials < 2 || (units <= 0xff && initials < SAMPLES / 2)) {
       return false;
     }
     for (int i = 0; i < SAMPLES; i++) {

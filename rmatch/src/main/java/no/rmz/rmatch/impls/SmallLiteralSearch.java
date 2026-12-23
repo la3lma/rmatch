@@ -63,10 +63,7 @@ final class SmallLiteralSearch {
     for (final var entry : mappings.entrySet()) {
       final String word = entry.getKey();
       final Regexp term = entry.getValue();
-      if (term == null
-          || !term.isCompiled()
-          || !word.equals(term.getRexpString())
-          || !isLiteral(word)) {
+      if (!isLiteralEntry(word, term)) {
         return null;
       }
       canIndex &= word.length() >= 2;
@@ -81,7 +78,14 @@ final class SmallLiteralSearch {
     if (mappings.size() > 4 * distinct) {
       return null;
     }
-    return new SmallLiteralSearch(mappings.values().toArray(new Regexp[mappings.size()]), canIndex);
+    return new SmallLiteralSearch(mappings.values().toArray(Regexp[]::new), canIndex);
+  }
+
+  static boolean isLiteralEntry(final String word, final Regexp term) {
+    return term != null
+        && term.isCompiled()
+        && word.equals(term.getRexpString())
+        && isLiteral(word);
   }
 
   private static boolean isLiteral(final String word) {
