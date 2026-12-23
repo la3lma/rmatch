@@ -1,5 +1,5 @@
 """Count probes and candidate visits for Thunderbird, reading the raw CRLF input.
-Run from this directory with python3 -B counts.py ../workdata.
+Run with python3 -B counts.py /path/to/workdata.
 """
 import hashlib
 import json
@@ -8,7 +8,16 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 
-def count(terms, text, manifest, stride, first_bits):
+def add_endpoints(table, short, stride, first_mask, second_mask):
+    identifier, word = short
+    for column in range(second_mask + 1):
+        table[ord(word[-1]) & first_mask, column].append((identifier, word, 3))
+    if stride == 5:
+        for row in range(first_mask + 1):
+            table[row, ord(word[0]) & second_mask].append((identifier, word, -1))
+
+
+def build_index(terms, stride, first_bits):
     second_bits = 12 - first_bits
     first_mask = (1 << first_bits) - 1
     second_mask = (1 << second_bits) - 1
@@ -24,13 +33,13 @@ def count(terms, text, manifest, stride, first_bits):
             assert len(word) > stride
         for offset in range(min(stride, len(word) - 1)):
             table[key(*word[offset:offset + 2])].append((identifier, word, offset))
-        if len(word) == 4 and stride >= 4:
-            for column in range(second_mask + 1):
-                table[ord(word[-1]) & first_mask, column].append((identifier, word, 3))
-            if stride == 5:
-                for row in range(first_mask + 1):
-                    table[row, ord(word[0]) & second_mask].append((identifier, word, -1))
+    if stride >= 4:
+        add_endpoints(table, short, stride, first_mask, second_mask)
+    return table, key, short
 
+
+def count(terms, text, manifest, stride, first_bits):
+    table, key, short = build_index(terms, stride, first_bits)
     hits = []
     calls = 0
     visits = Counter()
