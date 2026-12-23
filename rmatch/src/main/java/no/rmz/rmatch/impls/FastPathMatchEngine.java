@@ -58,6 +58,40 @@ final class FastPathMatchEngine implements MatchEngine {
   @SuppressWarnings("unchecked")
   private final Set<Regexp>[][] twoCharStartCache = new Set[ASCII_LIMIT][];
 
+  // The four assertion flags give 16 contexts. Allocate rows only as they occur.
+  // NONE is an identity sentinel, distinct from a real position with all flags clear.
+  private record AssertionStart(DFANode node, Set<Regexp> candidates) {}
+
+  private AssertionStart[][] assertionStarts;
+
+  private AssertionStart assertionStart(final char ch, final MatchContext context) {
+    if (ch >= ASCII_LIMIT) {
+      return computeAssertionStart(ch, context);
+    }
+    final int bits =
+        (context.atLineStart() ? 1 : 0)
+            | (context.atLineEnd() ? 2 : 0)
+            | (context.atWordBoundaryBefore() ? 4 : 0)
+            | (context.atWordBoundaryAfter() ? 8 : 0);
+    if (assertionStarts == null) {
+      assertionStarts = new AssertionStart[16][];
+    }
+    if (assertionStarts[bits] == null) {
+      assertionStarts[bits] = new AssertionStart[ASCII_LIMIT];
+    }
+    final AssertionStart[] row = assertionStarts[bits];
+    if (row[ch] == null) {
+      row[ch] = computeAssertionStart(ch, context);
+    }
+    return row[ch];
+  }
+
+  private AssertionStart computeAssertionStart(final char ch, final MatchContext context) {
+    final DFANode node = ns.getNextFromStartNode(ch, context);
+    return new AssertionStart(
+        node, node == null ? Set.of() : node.getRegexpsThatCanStartWith(ch, context));
+  }
+
   /** The NodeStorage instance. */
   private final NodeStorage ns;
 
@@ -110,6 +144,7 @@ final class FastPathMatchEngine implements MatchEngine {
       final Map<String, Regexp> regexpMappings) {
     // The pattern set changed: cached two-character start candidates are stale.
     Arrays.fill(twoCharStartCache, null);
+    assertionStarts = null;
 
     if (!prefilterEnabled
         || patterns.isEmpty()
@@ -273,14 +308,14 @@ final class FastPathMatchEngine implements MatchEngine {
     }
 
     if (shouldStartMatch) {
-      final DFANode startNode =
-          context == MatchContext.NONE
-              ? ns.getNextFromStartNode(currentChar)
-              : ns.getNextFromStartNode(currentChar, context);
+      final AssertionStart start =
+          context == MatchContext.NONE ? null : assertionStart(currentChar, context);
+      final DFANode startNode = start == null ? ns.getNextFromStartNode(currentChar) : start.node();
       if (startNode != null) {
-        Set<Regexp> candidateRegexps;
-
-        if (prefilterActive) {
+        final Set<Regexp> candidateRegexps;
+        if (start != null) {
+          candidateRegexps = start.candidates();
+        } else if (prefilterActive) {
           mappedRegexCursor = advanceCursor(mappedRegexPositions, mappedRegexCursor, currentPos);
           if (mappedRegexCursor < mappedRegexPositions.length
               && mappedRegexPositions[mappedRegexCursor] == currentPos) {
@@ -289,7 +324,7 @@ final class FastPathMatchEngine implements MatchEngine {
             candidateRegexps = startCandidates(b, currentPos, currentChar, startNode);
           }
         } else {
-          candidateRegexps = startCandidates(b, currentPos, currentChar, startNode, context);
+          candidateRegexps = startCandidates(b, currentPos, currentChar, startNode);
         }
 
         if (!candidateRegexps.isEmpty()) {
@@ -467,18 +502,6 @@ final class FastPathMatchEngine implements MatchEngine {
    */
   private Set<Regexp> startCandidates(
       final Buffer b, final int currentPos, final char c1, final DFANode startNode) {
-    return startCandidates(b, currentPos, c1, startNode, MatchContext.NONE);
-  }
-
-  private Set<Regexp> startCandidates(
-      final Buffer b,
-      final int currentPos,
-      final char c1,
-      final DFANode startNode,
-      final MatchContext context) {
-    if (context != MatchContext.NONE) {
-      return startNode.getRegexpsThatCanStartWith(c1, context);
-    }
     final Set<Regexp> oneChar = startNode.getRegexpsThatCanStartWith(c1);
     if (oneChar.isEmpty() || c1 >= ASCII_LIMIT) {
       return oneChar;
