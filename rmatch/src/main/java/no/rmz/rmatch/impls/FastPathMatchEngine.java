@@ -16,7 +16,9 @@ package no.rmz.rmatch.impls;
 import static no.rmz.rmatch.internal.Checks.checkNotNull;
 
 import java.util.*;
+import java.util.function.Consumer;
 import no.rmz.rmatch.Buffer;
+import no.rmz.rmatch.compiler.FieldSearch;
 import no.rmz.rmatch.engine.fastpath.AsciiOptimizer;
 import no.rmz.rmatch.engine.fastpath.StateSetBuffers;
 import no.rmz.rmatch.engine.prefilter.AhoCorasickPrefilter;
@@ -105,7 +107,7 @@ final class FastPathMatchEngine implements MatchEngine {
   private static final int MIN_DICTIONARY_SIZE = 128;
   private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
   private final boolean standardCompiler;
-  private SmallLiteralSearch smallLiterals;
+  private Consumer<RegexStringBuffer> smallSearch;
   private boolean exactDictionary;
   private AhoCorasickPrefilter dictionaryIndex;
 
@@ -165,7 +167,7 @@ final class FastPathMatchEngine implements MatchEngine {
     resetPrefilterCandidates();
     prefilter = null;
     dictionaryIndex = null;
-    smallLiterals = null;
+    smallSearch = null;
     patternIdToRegexp = null;
     exactDictionary = false;
     if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
@@ -186,7 +188,7 @@ final class FastPathMatchEngine implements MatchEngine {
           && patterns.size() < MIN_DICTIONARY_SIZE
           && System.getProperty("rmatch.prefilter.threshold") == null
           && flags.values().stream().allMatch(flag -> flag == 0)) {
-        smallLiterals = SmallLiteralSearch.compile(regexpMappings);
+        smallSearch = compileSmallSearch(regexpMappings);
       }
       return;
     }
@@ -217,6 +219,19 @@ final class FastPathMatchEngine implements MatchEngine {
     } else if (!exactDictionary) {
       patternIdToRegexp = null;
     }
+  }
+
+  private static Consumer<RegexStringBuffer> compileSmallSearch(
+      final Map<String, Regexp> mappings) {
+    final SmallLiteralSearch literals = SmallLiteralSearch.compile(mappings);
+    if (literals != null) {
+      return literals::scan;
+    }
+    if (mappings.values().stream().anyMatch(term -> term == null || !term.isCompiled())) {
+      return null;
+    }
+    final FieldSearch fields = FieldSearch.compile(mappings);
+    return fields == null ? null : fields::scan;
   }
 
   // Deliberately exclude escapes, character classes, flags and every regexp operator.
@@ -250,8 +265,8 @@ final class FastPathMatchEngine implements MatchEngine {
     checkNotNull(b, "Buffer can't be null");
 
     if (b instanceof RegexStringBuffer input && input.getLength() >= MIN_DICTIONARY_INPUT) {
-      if (smallLiterals != null) {
-        smallLiterals.scan(input);
+      if (smallSearch != null) {
+        smallSearch.accept(input);
         return;
       }
       if (exactDictionary) {
