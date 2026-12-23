@@ -1,0 +1,15 @@
+host,workload,phase,n,before_us,after_us,before_over_after,wins_vs_before
+linux,bgl-events,setup,8,23144.1695,23060.752,1.00362,4
+linux,bgl-events,first,8,2455.6605,2455.19,1.00019,4
+linux,bgl-events,early,8,236.0565,236.5775,0.9978,3
+linux,bgl-events,steady,8,93.1088,92.58,1.00571,5
+linux,bgl-events,last8000,8,98.201,97.504,1.00715,7
+linux,bgl-events,late,8,98.1455,97.4042,1.00761,7
+linux,bgl-events,job12000,8,1201811.7765,1199746.28,1.00172,5
+linux,hdfs-events,setup,8,23081.0705,23063.462,1.00076,5
+linux,hdfs-events,first,8,2394.039,2401.393,0.99694,4
+linux,hdfs-events,early,8,209.401,207.6375,1.00849,5
+linux,hdfs-events,steady,8,78.5585,78.549,1.00012,4
+linux,hdfs-events,last8000,8,82.461,82.3455,1.0014,3
+linux,hdfs-events,late,8,82.4057,82.426,0.99975,2
+linux,hdfs-events,job12000,8,1016070.4225,1015214.191,1.00084,4
