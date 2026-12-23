@@ -83,7 +83,11 @@ final class MatcherImpl implements Matcher {
     ns = new NodeStorageImpl();
     rs = new RegexpStorageImpl(ns, compiler, regexpFactory);
     if (useFastPath) {
-      me = new FastPathMatchEngine(ns);
+      me =
+          new FastPathMatchEngine(
+              ns,
+              compiler instanceof NDFACompilerImpl
+                  && regexpFactory == RegexpFactory.DEFAULT_REGEXP_FACTORY);
     } else {
       me = new MatchEngineImpl(ns);
     }

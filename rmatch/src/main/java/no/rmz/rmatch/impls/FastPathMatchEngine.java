@@ -104,6 +104,8 @@ final class FastPathMatchEngine implements MatchEngine {
   // Small inputs do not reliably amortize construction of a dictionary index.
   private static final int MIN_DICTIONARY_SIZE = 128;
   private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
+  private final boolean standardCompiler;
+  private SmallLiteralSearch smallLiterals;
   private boolean exactDictionary;
   private AhoCorasickPrefilter dictionaryIndex;
 
@@ -136,6 +138,11 @@ final class FastPathMatchEngine implements MatchEngine {
    * @param ns the NodeStorage instance
    */
   public FastPathMatchEngine(final NodeStorage ns) {
+    this(ns, true);
+  }
+
+  FastPathMatchEngine(final NodeStorage ns, final boolean standardCompiler) {
+    this.standardCompiler = standardCompiler;
     this.ns = checkNotNull(ns, "NodeStorage can't be null");
     this.prefilterEnabled = "aho".equalsIgnoreCase(System.getProperty("rmatch.prefilter", "aho"));
   }
@@ -158,6 +165,7 @@ final class FastPathMatchEngine implements MatchEngine {
     resetPrefilterCandidates();
     prefilter = null;
     dictionaryIndex = null;
+    smallLiterals = null;
     patternIdToRegexp = null;
     exactDictionary = false;
     if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
@@ -172,6 +180,14 @@ final class FastPathMatchEngine implements MatchEngine {
             && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
             && flags.values().stream().allMatch(flag -> flag == 0);
     if (!general && !exactDictionary) {
+      // An explicit threshold or nonstandard compiler must retain its own matching semantics.
+      if (standardCompiler
+          && patterns.size() == regexpMappings.size()
+          && patterns.size() < MIN_DICTIONARY_SIZE
+          && System.getProperty("rmatch.prefilter.threshold") == null
+          && flags.values().stream().allMatch(flag -> flag == 0)) {
+        smallLiterals = SmallLiteralSearch.compile(regexpMappings);
+      }
       return;
     }
 
@@ -233,11 +249,15 @@ final class FastPathMatchEngine implements MatchEngine {
   public void match(final Buffer b) {
     checkNotNull(b, "Buffer can't be null");
 
-    if (exactDictionary
-        && b instanceof RegexStringBuffer input
-        && input.getLength() >= MIN_DICTIONARY_INPUT) {
-      matchDictionary(input);
-      return;
+    if (b instanceof RegexStringBuffer input && input.getLength() >= MIN_DICTIONARY_INPUT) {
+      if (smallLiterals != null) {
+        smallLiterals.scan(input);
+        return;
+      }
+      if (exactDictionary) {
+        matchDictionary(input);
+        return;
+      }
     }
 
     // Preserve the established fast-path warmup behavior without keeping an unused local.
