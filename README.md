@@ -24,49 +24,53 @@ and rmatch versions. Questions and critical feedback are welcome too.
 
 ## Why Use rmatch?
 
-The benchmark question for rmatch is not "can it beat one regex on one short
-string?" It is: when many patterns must be applied to the same corpus, how does
-a one-pass multi-pattern engine compare with engines that normally run one
-compiled pattern at a time?
+rmatch lets many patterns share a scan of the same text. The benefit is
+greatest when you register the patterns once and reuse the matcher.
+For a single scan, registration can cost more time than the search saves.
 
-The public comparison model is:
+### How much does reuse matter?
 
-- `java.util.regex` naive loop: compile the same pattern set, then run each
-  compiled Java regex over the corpus.
-- RE2J loop: compile the same pattern set with RE2J, then run each compiled
-  RE2J regex over the corpus.
-- rmatch: register the same pattern set in one matcher and scan the corpus once.
+We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
+on 18 workloads covering logs, source code, books, subtitles and dictionaries.
+**The published 2.0.0 release predates these optimizations.**
 
-Current measurements use byte-identical inputs and require match counts to
-agree before a timing is retained. The charts below come from Docker runs on a
-16-core / 32-thread AMD Ryzen 9 9950X3D using deterministic 8 MiB and 50 MiB
-fixtures with 1,000, 2,500, 5,000, 7,500, and 10,000 patterns. Every JVM data
-point uses the highest-throughput thread count found for that engine and
-scenario in its calibration sweep. The exact thread counts are recorded with
-the receipts in the benchmark project. Hyperscan is the explicitly labeled
-one-thread native reference, included to show the much higher
-native-performance ceiling rather than as an execution-model peer.
+Each cell counts the workloads where rmatch had a lower median time than
+the named engine. All engines used one worker.
 
-![Maximum retained throughput on 8 MiB fixtures](docs/benchmark-plots/exploratory-2026-07-12/max-throughput-8m.svg)
+| Comparison | Setup + 1 scan | Setup + 12 scans | Per scan, scans 4–12 |
+| --- | ---: | ---: | ---: |
+| RE2/J on Apple M2 Max | 7/18 | 15/18 | 18/18 |
+| RE2/J on AMD Ryzen 9 9950X3D | 6/18 | 15/18 | 18/18 |
+| RE# on Apple M2 Max | 18/18 | 18/18 | 15/18 |
+| RE# on AMD Ryzen 9 9950X3D | 18/18 | 18/18 | 15/18 |
 
-![Maximum retained throughput on 50 MiB fixtures](docs/benchmark-plots/exploratory-2026-07-12/max-throughput-50m.svg)
+The last column excludes setup. A narrow lead counts the same as a large
+one. On Linux, the Sherlock Holmes search with no matches took 0.284 ms
+with rmatch and 0.286 ms with RE2/J. Searching *Wuthering Heights* for
+10,000 literal words took 3.98 ms with rmatch and 367 ms with RE2/J.
+The RE2/J harness scans the text separately for each pattern.
 
-This is deliberately a "push each engine" comparison, not an equal-CPU-budget
-comparison. At 1,000 patterns tuned RE2/J leads the JVM lanes. As the pattern
-set grows, rmatch overtakes RE2/J between 5,000 and 7,500 patterns, depending
-on fixture size and expression family. The logarithmic scale keeps Hyperscan
-and the JVM results legible in the same chart.
+[Explore the benchmarks](https://la3lma.github.io/rmatch-performance-measurements/)
+or [see the timings behind this table](docs/benchmark-plots/december-2026/single-worker.csv).
 
-These are exploratory measurements from a benchmark project that is only just
-getting started, not a systematic testing campaign or a final verdict. The
-workloads are generated, the scenario set is still small, and wider syntax,
-corpora, machines, match densities, and resource controls remain to be tested.
-The harness, calibration sweeps, methodology, exact thread counts, and all 80
-retained receipts live in the
-[rmatch performance measurements project](https://github.com/la3lma/rmatch-performance-measurements#current-exploratory-evidence).
-Watch this space.
+### What happens at 1,000 to 10,000 patterns?
 
-Use rmatch when the workload looks like this:
+In July, rmatch 1.9.6 pulled ahead of RE2/J at 5,000 to 7,500 patterns.
+When we replayed those 20 synthetic cases, the December build had a lower
+median scan time than RE2/J in **all 20 on each machine**, starting at
+1,000 patterns. Each engine kept its own worker count from July’s Linux
+tuning sweep, so the CPU budgets differed.
+
+![RE2/J scan time divided by rmatch scan time for 8 and 50 MiB inputs, ranging from 3.0× to 77.7× on macOS and 1.5× to 28.6× on Linux](docs/benchmark-plots/december-2026/replay.svg)
+
+These inputs have long stretches of padding and distinct literal prefixes.
+Across the 20 cases, the geometric mean speedup over the 2.0.0
+implementation was 7.34× on macOS and 7.20× on Linux. Single-threaded
+Hyperscan led all 20 Linux cases.
+
+[See the method, worker counts, release comparison and original charts](docs/benchmark-plots/december-2026/README.md).
+
+### When to choose rmatch
 
 - You have hundreds, thousands, or tens of thousands of patterns.
 - You apply the same pattern set to large buffers or many large documents.
