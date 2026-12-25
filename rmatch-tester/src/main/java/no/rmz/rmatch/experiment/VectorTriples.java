@@ -38,12 +38,13 @@ final class VectorTriples {
   private static int block(
       final char[] data,
       final int base,
-      int i,
+      final int from,
       final int end,
       final short a,
       final short b,
       final short c,
       final IntConsumer hit) {
+    int i = from;
     for (; i <= end - 2 * L; i += 2 * L) {
       var left =
           ShortVector.fromCharArray(S, data, i)
