@@ -19,6 +19,9 @@ December search and memory improvements and retains the Java 21 baseline.
 [Check the upgrade notes](docs/release-notes-3.0.0-RC1.md) for changes to
 hyphens and range endpoints in character classes.
 
+For callers with predecoded UTF-16 arrays, the [optional vector experiment](rmatch-vector/README.md)
+is available as a separate source build. It is excluded from the Maven Central release.
+
 ## Questions, Bugs, and Feedback
 
 Found a bug, an API problem, confusing syntax, or a result you cannot

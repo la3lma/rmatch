@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package no.rmz.rmatch.experiment;
+package no.rmz.rmatch.vector;
 
 import java.util.Objects;
 import java.util.function.IntConsumer;
@@ -9,7 +9,7 @@ import no.rmz.rmatch.Matcher;
 import no.rmz.rmatch.RMatch;
 import no.rmz.rmatch.RegexpParserException;
 
-/** Experimental classpath buffers for long-running single-literal searches. */
+/** Experimental array buffers for long-running single-literal searches. */
 public final class ArrayBuffers {
   private ArrayBuffers() {}
 

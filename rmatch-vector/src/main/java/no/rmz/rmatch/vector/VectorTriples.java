@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package no.rmz.rmatch.experiment;
+package no.rmz.rmatch.vector;
 
 import java.util.function.IntConsumer;
 import jdk.incubator.vector.ShortVector;
