@@ -115,4 +115,42 @@ final class UnicodeLiteralTest {
           hits.stream().skip(17).sorted().toList());
     }
   }
+
+  @Test
+  void retriesSparseHitsWithTheOriginalBufferAndExclusiveEnd() throws RegexpParserException {
+    String prefix = "~".repeat(127) + WORD + PADDING;
+    Buffer input = RMatch.stringBuffer(prefix + WORD);
+    IllegalStateException stop = new IllegalStateException("stop");
+    List<Long> hits = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      matcher.add(
+          WORD,
+          (buffer, start, end) -> {
+            assertSame(input, buffer);
+            assertEquals(WORD, buffer.getString(start, end));
+            hits.add(start);
+            if (hits.size() == 1) {
+              throw stop;
+            }
+          });
+      assertSame(stop, assertThrows(IllegalStateException.class, () -> matcher.match(input)));
+      assertEquals(1, hits.size());
+      matcher.match(input);
+      assertEquals(List.of(127L, (long) prefix.length()), hits.stream().skip(1).sorted().toList());
+    }
+  }
+
+  @Test
+  void sparseHitsReachEveryDistinctActionOnce() throws RegexpParserException {
+    List<String> values = new ArrayList<>();
+    Action first = (buffer, start, end) -> values.add("first " + buffer.getString(start, end));
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      matcher.add(WORD, first);
+      matcher.add(
+          WORD, (buffer, start, end) -> values.add("second " + buffer.getString(start, end)));
+      matcher.add(WORD, first);
+      matcher.match(RMatch.stringBuffer(PADDING + WORD));
+      assertEquals(List.of("first " + WORD, "second " + WORD), values.stream().sorted().toList());
+    }
+  }
 }

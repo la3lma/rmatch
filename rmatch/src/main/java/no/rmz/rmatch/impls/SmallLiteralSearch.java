@@ -192,6 +192,18 @@ final class SmallLiteralSearch {
     return true;
   }
 
+  // Only inspect actions after the whole word matches. A single frozen action
+  // can receive the exclusive end directly without creating an iterator.
+  private static void emitSparse(
+      final Regexp term, final RegexStringBuffer input, final int hit, final int end) {
+    final Action only = term instanceof RegexpImpl impl ? impl.soleAction() : null;
+    if (only != null) {
+      only.performMatch(input, hit, end);
+    } else {
+      term.performActions(input, hit, end - 1);
+    }
+  }
+
   private static void scanCharacters(
       final RegexStringBuffer input, final String text, final Regexp term) {
     final String word = term.getRexpString();
@@ -210,7 +222,7 @@ final class SmallLiteralSearch {
       }
       // A surrogate is a candidate like any other unit. Verify the complete literal.
       if (text.startsWith(word, hit)) {
-        term.performActions(input, hit, hit + word.length() - 1);
+        emitSparse(term, input, hit, hit + word.length());
       }
       from = hit + 1;
       if (++candidates == CANDIDATE_BATCH) {
