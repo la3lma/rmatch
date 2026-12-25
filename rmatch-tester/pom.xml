@@ -107,11 +107,31 @@
                         --add-opens java.base/java.util=ALL-UNNAMED
                     </argLine>
                 </configuration>
+                <executions>
+                    <!-- Repeat only the array tests in a fresh JVM with the optional kernel. -->
+                    <execution>
+                        <id>vector-array-tests</id>
+                        <goals><goal>test</goal></goals>
+                        <configuration>
+                            <includes>
+                                <include>**/CharArrayBufferTest.java</include>
+                            </includes>
+                            <argLine>@{argLine} --add-modules=jdk.incubator.vector -Drmatch.experimental.vector=true</argLine>
+                            <reportNameSuffix>vector</reportNameSuffix>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <compilerArgs combine.children="append">
+                        <arg>--add-modules</arg>
+                        <arg>jdk.incubator.vector</arg>
+                    </compilerArgs>
+                </configuration>
             </plugin>
             
             <plugin>

@@ -15,7 +15,9 @@ package no.rmz.rmatch.impls;
 
 import java.util.function.Consumer;
 import no.rmz.rmatch.Action;
+import no.rmz.rmatch.Buffer;
 import no.rmz.rmatch.interfaces.Regexp;
+import no.rmz.rmatch.internal.TripleBuffer;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 
 /** Scan a single three-unit ASCII literal and retain overlapping hits. */
@@ -49,6 +51,10 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
     step = first != last ? 3 : first == word.charAt(1) ? 1 : 2;
     prefix = (first << 16) | word.charAt(1);
     suffix = (word.charAt(1) << 16) | last;
+  }
+
+  void scanArray(final TripleBuffer input) {
+    input.forEachTriple(term.getRexpString(), hit -> emit(input, hit));
   }
 
   @Override
@@ -95,7 +101,7 @@ final class TripleSearch implements Consumer<RegexStringBuffer> {
     }
   }
 
-  private void emit(final RegexStringBuffer input, final int hit) {
+  private void emit(final Buffer input, final int hit) {
     if (action != null) {
       action.performMatch(input, hit, hit + 3);
     } else {

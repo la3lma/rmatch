@@ -28,6 +28,7 @@ import no.rmz.rmatch.engine.prefilter.LiteralHint;
 import no.rmz.rmatch.engine.prefilter.LiteralPrefilter;
 import no.rmz.rmatch.engine.prefilter.PrefilterSafety;
 import no.rmz.rmatch.interfaces.*;
+import no.rmz.rmatch.internal.TripleBuffer;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 
 /**
@@ -428,6 +429,11 @@ final class FastPathMatchEngine implements MatchEngine {
           return;
         }
       }
+    } else if (smallSearch != null
+        && b instanceof TripleBuffer array
+        && smallSearch instanceof TripleSearch triple) {
+      triple.scanArray(array);
+      return;
     }
 
     // Preserve the established fast-path warmup behavior without keeping an unused local.
