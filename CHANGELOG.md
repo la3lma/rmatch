@@ -1,14 +1,22 @@
 # Changelog
 
-## 2.0.1-SNAPSHOT - Unreleased
+## 3.0.0-RC1 - 2026-12-25
 
-- Refresh build-plugin dependencies with security fixes, keeping the library
-  free of third-party runtime dependencies.
-- Update and immutably pin GitHub Actions, narrow checkout token persistence
-  and CI permissions, and remove unused Maven release tooling.
-- Verify Java 21, 25, and 27 with current patch releases; update the formatter
-  for Java 27 and align the Byte Buddy test libraries. Retain Java 21 bytecode.
-- Keep the stable 2.0.0 public API and implementation unchanged.
+- Fix literal hyphens and escaped range endpoints in character classes.
+  Review rules with hyphens, especially negated classes. A shorthand such
+  as `\d` cannot end a range. See the
+  [upgrade examples](docs/release-notes-3.0.0-RC1.md#check-your-character-classes).
+- Specialize string searches for short literals, Unicode terms, keyword
+  sets and large ASCII word dictionaries. Resume eligible regular
+  expressions at validated literal prefixes.
+- Keep automaton nodes local to each matcher, discard pending matches on
+  aborted scans and release per-input prefilter candidates after each scan.
+  Share line and word boundary calculations across wide automaton states.
+- Retain the 2.0.0 public API, Java 21 baseline and zero third-party runtime
+  dependencies. Keep the experimental UTF-16 vector matcher in the
+  unpublished tester.
+- Update build dependencies with security fixes, pin GitHub Actions, narrow
+  CI permissions and extend build verification to Java 27.
 
 ## 2.0.0 - 2026-12-22
 

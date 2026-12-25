@@ -10,18 +10,20 @@ The detailed living checklist is in
   benchmark-positive, but syntax/API documentation is still being hardened.
 - `1.99.x`: optional final pre-2.0 preview line if the syntax/API contract needs
   one last public shakeout.
-- `2.0.0`: stable, fully documented release line.
+- `2.0.0` is the first stable release.
+- [`3.0.0-RC1`](release-notes-3.0.0-RC1.md) is the first candidate for the
+  search and memory improvements and the corrected character class behavior.
 
 The stable release is `2.0.0`, promoted from `2.0.0-RC1` without library
 source or API changes. It requires Java 21 or newer; artifacts compiled with
 `--release 21` cannot run on an older JVM. The release notes are
 [release-notes-2.0.0.md](release-notes-2.0.0.md), and
-the stable language contract is
-[regex-syntax-and-semantics.md](regex-syntax-and-semantics.md).
+the [2.0.0 language contract](https://github.com/la3lma/rmatch/blob/rmatch-2.0.0/docs/regex-syntax-and-semantics.md)
+is available at the stable tag.
 
 ## Public artifact lane
 
-For the 2.0 release line, publish only:
+The public release includes only these two coordinates.
 
 - `no.rmz:rmatch-parent`
 - `no.rmz:rmatch`
@@ -31,8 +33,8 @@ tooling.
 
 ## Compatibility policy
 
-Release candidates expose the proposed 2.0 contract for feedback and may still
-change incompatibly before the final release. Starting with `2.0.0`, semantic
+Release candidates expose a proposed contract for feedback and may still
+change before the final release. Starting with `2.0.0`, semantic
 versioning covers the exported `no.rmz.rmatch` API and documented syntax and
 matching behavior. Incompatible API removal requires the next major release.
 The normal path is deprecation in at least one 2.x minor release followed by

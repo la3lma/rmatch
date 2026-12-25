@@ -1,9 +1,10 @@
 # Regex syntax and semantics
 
 This document defines the regular-expression language and match-reporting
-behavior proposed for rmatch 2.0. rmatch is not a drop-in replacement for
-`java.util.regex`, PCRE, or RE2. A pattern outside this documented surface is
-unsupported even if a particular build happens to accept it.
+behavior for the rmatch 3.0 candidate. See the [upgrade notes](release-notes-3.0.0-RC1.md)
+for changes from [2.0.0](https://github.com/la3lma/rmatch/blob/rmatch-2.0.0/docs/regex-syntax-and-semantics.md).
+The supported language differs from `java.util.regex`, PCRE and RE2. Patterns
+outside this documented surface are unsupported even if a build accepts them.
 
 ## Supported syntax
 
@@ -56,7 +57,7 @@ The shorthand and boundary definitions are intentionally ASCII-oriented:
 
 Case-insensitive matching applies Java's single-`char` upper- and lower-case
 mapping at compile time. It does not promise locale-sensitive or multi-code-
-point Unicode folding, and 2.0 makes no Unicode property-class contract.
+point Unicode folding. Unicode property classes are unsupported.
 
 ## Anchors
 
@@ -83,13 +84,13 @@ Callbacks receive half-open `[start, end)` offsets, matching
 `String.substring(start, end)` and `Buffer.getString(start, end)`. Callback
 ordering is unspecified. Partitioned matchers may call actions concurrently.
 
-Pure zero-width patterns are not part of the 2.0 reporting contract. Assertions
+Pure zero-width patterns are not part of the reporting contract. Assertions
 are supported when they constrain a match that consumes at least one
 character.
 
 ## Deliberate exclusions
 
-The following are not supported in 2.0:
+The following features are unsupported.
 
 - capture groups and captured-substring extraction
 - backreferences such as `\1`
@@ -103,8 +104,7 @@ The following are not supported in 2.0:
 - a non-DOTALL mode for `.`
 
 Backreferences are non-regular and conflict with rmatch's finite-automaton
-model. Other exclusions may be investigated later, but they are not implicit
-2.x compatibility promises.
+model. Other exclusions may be investigated later.
 
 ## Errors
 
@@ -115,7 +115,7 @@ should report the rejected pattern together with the exception message.
 
 ## Stability boundary
 
-For the 2.x line, semantic-versioning compatibility covers the exported
+For stable releases, semantic-versioning compatibility covers the exported
 `no.rmz.rmatch` API and the behavior documented here. Internal compiler,
 automaton, prefilter, diagnostic, and implementation packages are not extension
 contracts and may change between compatible releases.
