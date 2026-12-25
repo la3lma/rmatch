@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0-SNAPSHOT - Unreleased
+
+- Move the experimental UTF-16 array matcher into the opt-in `rmatch-vector`
+  module. Default builds and library users need no incubator modules.
+
 ## 3.0.0-RC1 - 2026-12-25
 
 - Fix literal hyphens and escaped range endpoints in character classes.

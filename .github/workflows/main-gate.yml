@@ -69,8 +69,8 @@ jobs:
           java-version: ${{ matrix.java }}
           cache: maven
 
-      - name: Full build and test suite
-        run: ./mvnw -B clean verify
+      - name: Full build and test suite including the optional vector module
+        run: ./mvnw -B -Pvector clean verify
 
       - name: Require committed Java formatting
         run: git diff --exit-code -- '*.java'
