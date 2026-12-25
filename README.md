@@ -14,6 +14,11 @@ search tasks.
 third-party runtime dependencies and requires Java 21 or newer. The exported
 API and documented matching semantics follow semantic versioning.
 
+**Try the 3.0 release candidate** with `no.rmz:rmatch:3.0.0-RC1`. It includes the
+December search and memory improvements and retains the Java 21 baseline.
+[Check the upgrade notes](docs/release-notes-3.0.0-RC1.md) for changes to
+hyphens and range endpoints in character classes.
+
 ## Questions, Bugs, and Feedback
 
 Found a bug, an API problem, confusing syntax, or a result you cannot
@@ -32,7 +37,7 @@ For a single scan, registration can cost more time than the search saves.
 
 We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
 on 18 workloads covering logs, source code, books, subtitles and dictionaries.
-**The published 2.0.0 release predates these optimizations.**
+The 3.0 candidate includes these optimizations. The stable 2.0.0 release predates them.
 
 Each cell counts the workloads where rmatch had a lower median time than
 the named engine. All engines used one worker.
@@ -87,7 +92,9 @@ The branch-vs-`main` protocol lives in
 
 ## Use from Maven Central
 
-The examples below use the public API in `2.0.0`.
+The examples below use the stable version, `2.0.0`. To test the release
+candidate, substitute `3.0.0-RC1` for the dependency version in Maven or Gradle.
+The public API is unchanged.
 
 Add rmatch to an existing Maven project:
 
@@ -323,18 +330,19 @@ These constructs are not part of the supported surface:
 - `MULTILINE` mode and a non-DOTALL `.` toggle
 
 Backreferences are intentionally out of scope because they are non-regular.
-The normative 2.0 syntax and match-reporting contract, including longest-match
+The normative syntax and match-reporting contract, including longest-match
 and overlap behavior, is in
 [docs/regex-syntax-and-semantics.md](docs/regex-syntax-and-semantics.md).
 
 ## Release Notes and Roadmap
 
-- [CHANGELOG.md](CHANGELOG.md) records the `1.9.x` preparation line and the
-  stable `2.0.0` release.
+- [CHANGELOG.md](CHANGELOG.md) records changes by version.
+- [3.0.0-RC1 release notes](docs/release-notes-3.0.0-RC1.md) cover the
+  search optimizations, memory fixes and changes to character classes.
 - [docs/release-notes-2.0.0.md](docs/release-notes-2.0.0.md) contains
   the user-facing release notes for the first stable 2.0 release.
 - [docs/regex-syntax-and-semantics.md](docs/regex-syntax-and-semantics.md)
-  defines the stable syntax and matching behavior.
+  defines the current syntax and matching behavior.
 - [docs/release.md](docs/release.md) documents the Maven Central release lane.
 - [docs/maven-central-release-checklist.md](docs/maven-central-release-checklist.md)
   tracks the current release checklist.
