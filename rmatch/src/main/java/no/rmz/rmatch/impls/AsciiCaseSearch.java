@@ -23,12 +23,21 @@ final class AsciiCaseSearch implements Consumer<RegexStringBuffer> {
   private static final int CASE_BIT = 0x20;
   private static final int PAIR_BITS = (CASE_BIT << 16) | CASE_BIT;
 
+  private static final int MIN_GROUP_INPUT = 1 << 18;
+  private static final int SAMPLES = 64;
+
   private final char[] word;
   private final Regexp[] spellings;
+  private final byte[] starts = new byte[1024];
 
   private AsciiCaseSearch(final char[] word, final Regexp[] spellings) {
     this.word = word;
     this.spellings = spellings;
+    // The last two units of the first potential match occur in every
+    // alignment of this group. Bit j allows a start at group + j.
+    for (int i = 0; i + 1 < word.length; i++) {
+      starts[key(word[i], word[i + 1])] |= 1 << (word.length - 2 - i);
+    }
   }
 
   static AsciiCaseSearch compile(final Map<String, Regexp> terms) {
@@ -91,6 +100,19 @@ final class AsciiCaseSearch implements Consumer<RegexStringBuffer> {
 
   @Override
   public void accept(final RegexStringBuffer input) {
+    if (input.getLength() >= MIN_GROUP_INPUT) {
+      final String text = input.getString(0, input.getLength());
+      if (sparse(text)) {
+        scanGroups(input, text);
+        return;
+      }
+    }
+    scanPairs(input);
+  }
+
+  // Keep the original loop and String access together. Passing a String from
+  // the selector instead delayed compilation on compact input in Java 27.
+  private void scanPairs(final RegexStringBuffer input) {
     final String text = input.getString(0, input.getLength());
     final int last = word.length - 1;
     final int limit = text.length() - last;
@@ -111,6 +133,62 @@ final class AsciiCaseSearch implements Consumer<RegexStringBuffer> {
     if (i < limit) {
       check(input, text, i);
     }
+  }
+
+  // A lookup pays off on long inputs with few candidate pairs. Vary the
+  // offset in each stratum to avoid sampling the same phase of periodic text.
+  // The maximum extra offset is 2,016 in a stratum of at least 4,096 units.
+  // Sampling only chooses a search loop. Both loops cover all starts.
+  private boolean sparse(final String text) {
+    final int stride = text.length() / SAMPLES;
+    int candidates = 0;
+    for (int j = 0; j < SAMPLES; ++j) {
+      final int i = j * stride + j * (j + 1) / 2;
+      if (starts[key(text.charAt(i), text.charAt(i + 1))] != 0 && ++candidates >= 4) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private void scanGroups(final RegexStringBuffer input, final String text) {
+    final int last = word.length - 1;
+    final int limit = text.length() - last;
+    // A group owns word.length - 1 starts. Each mask has at most five bits.
+    int i = 0;
+    final int stop = limit - last;
+    while (i <= stop) {
+      i = find(text, starts, i, stop, last);
+      if (i > stop) {
+        break;
+      }
+      int bits = starts[key(text.charAt(i + last - 1), text.charAt(i + last))];
+      while (bits != 0) {
+        check(input, text, i + Integer.numberOfTrailingZeros(bits));
+        bits &= bits - 1;
+      }
+      i += last;
+    }
+    for (; i < limit; ++i) {
+      check(input, text, i);
+    }
+  }
+
+  // Keep the common no-hit loop independent of verification and callbacks.
+  private static int find(String text, byte[] masks, int from, int stop, int step) {
+    int i = from;
+    for (; i <= stop; i += step) {
+      if (masks[key(text.charAt(i + step - 1), text.charAt(i + step))] != 0) {
+        break;
+      }
+    }
+    return i;
+  }
+
+  // ASCII case variants share their low five bits. Aliases, including
+  // non-ASCII units, only trigger extra checks against the original String.
+  private static int key(char first, char second) {
+    return ((first & 31) << 5) | (second & 31);
   }
 
   private void check(final RegexStringBuffer input, final String text, final int start) {

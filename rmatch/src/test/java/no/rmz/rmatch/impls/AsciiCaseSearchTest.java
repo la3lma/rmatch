@@ -136,4 +136,41 @@ final class AsciiCaseSearchTest {
       assertEquals(List.of(65536L, 65537L, 65538L), starts);
     }
   }
+
+  @Test
+  void checksEveryGroupAlignmentAndTailAndRejectsLowBitAliases() throws RegexpParserException {
+    final String pad = ".".repeat(262_144);
+    for (String lower : List.of("aaaa", "sherl", "kitten")) {
+      List<Long> starts = new ArrayList<>();
+      try (Matcher matcher = RMatch.newSingleMatcher()) {
+        for (String word : variants(lower)) {
+          matcher.add(
+              word,
+              (buffer, start, end) -> {
+                assertEquals(word, buffer.getString(start, end));
+                starts.add(start);
+              });
+        }
+        StringBuilder alias = new StringBuilder();
+        for (char c : lower.toCharArray()) {
+          alias.append((char) (c + 256));
+        }
+        for (int offset = 0; offset < lower.length() - 1; offset++) {
+          starts.clear();
+          String prefix = alias + pad + ".".repeat(offset);
+          String text = prefix + lower + "." + lower;
+          matcher.match(RMatch.stringBuffer(text));
+          starts.sort(Long::compareTo);
+          assertEquals(
+              List.of((long) prefix.length(), (long) text.length() - lower.length()), starts);
+        }
+        if (lower.equals("aaaa")) {
+          starts.clear();
+          matcher.match(RMatch.stringBuffer(pad + "aAAaaA"));
+          starts.sort(Long::compareTo);
+          assertEquals(List.of(262144L, 262145L, 262146L), starts);
+        }
+      }
+    }
+  }
 }
