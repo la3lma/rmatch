@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
+import no.rmz.rmatch.Action;
 import no.rmz.rmatch.Buffer;
 import no.rmz.rmatch.Matcher;
 import no.rmz.rmatch.PatternFlag;
@@ -64,7 +65,7 @@ final class CharArrayBufferTest {
     Buffer input = ArrayBuffers.wrap(source, offset, length);
     List<Long> starts = new ArrayList<>();
     IllegalStateException stop = new IllegalStateException("stop");
-    try (Matcher matcher = RMatch.newSingleMatcher()) {
+    try (Matcher matcher = ArrayBuffers.newSingleMatcher()) {
       matcher.add(
           "aaa",
           (buffer, start, end) -> {
@@ -74,6 +75,8 @@ final class CharArrayBufferTest {
             if (starts.size() == 2) throw stop;
           });
       assertSame(stop, assertThrows(IllegalStateException.class, () -> matcher.match(input)));
+      assertThrows(
+          IllegalStateException.class, () -> matcher.add("bbb", (b, s, e) -> starts.add(s)));
       assertEquals(2, starts.size());
       matcher.match(input);
       assertEquals(
@@ -89,7 +92,7 @@ final class CharArrayBufferTest {
   @Test
   void checksBothMaskHalvesAndAllScalarTails() throws RegexpParserException {
     List<Long> starts = new ArrayList<>();
-    try (Matcher matcher = RMatch.newSingleMatcher()) {
+    try (Matcher matcher = ArrayBuffers.newSingleMatcher()) {
       matcher.add("aba", (buffer, start, end) -> starts.add(start));
       for (int tail = 0; tail < 64; tail++) {
         int length = 8192 + tail;
@@ -114,10 +117,77 @@ final class CharArrayBufferTest {
   }
 
   @Test
+  void emptyScanFreezesRegistrationAndCloseIsIdempotent() throws RegexpParserException {
+    Buffer empty = ArrayBuffers.wrap(new char[0], 0, 0);
+    List<Long> starts = new ArrayList<>();
+    Action action = (b, s, e) -> starts.add(s);
+    Matcher matcher = ArrayBuffers.newSingleMatcher();
+    try (matcher) {
+      matcher.add("abc", action);
+      matcher.match(empty);
+      assertThrows(IllegalStateException.class, () -> matcher.add("abc", action));
+    }
+    matcher.close();
+    assertThrows(IllegalStateException.class, () -> matcher.match(empty));
+    assertThrows(IllegalStateException.class, () -> matcher.add("abc", action));
+  }
+
+  @Test
+  void deduplicatesByIdentityOnly() throws RegexpParserException {
+    record Recorder(List<Long> starts) implements Action {
+      @Override
+      public void performMatch(Buffer input, long start, long end) {
+        starts.add(start);
+      }
+    }
+    Recorder first = new Recorder(new ArrayList<>());
+    Recorder second = new Recorder(new ArrayList<>());
+    assertEquals(first, second);
+    try (Matcher matcher = ArrayBuffers.newSingleMatcher()) {
+      matcher.add("abc", first);
+      matcher.add("abc", first);
+      matcher.add("abc", second);
+      matcher.match(ArrayBuffers.wrap("_abc".toCharArray(), 0, 4));
+      assertEquals(List.of(1L), first.starts());
+      assertEquals(List.of(1L), second.starts());
+    }
+  }
+
+  @Test
+  void alternatesArrayAndStringInputsWithoutLosingTheRegistration() throws RegexpParserException {
+    char[] source = ("abc" + "x".repeat(8192)).toCharArray();
+    Buffer array = ArrayBuffers.wrap(source, 0, source.length);
+    Buffer string = RMatch.stringBuffer("yabc");
+    List<Buffer> inputs = new ArrayList<>();
+    try (Matcher matcher = ArrayBuffers.newSingleMatcher()) {
+      matcher.add(
+          "abc",
+          (input, start, end) -> {
+            inputs.add(input);
+            assertEquals("abc", input.getString(start, end));
+          });
+      matcher.match(array);
+      matcher.match(string);
+      matcher.match(array);
+      assertEquals(List.of(array, string, array), inputs);
+    }
+  }
+
+  @Test
+  void aSingleThreeCharacterRegexStillUsesRegexSemantics() throws RegexpParserException {
+    List<String> found = new ArrayList<>();
+    try (Matcher matcher = ArrayBuffers.newSingleMatcher()) {
+      matcher.add("a.c", (b, s, e) -> found.add(b.getString(s, e)));
+      matcher.match(ArrayBuffers.wrap("aXc".toCharArray(), 0, 3));
+      assertEquals(List.of("aXc"), found);
+    }
+  }
+
+  @Test
   void honorsFlagsAndRegexSyntax() throws RegexpParserException {
     Buffer input = ArrayBuffers.wrap("abcaXc AbCabc".toCharArray(), 3, 7);
     List<String> found = new ArrayList<>();
-    try (Matcher matcher = RMatch.newSingleMatcher()) {
+    try (Matcher matcher = ArrayBuffers.newSingleMatcher()) {
       matcher.add("a.c", (b, s, e) -> found.add(b.getString(s, e)));
       matcher.add(
           "abc", Set.of(PatternFlag.CASE_INSENSITIVE), (b, s, e) -> found.add(b.getString(s, e)));
