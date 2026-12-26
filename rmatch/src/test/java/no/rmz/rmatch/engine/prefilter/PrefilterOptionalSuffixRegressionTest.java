@@ -98,4 +98,15 @@ public class PrefilterOptionalSuffixRegressionTest {
   public void optionalInMiddleSurvivesPrefilter() throws Exception {
     assertEquals(Set.of("0-2", "4-5"), matchesOf("ab?c", "abc ac"));
   }
+
+  @Test
+  public void optionalEscapedBackslashIsNotARequiredPrefix() throws Exception {
+    assertEquals(Set.of("0-2"), matchesOf("foo\\\\?", "foo"));
+    assertEquals(Set.of("0-3"), matchesOf("foo\\\\?", "foo\\"));
+  }
+
+  @Test
+  public void literalSuffixThatLooksLikeAnEarlierClassIsNotAPrefix() throws Exception {
+    assertEquals(Set.of("0-4"), matchesOf("[ab].*\\[ab\\]", "a[ab]"));
+  }
 }
