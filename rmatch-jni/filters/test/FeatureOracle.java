@@ -371,6 +371,20 @@ public final class FeatureOracle {
         check.test(WIDE + "!!".repeat(17000), true);
         if (lower.equals("sherl")) {
           boundaries(check, "ShErL");
+          // The packed scanner owns 63 starts per vector, four vectors per group.
+          // Exercise both sides of every seam, including the final full group.
+          for (int delta = -1; delta <= 1; delta++) {
+            char[] seams = new char[WINDOW + 252 + 4];
+            Arrays.fill(seams, '!');
+            seams[0] = '界';
+            for (int start = 63 + delta; start + 5 <= WINDOW; start += 63) {
+              "ShErL".getChars(0, 5, seams, start);
+              "shERl".getChars(0, 5, seams, start - 8);
+              seams[start - 5] ^= 256; // Same low byte as R, different code unit.
+            }
+            "sHeRl".getChars(0, 5, seams, seams.length - 5);
+            check.test(new String(seams), true);
+          }
           check.test(WIDE + "ſherl!SHERŁ!SHEℝL!shErl!shÉrl!".repeat(1000), true);
         }
         if (lower.equals("aaa")) {

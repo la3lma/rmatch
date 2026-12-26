@@ -117,12 +117,54 @@ static jint family_avx512(const jchar *s, jint at, jint end, const Plan *p, Resu
     }
     return family_tail(s,at,end,p,r);
 }
+
+/* Each 64-unit block covers 63 adjacent suffix pairs. Reuse its final
+ * unit in the next block so a pair can straddle any vector boundary.
+ * A low-byte match is tentative. Only the full UTF-16 check emits it. */
+__attribute__((target("avx512f,avx512bw,avx512vbmi")))
+static jint family_packed(const jchar *s, jint at, jint end, const Plan *p, Results *r) {
+    static const uint8_t indices[64]={
+        0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,
+        32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,
+        64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,
+        96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126
+    };
+    const __m512i select=_mm512_loadu_si512(indices);
+    const __m512i first=_mm512_set1_epi8((char)p->p[p->n-2]);
+    const __m512i second=_mm512_set1_epi8((char)p->p[p->n-1]);
+    const __m512i bit=_mm512_set1_epi8(32);
+    while (end-at>=252 && r->size<=CAP-252) {
+        uint64_t hit[4];
+        for (int k=0;k<4;k++) {
+            const jchar *v=s+at+63*k+p->n-2;
+            __m512i x=_mm512_permutex2var_epi8(_mm512_loadu_si512(v),select,_mm512_loadu_si512(v+32));
+            x=_mm512_or_si512(x,bit);
+            __mmask64 a=_mm512_cmpeq_epi8_mask(x,first);
+            __mmask64 b=_mm512_cmpeq_epi8_mask(x,second);
+            hit[k]=_kand_mask64(a,_kshiftri_mask64(b,1));
+        }
+        if (hit[0]|hit[1]|hit[2]|hit[3]) {
+            for (int k=0;k<4;k++) {
+                uint64_t mask=hit[k];
+                while (mask) {
+                    family_check_rest(s,at+63*k+__builtin_ctzll(mask),p,r);
+                    mask&=mask-1;
+                }
+            }
+        }
+        at+=252;
+    }
+    return family_avx512(s,at,end,p,r);
+}
 #endif
 static Scanner family_choose(void) {
 #if defined(__aarch64__) && !defined(__AARCH64EB__)
     return family_neon;
 #elif defined(__x86_64__)
-    if (__builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f")) return family_avx512;
+    if (__builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f")) {
+        if (__builtin_cpu_supports("avx512vbmi")) return family_packed;
+        return family_avx512;
+    }
     if (__builtin_cpu_supports("avx2")) return family_avx2;
 #endif
     return family_tail;
