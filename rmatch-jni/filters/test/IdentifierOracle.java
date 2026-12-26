@@ -1,3 +1,4 @@
+import no.rmz.rmatch.jni.structures.KeywordMatchers;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -41,11 +42,18 @@ public final class IdentifierOracle implements AutoCloseable {
     String inner;
   }
 
-  private final Matcher matcher = selectedMatcher();
+  private final Matcher matcher;
+  private final boolean keywords;
   private final List<String> words = new ArrayList<>();
   private Frame current;
 
   private IdentifierOracle(List<String> rules) throws Exception {
+    this(rules, false);
+  }
+
+  private IdentifierOracle(List<String> rules, boolean keywords) throws Exception {
+    this.keywords = keywords;
+    matcher = keywords && ENABLED ? KeywordMatchers.newSingleMatcher() : selectedMatcher();
     for (String word : rules) register(word, word);
   }
 
@@ -76,7 +84,7 @@ public final class IdentifierOracle implements AutoCloseable {
     } : RMatch.stringBuffer(text);
     f.stop = stop;
     f.inner = inner;
-    long before = IdentifierMatchers.nativeScans();
+    long before = calls();
     scans++;
     try {
       matcher.match(f.buffer);
@@ -87,7 +95,7 @@ public final class IdentifierOracle implements AutoCloseable {
     } finally {
       current = saved;
     }
-    long delta = IdentifierMatchers.nativeScans() - before;
+    long delta = calls() - before;
     int expected = ENABLED && eligible ? (inner == null ? 1 : 3) : 0;
     check(delta == expected, "Scan " + scans + " expected native count " + expected + " got " + delta);
     Collections.sort(f.events);
@@ -141,7 +149,38 @@ public final class IdentifierOracle implements AutoCloseable {
     return result;
   }
 
+  private long calls() {
+    return keywords ? KeywordMatchers.nativeScans() : IdentifierMatchers.nativeScans();
+  }
+
+  private static void keywords() throws Exception {
+    List<String> keys = new ArrayList<>(List.of("if", "iff", "a0", "a0x", "ifX", "A7", "_8"));
+    for (int i = 2; i <= 16; i++) keys.add("a".repeat(i));
+    String tail = "iffifX!a0xA7_8a0if";
+    String text = WIDE + "!".repeat(16384) + tail;
+    try (var test = new IdentifierOracle(keys, true)) {
+      test.verify(text, true);
+      test.verify("!".repeat(17000) + tail, false);
+      test.verify(text, false, null, true);
+      String dense = WIDE + "a".repeat(1200) + text;
+      for (int n : new int[]{1, 6143, 6144, 6145}) test.scan(dense, true, n, null, false);
+      test.verify(dense, true, WIDE + tail.repeat(1000), false);
+      for (int n : new int[]{-2, -1, 0, 1}) {
+        test.verify(WIDE + "!".repeat(8192-WIDE.length()+n) + tail + text, true);
+      }
+    }
+    while (keys.size() < 96) keys.add("if_" + keys.size());
+    try (var test = new IdentifierOracle(keys, true)) {
+      test.verify(text + String.join("!", keys), true);
+    }
+    keys.add("one_more");
+    try (var test = new IdentifierOracle(keys, true)) { test.verify(text + "one_more", false); }
+    check(KeywordMatchers.copyCount() == 0, "Unexpected keyword VM copies");
+    System.out.printf("PASS keywords enabled=%s nativeScans=%d%n", ENABLED, KeywordMatchers.nativeScans());
+  }
+
   public static void main(String[] args) throws Exception {
+    keywords();
     if (args.length > 0) fixture(Path.of(args[0]).resolve("rust-identifiers"));
     var words = rules(128);
     String tail = "A_09aaab12_xyz1234";

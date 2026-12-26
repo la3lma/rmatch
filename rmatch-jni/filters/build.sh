@@ -20,3 +20,5 @@ esac
   -Ibuild/include -I"$inc" -I"$inc/$system" native/structures.c -o "build/librmatch_structures.$suffix"
 "${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
   -Ibuild/include -I"$inc" -I"$inc/$system" native/filters.c -o "build/librmatch_filters.$suffix"
+"${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
+  -Ibuild/include -I"$inc" -I"$inc/$system" native/keywords.c -o "build/librmatch_keywords.$suffix"

@@ -10,7 +10,7 @@ case "$(uname -s)" in
   *) exit 1 ;;
 esac
 inc="${JNI_INCLUDE:-$JAVA_HOME/include}"
-for check in verify verify_words; do
+for check in verify verify_words verify_keywords; do
   "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -O3 -Ibuild/include -I"$inc" -I"$inc/$system" \
     "test/$check.c" -o "build/$check"
   "build/$check"
