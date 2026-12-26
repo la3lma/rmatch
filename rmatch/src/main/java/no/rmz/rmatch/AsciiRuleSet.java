@@ -88,6 +88,26 @@ public final class AsciiRuleSet implements AutoCloseable {
     return matcher.match(record);
   }
 
+  /**
+   * Search a batch of independent records in input order. Each result belongs to the caller.
+   * Adjacent records may be scanned together, on the calling thread.
+   *
+   * @throws IllegalArgumentException for non-ASCII input or a line feed
+   * @throws IllegalStateException after close
+   */
+  public synchronized BitSet[] matchingRecords(final String[] records) {
+    if (matcher == null) throw new IllegalStateException("Rule set is closed");
+    final BitSet[] results = new BitSet[records.length];
+    int i = 0;
+    for (; i + 1 < records.length; i += 2) {
+      results[i] = new BitSet();
+      results[i + 1] = new BitSet();
+      matcher.pair(records[i], records[i + 1], results[i], results[i + 1]);
+    }
+    if (i < records.length) results[i] = matcher.match(records[i]);
+    return results;
+  }
+
   @Override
   public synchronized void close() {
     matcher = null;

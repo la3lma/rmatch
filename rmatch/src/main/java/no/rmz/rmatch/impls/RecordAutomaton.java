@@ -125,10 +125,42 @@ public final class RecordAutomaton {
   /** Check and consume each input character once. Only the synthetic last step may use END. */
   public BitSet match(final String record) {
     final BitSet hits = new BitSet();
-    State pending = initial;
-    int row = initial.row;
+    finish(record, 0, initial, initial.row, hits);
+    return hits;
+  }
+
+  /** Overlap the independent lookup chains of two records on one thread. */
+  public void pair(final String left, final String right, final BitSet first, final BitSet second) {
+    State a = initial;
+    State b = initial;
+    int x = initial.row;
+    int y = initial.row;
     int[] transitions = table;
-    for (int i = 0; i < record.length(); i++) {
+    final int limit = Math.min(left.length(), right.length());
+    for (int i = 0; i < limit; i++) {
+      final int u = checked(left.charAt(i));
+      final int v = checked(right.charAt(i));
+      final int l = transitions[x + u];
+      final int r = transitions[y + v];
+      if (l > 0 && r > 0) {
+        x = l;
+        y = r;
+      } else {
+        if (l <= 0) a = resolve(a, x, u, l, first);
+        if (r <= 0) b = resolve(b, y, v, r, second);
+        x = l > 0 ? l : a.row;
+        y = r > 0 ? r : b.row;
+        transitions = table;
+      }
+    }
+    finish(left, limit, a, x, first);
+    finish(right, limit, b, y, second);
+  }
+
+  private void finish(
+      final String record, final int start, State pending, int row, final BitSet hits) {
+    int[] transitions = table;
+    for (int i = start; i < record.length(); i++) {
       final int ch = checked(record.charAt(i));
       final int offset = transitions[row + ch];
       if (offset > 0) {
@@ -141,7 +173,6 @@ public final class RecordAutomaton {
     }
     final int end = transitions[row + END];
     if (end <= 0) resolve(pending, row, END, end, hits);
-    return hits;
   }
 
   private static int checked(final char ch) {

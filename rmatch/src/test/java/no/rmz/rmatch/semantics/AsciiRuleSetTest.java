@@ -255,4 +255,32 @@ public class AsciiRuleSetTest {
       assertEquals(ids(5), set.matchingRules("a".repeat(200) + "b"));
     }
   }
+
+  @Test
+  void batchMatchesIndependentCallsThroughGrowthAndUnequalTails() throws Exception {
+    var patterns = List.of("a", "a$", "^a", "ab", "a{150}b$", "b", "\\ba\\b", "b");
+    try (var batch = AsciiRuleSet.compile(patterns);
+        var single = AsciiRuleSet.compile(patterns)) {
+      String[] texts = {
+        "a".repeat(151) + "b", "a".repeat(150) + "a", "b", "", "a", "ab", "b", "ab", "!a!"
+      };
+      assertEquals(0, batch.matchingRecords(new String[0]).length);
+      for (int i = 0; i < 3; i++) {
+        var hits = batch.matchingRecords(texts);
+        assertEquals(texts.length, hits.length);
+        for (int k = 0; k < texts.length; k++)
+          assertEquals(single.matchingRules(texts[k]), hits[k]);
+        hits[2].clear();
+        assertEquals(ids(5, 7), hits[6]);
+      }
+      for (String[] bad :
+          List.of(
+              new String[] {"a", "b\n"},
+              new String[] {"a\u0080", "b"},
+              new String[] {"b", "", "\n"})) {
+        assertThrows(IllegalArgumentException.class, () -> batch.matchingRecords(bad));
+      }
+      assertEquals(ids(0, 1, 2, 6), batch.matchingRecords(new String[] {"b", "a"})[1]);
+    }
+  }
 }
