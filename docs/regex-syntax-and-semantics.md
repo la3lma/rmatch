@@ -126,6 +126,52 @@ uses unsupported syntax. The matcher remains available for registering a valid
 pattern after such a failure. Applications generating large pattern sets
 should report the rejected pattern together with the exception message.
 
+## ASCII record presence
+
+The opt-in `AsciiRuleSet` API on the development branch compiles a list of
+rules once. Each call to `matchingRules` searches one complete ASCII string
+without LF. The caller supplies the record boundaries. CR is an ordinary
+character. Non-ASCII input and LF cause `IllegalArgumentException`, even if
+there are no active rules.
+
+The result is a fresh `BitSet` of zero-based indices into the original list.
+Identical expressions retain distinct indices. Strict `compile` throws
+`RegexpParserException` on unsupported syntax. With `compileSupported`,
+`disabledRules()` maps rejected source indices to reasons. A failure inside
+the underlying compiler aborts construction in either mode. Calls on one
+instance are serialized. Reuse the set across records, then close it.
+
+The grammar is deliberately narrower than general RE2 syntax.
+
+- Use ASCII literals, concatenation, nonempty alternatives, groups, classes,
+  ranges, ASCII POSIX classes, and the ordinary repetition operators. A
+  lazy suffix such as `+?` or `{2,4}?` changes match selection only. Named
+  groups `(?P<name>...)` and `(?<name>...)` group expressions. Names must be
+  unique. The result contains no captures, positions or match counts.
+- Inline and scoped `i` and `s` flags can be enabled or disabled. Case
+  folding is ASCII and takes place before negation. Dot covers every record
+  character. The `s` flag therefore has no effect. The anchors `^` and `\A`
+  denote record start, `$` and `\z` denote record end. Word boundaries
+  use ASCII letters, digits and underscore.
+- In this profile `\s` includes space, tab, LF, form feed and CR.
+  `[[:space:]]` also includes vertical tab. Two-digit hex escapes must be
+  in the ASCII range. Use a backslash for literal opening braces.
+- Each successful branch must consume a character. Empty branches,
+  potentially empty rules, empty character sets, backreferences,
+  lookaround and possessive quantifiers are rejected. Repetition bounds
+  are decimal integers up to 1,000 without leading zeros. A maximum of
+  zero is unsupported. A rule may contain up to 16,384 ASCII characters,
+  nest 64 groups and expand to 100,000 atom and group occurrences.
+  These compilation limits do not bound the combined automaton cache.
+
+The compiler translates the rules to the existing non-backtracking Java
+automaton. For presence, if a prefix can unconditionally match the empty
+string, any occurrence of the remainder is sufficient. The compiler can
+therefore omit leading zero-minimum repetitions. It preserves them after
+assertions and inside repeated groups, where removing them could change
+the result. This transformation would be inappropriate for reporting
+match starts or captures. Use the ordinary matcher for span reporting.
+
 ## Stability boundary
 
 For stable releases, semantic-versioning compatibility covers the exported

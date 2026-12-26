@@ -302,6 +302,30 @@ is three methods: character lookup by position, substring lookup by half-open
 range, and a positional end-of-input probe — plus tolerance for concurrent
 readers.
 
+## Detecting rules in ASCII records
+
+On the development branch, `AsciiRuleSet` answers which rules occur anywhere
+in one ASCII record without a line feed. It uses the Java automaton. Each bit
+corresponds to the rule's original position, including duplicates.
+
+```java
+import java.util.BitSet;
+import java.util.List;
+import no.rmz.rmatch.AsciiRuleSet;
+
+// In a method that handles RegexpParserException
+try (var rules = AsciiRuleSet.compile(List.of(
+    "(?i:warn|error) +[0-9]{2,4}?", "^(?P<key>[a-z]+)="))) {
+  BitSet hits = rules.matchingRules("status=ERROR 42");
+  // hits contains both 0 and 1
+}
+```
+
+Strict compilation rejects unsupported rules. To skip them explicitly, use
+`compileSupported` and inspect `disabledRules()`. This API reports presence
+only. See the [record syntax and limits](docs/regex-syntax-and-semantics.md#ascii-record-presence).
+The syntax below applies to the ordinary `Matcher` API.
+
 ## Supported Syntax
 
 The parser intentionally supports a reduced regular-expression language. This
