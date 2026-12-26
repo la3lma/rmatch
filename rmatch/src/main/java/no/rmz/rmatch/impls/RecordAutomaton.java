@@ -149,25 +149,27 @@ public final class RecordAutomaton {
     return hits;
   }
 
+  private void restart(final int previous, final boolean boundary, final int ch) {
+    // Restart at this offset, even when a longer path from an earlier start is still active.
+    final int index = previous * END + ch;
+    if (starts[index] == null) {
+      // Every accepted rule consumes input. Starting here cannot itself emit a match.
+      roots.forEach(this::visit);
+      expand(previous, boundary, ch);
+      if (reached.size() <= MAX_ENTRIES - entries) {
+        starts[index] = reached.toArray(Position[]::new);
+        entries += reached.size();
+      }
+    } else {
+      for (final Position p : starts[index]) reach(p);
+    }
+  }
+
   private State advance(final State state, final int ch) {
     final int previous = state.previous;
     final int kind = isWord(ch) ? WORD : OTHER;
     final boolean boundary = (previous == WORD) != (kind == WORD);
-    if (ch != END) {
-      // Restart at this offset, even when a longer path from an earlier start is still active.
-      final int index = previous * END + ch;
-      if (starts[index] == null) {
-        // Every accepted rule consumes input. Starting here cannot itself emit a match.
-        roots.forEach(this::visit);
-        expand(previous, boundary, ch);
-        if (reached.size() <= MAX_ENTRIES - entries) {
-          starts[index] = reached.toArray(Position[]::new);
-          entries += reached.size();
-        }
-      } else {
-        for (final Position p : starts[index]) reach(p);
-      }
-    }
+    if (ch != END) restart(previous, boundary, ch);
     for (final Position p : state.nodes) visit(p);
     expand(previous, boundary, ch);
     final Position[] nodes = reached.toArray(Position[]::new);
@@ -228,18 +230,21 @@ public final class RecordAutomaton {
       }
       for (final NDFANode edge : p.epsilon) visit(position(edge));
       for (final AssertionEdge edge : p.tests) {
-        final boolean pass =
-            switch (edge.assertion()) {
-              case LINE_START -> previous == BEGIN;
-              case LINE_END -> ch == END;
-              case WORD_BOUNDARY -> boundary;
-              case NON_WORD_BOUNDARY -> !boundary;
-            };
-        if (pass) visit(position(edge.destination()));
+        if (allows(edge, previous, boundary, ch)) visit(position(edge.destination()));
       }
     }
     for (final Position p : work) p.visited = false;
     work.clear();
+  }
+
+  private static boolean allows(
+      final AssertionEdge edge, final int previous, final boolean boundary, final int ch) {
+    return switch (edge.assertion()) {
+      case LINE_START -> previous == BEGIN;
+      case LINE_END -> ch == END;
+      case WORD_BOUNDARY -> boundary;
+      case NON_WORD_BOUNDARY -> !boundary;
+    };
   }
 
   private static boolean isWord(final int c) {
