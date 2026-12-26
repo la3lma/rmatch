@@ -55,6 +55,7 @@ public final class KeywordMatchers {
   private static final class Single implements Matcher {
     private final Matcher ordinary;
     private final String[] words = new String[MAX];
+    private final int[] lengths = new int[MAX];
     private final Action[] actions = new Action[MAX];
     private final Set<String> seen = new HashSet<>();
     private int slots;
@@ -79,6 +80,7 @@ public final class KeywordMatchers {
         rejected = true;
         return;
       }
+      lengths[slots] = pattern.length();
       words[slots] = pattern;
       actions[slots++] = action;
     }
@@ -101,10 +103,39 @@ public final class KeywordMatchers {
       }
     }
 
+    private static final Class<?> STOCK = RMatch.stringBuffer("").getClass();
+    private int wideHint;
+
+    // Remember a position, never a String or a decision. Recheck the current
+    // input before using it, even when this matcher handled a different buffer.
+    private String eligible(Buffer input) {
+      if (input == null || input.getClass() != STOCK || !input.hasCharAt(16383)) return null;
+      int lo = 16384;
+      for (int hi = Integer.MAX_VALUE; lo < hi;) {
+        int mid = lo + ((hi - lo) >>> 1);
+        if (input.hasCharAt(mid)) lo = mid + 1;
+        else hi = mid;
+      }
+      String text = input.getString(0, lo);
+      if (wideHint < lo && text.charAt(wideHint) > 255) return text;
+      wideHint = findWide(text, lo);
+      return text.charAt(wideHint) > 255 ? text : null;
+    }
+
+    private static int findWide(String text, int length) {
+      for (int i = 0; i < 16; i++) {
+        int at = i * (length / 16);
+        if (text.charAt(at) > 255) return at;
+      }
+      if (text.charAt(length - 1) > 255) return length - 1;
+      for (int at = 0; at < 16384; at += 8) if (text.charAt(at) > 255) return at;
+      return 0;
+    }
+
     @Override public synchronized void match(Buffer input) {
       if (closed) throw new IllegalStateException("Matcher is closed");
       frozen = true;
-      String text = rejected || slots < MIN ? null : StructureMatchers.eligible(input);
+      String text = rejected || slots < MIN ? null : eligible(input);
       if (text == null) {
         ordinary.match(input);
         return;
@@ -141,7 +172,7 @@ public final class KeywordMatchers {
     private void deliver(Buffer input, int[] batch, int from, int limit) {
       for (int j = from; j < limit; j += 2) {
         int start = batch[j], id = batch[j + 1];
-        actions[id].performMatch(input, start, start + words[id].length());
+        actions[id].performMatch(input, start, start + lengths[id]);
       }
     }
 

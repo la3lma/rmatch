@@ -161,6 +161,13 @@ public final class IdentifierOracle implements AutoCloseable {
     try (var test = new IdentifierOracle(keys, true)) {
       test.verify(text, true);
       test.verify("!".repeat(17000) + tail, false);
+      String island = "!".repeat(8080) + "界" + "!".repeat(9000) + tail;
+      test.verify(island, true);
+      test.verify(island, true);
+      test.verify("!".repeat(33000) + tail + "界", true);
+      test.verify("x".repeat(16384) + tail, false);
+      test.verify(island, true);
+      test.verify("!".repeat(8080) + "é" + "!".repeat(9000) + tail, false);
       test.verify(text, false, null, true);
       String dense = WIDE + "a".repeat(1200) + text;
       for (int n : new int[]{1, 6143, 6144, 6145}) test.scan(dense, true, n, null, false);
