@@ -18,6 +18,7 @@ import static no.rmz.rmatch.internal.Checks.checkState;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
+import no.rmz.rmatch.RegexpParserException;
 import no.rmz.rmatch.interfaces.NDFANode;
 import no.rmz.rmatch.interfaces.Regexp;
 import no.rmz.rmatch.interfaces.ZeroWidthAssertion;
@@ -177,6 +178,22 @@ final class ARegexpCompiler implements AbstractRegexBuilder {
   public void addOptionalSingular() {
     final CompiledFragment last = alternativesBuilder().getLastFragment();
     last.getArrivalNode().addEpsilonEdge(last.getEndingNode());
+  }
+
+  @Override
+  public void addOptionalCopies(final int count, final Atom atom) throws RegexpParserException {
+    // Stopping after k copies is equivalent to skipping every remaining copy. Sharing
+    // that exit keeps a miss from traversing the starts of all the later copies.
+    final NDFANode[] starts = new NDFANode[count];
+    starts[0] = alternativesBuilder().getLastFragment().getArrivalNode();
+    for (int i = 1; i < count; i++) {
+      atom.emit();
+      starts[i] = alternativesBuilder().getLastFragment().getArrivalNode();
+    }
+    final NDFANode exit = alternativesBuilder().getLastFragment().getEndingNode();
+    for (final NDFANode start : starts) {
+      start.addEpsilonEdge(exit);
+    }
   }
 
   @Override

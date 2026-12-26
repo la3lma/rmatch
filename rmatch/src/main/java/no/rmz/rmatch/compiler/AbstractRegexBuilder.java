@@ -13,6 +13,8 @@
  */
 package no.rmz.rmatch.compiler;
 
+import no.rmz.rmatch.RegexpParserException;
+
 /**
  * Callback interface used by the surface parser while reading a regular expression.
  *
@@ -92,6 +94,21 @@ interface AbstractRegexBuilder {
    * instances of the character "a".
    */
   void addOptionalSingular();
+
+  /** Replay a single atom in the current builder scope. */
+  @FunctionalInterface
+  interface Atom {
+    void emit() throws RegexpParserException;
+  }
+
+  /** Make the last atom and the next copies optional, including the already emitted one. */
+  default void addOptionalCopies(final int count, final Atom atom) throws RegexpParserException {
+    addOptionalSingular();
+    for (int i = 1; i < count; i++) {
+      atom.emit();
+      addOptionalSingular();
+    }
+  }
 
   /** Add a pattern matching an element that should be repeated zero or many times, e.g. "a*". */
   void addOptionalZeroOrMulti();

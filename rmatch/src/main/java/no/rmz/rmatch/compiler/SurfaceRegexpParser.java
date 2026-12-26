@@ -365,24 +365,19 @@ final class SurfaceRegexpParser {
       // (split it out of any accumulated literal), exactly as for ? * +.
       commitForQuantifier();
 
-      if (m == 0) {
-        // First (already emitted) copy becomes optional.
-        arb.addOptionalSingular();
-      }
-      // Additional REQUIRED copies: copies 2..m.
+      // The first copy already exists. With a zero minimum it belongs to the optional tail.
       for (int i = 1; i < m; i++) {
         replayAtom(atomText);
       }
       if (n < 0) {
-        // Open-ended: one more copy, starred.
-        replayAtom(atomText);
+        if (m > 0) replayAtom(atomText);
         arb.addOptionalZeroOrMulti();
-      } else {
-        // Bounded: (n - max(m,1)... ) optional copies. Copies beyond the required ones.
-        final int required = Math.max(m, 1); // copy 1 exists even when m == 0 (made optional)
-        for (int i = required; i < n; i++) {
-          replayAtom(atomText);
+      } else if (n > m) {
+        if (m > 0) replayAtom(atomText);
+        if (n - m == 1) {
           arb.addOptionalSingular();
+        } else {
+          arb.addOptionalCopies(n - m, () -> replayAtom(atomText));
         }
       }
     }

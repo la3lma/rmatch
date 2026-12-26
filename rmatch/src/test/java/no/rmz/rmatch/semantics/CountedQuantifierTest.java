@@ -120,4 +120,36 @@ public class CountedQuantifierTest {
   public void excessiveCountThrows() {
     assertThrows(RegexpParserException.class, () -> matchesOf("a{100000}", "aa"));
   }
+
+  @Test
+  public void optionalTailAgreesWithIndependentCopies() throws Exception {
+    for (String atom :
+        new String[] {
+          "a",
+          "[ab]",
+          "(ab|b)",
+          "(a?|b)",
+          "(?:a*b)",
+          "(?:^a|b)",
+          "(a{0,2}b)",
+          "(a|bc?)",
+          "\\x61",
+          "[[:alpha:]]"
+        }) {
+      for (int lo : new int[] {0, 1, 2}) {
+        String expected = "z" + atom.repeat(lo) + (atom + "?").repeat(4) + "!";
+        String counted = "z" + atom + "{" + lo + "," + (lo + 4) + "}!";
+        String text =
+            "z!za!zab!zb!zaa!zaaaaz!zaaabaabb!zbababb!zbbbbbb!zbbbbbbb!zababababab!zbcabc!";
+        assertEquals(matchesOf(expected, text), matchesOf(counted, text), counted);
+      }
+    }
+  }
+
+  @Test
+  public void fullBoundCanStopImmediatelyOrAtTheLastCopy() throws Exception {
+    String input = "x!x" + "a".repeat(1000) + "!x" + "a".repeat(1001) + "!";
+    assertEquals(Set.of("0-1", "2-1003"), matchesOf("xa{0,1000}!", input));
+    assertEquals(Set.of("0-2", "1-2", "2-2"), matchesOf("a{0,}b", "aab"));
+  }
 }
