@@ -99,6 +99,45 @@ static jint avx512(const jchar *s, jint at, jint end, jint word, Results *r) {
     }
     return tail(s,at,end,word,r);
 }
+// Compare 64 low bytes at once. Only full UTF-16 comparisons emit hits.
+__attribute__((target("avx512f,avx512bw,avx512vbmi")))
+static jint sparse64(const jchar *s, jint at, jint end, jint word, Results *r) {
+    static const uint8_t indices[64]={
+        0,2,4,6,8,10,12,14,16,18,20,22,24,26,28,30,
+        32,34,36,38,40,42,44,46,48,50,52,54,56,58,60,62,
+        64,66,68,70,72,74,76,78,80,82,84,86,88,90,92,94,
+        96,98,100,102,104,106,108,110,112,114,116,118,120,122,124,126
+    };
+    const __m512i select=_mm512_loadu_si512(indices);
+    const __m512i a=_mm512_set1_epi8(word&255), b=_mm512_set1_epi8((word>>8)&255);
+    // Four 64-unit loads (two registers each) cover 252 pair starts.
+    // The last unit of each group is reused by the following group.
+    unsigned active=0;
+    while (end-at>=252 && r->size<=CAP-252) {
+        uint64_t hit[4];
+        for (int k=0;k<4;k++) {
+            const jchar *v=s+at+63*k;
+            __m512i x=_mm512_permutex2var_epi8(_mm512_loadu_si512(v),select,_mm512_loadu_si512(v+32));
+            __mmask64 l=_mm512_cmpeq_epi8_mask(x,a);
+            __mmask64 h=_mm512_cmpeq_epi8_mask(x,b);
+            hit[k]=_kand_mask64(l,_kshiftri_mask64(h,1));
+        }
+        if (hit[0]|hit[1]|hit[2]|hit[3]) {
+            if (++active>1) break;
+            for (int k=0;k<4;k++) {
+                uint64_t m=hit[k];
+                while (m) {
+                    int pos=at+63*k+__builtin_ctzll(m);
+                    if(s[pos]==(word&255) && s[pos+1]==((word>>8)&255)
+                            && s[pos+2]==((word>>16)&255)) r->hits[r->size++]=pos;
+                    m&=m-1;
+                }
+            }
+        }
+        at+=252;
+    }
+    return avx512(s,at,end,word,r);
+}
 #endif
 
 static Scanner choose(void) {
@@ -117,6 +156,30 @@ JNIEXPORT jint JNICALL Java_no_rmz_rmatch_jni_Kernel_abi(JNIEnv *env, jclass cls
     return 1;
 }
 
+#if defined(__x86_64__)
+// Enter only after a full window with no callbacks. No result has been
+// published, so Java can replay from the original offset if the VM copies.
+__attribute__((noinline))
+static jlong skip_empty(JNIEnv *env,jstring text,jint word,jint next,jint limit,
+                        jintArray output,Scanner scan,Results *r) {
+    if (scan==avx512 && __builtin_cpu_supports("avx512vbmi")) scan=sparse64;
+    for (int loan=1;loan<64 && next<limit;loan++) {
+        const jint end=limit-next>WINDOW ? next+WINDOW : limit;
+        jboolean copy=JNI_FALSE;
+        const jchar *s=(*env)->GetStringCritical(env,text,&copy);
+        if (!s) return 0;
+        if (!copy) next=scan(s,next,end,word,r);
+        (*env)->ReleaseStringCritical(env,text,s);
+        if (copy) return -1;
+        if (r->size) {
+            (*env)->SetIntArrayRegion(env,output,0,r->size,r->hits);
+            break;
+        }
+    }
+    return ((jlong)next<<32) | r->size;
+}
+#endif
+
 JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_Kernel_next
   (JNIEnv *env, jclass cls, jstring text, jint word, jint from, jintArray output) {
     (void)cls;
@@ -134,5 +197,8 @@ JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_Kernel_next
     (*env)->ReleaseStringCritical(env,text,s);
     if (copy) return -1;
     if (result.size) (*env)->SetIntArrayRegion(env,output,0,result.size,result.hits);
+#if defined(__x86_64__)
+    else if (next<limit) return skip_empty(env,text,word,next,limit,output,scan,&result);
+#endif
     return ((jlong)next<<32) | result.size;
 }

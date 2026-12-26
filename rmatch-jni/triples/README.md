@@ -13,6 +13,12 @@ try (var matcher = no.rmz.rmatch.jni.NativeMatchers.newSingleMatcher()) {
 
 The default fastpath engine, a standard string buffer of at least 16,384 UTF-16 units and a sampled unit above U+00FF are required for JNI. Unsupported inputs or rules go to ordinary rmatch. The first eligible scan loads the native library and fails if it is missing or incompatible.
 
+## Sparse and dense scans
+
+Native code borrows the String for up to 16,384 candidate starts at a time. It releases the String before borrowing again or delivering any callback. On x86-64, a JNI call can skip up to 64 consecutive empty windows. On other architectures it processes one window. The first nonempty batch returns immediately.
+
+On ARM the scan screens adjacent pairs before switching to full three-unit comparisons when candidates are frequent. On processors with AVX-512F, BW and VBMI, an empty first window enables a filter on the low bytes of adjacent UTF-16 units. Every candidate is checked against all three original units. The filter returns to full comparisons in dense regions. Other CPUs retain the existing comparison kernels.
+
 ## Build and test
 
 On Linux or macOS, set `JAVA_HOME` to a JDK 21 or newer and `RMATCH_JAR` to the absolute path of the ordinary rmatch JAR. Use a C11 compiler. Run `sh build.sh` to build or `sh test.sh` to build and run C and Java checks.

@@ -148,6 +148,15 @@ public final class NativeOracle {
       }
       c.check(dense);
       c.check(WIDE + "!".repeat(LARGE));
+      if (word.equals("the")) {
+        // Many empty loans, high-byte aliases, partial vector tails and
+        // matches on both sides of the maximum loans per JNI call.
+        for (int at : new int[]{16384, 16446, 16447, 16635, 16636, 1048575, 1048576}) {
+          String prefix = "\u0100" + "!".repeat(at - 1);
+          c.check(prefix + word + "!".repeat(509) + word);
+          c.check(prefix + "\u0174he" + "!".repeat(509) + word);
+        }
+      }
       c.check(word + word + "\u0000" + "x".repeat(LARGE) + word); // compact
       c.check(word + "x".repeat(LARGE) + '\u0100' + word);       // late non-Latin-1
       c.check("\u0100" + "x".repeat(LARGE) + word);

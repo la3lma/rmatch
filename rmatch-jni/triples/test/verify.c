@@ -135,6 +135,8 @@ int main(void) {
     if (__builtin_cpu_supports("avx2")) check("avx2", avx2);
     if (__builtin_cpu_supports("avx512f") && __builtin_cpu_supports("avx512bw"))
         check("avx512", avx512);
+    if (__builtin_cpu_supports("avx512vbmi") && __builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f"))
+        check("sparse64", sparse64);
 #endif
     return 0;
 }
