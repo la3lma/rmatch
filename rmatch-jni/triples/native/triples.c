@@ -25,6 +25,9 @@ static jint tail(const jchar *s, jint at, jint end, jint word, Results *r) {
 
 #if defined(__aarch64__)
 #include <arm_neon.h>
+static inline uint8x8_t pair8(const jchar *s, uint16x8_t a, uint16x8_t b) {
+    return vmovn_u16(vandq_u16(vceqq_u16(vld1q_u16(s),a),vceqq_u16(vld1q_u16(s+1),b)));
+}
 static inline uint8x8_t match8(const jchar *s, uint16x8_t a, uint16x8_t b, uint16x8_t c) {
     uint16x8_t x=vceqq_u16(vld1q_u16(s),a);
     uint16x8_t y=vceqq_u16(vld1q_u16(s+1),b);
@@ -34,6 +37,21 @@ static inline uint8x8_t match8(const jchar *s, uint16x8_t a, uint16x8_t b, uint1
 static jint neon(const jchar *s, jint at, jint end, jint word, Results *r) {
     const uint16x8_t a=vdupq_n_u16(word&255), b=vdupq_n_u16((word>>8)&255),
                      c=vdupq_n_u16((word>>16)&255);
+    // Verify rare adjacent pairs directly. Revisit the third active
+    // block with the dense kernel so its candidates are emitted only once.
+    unsigned active=0;
+    while (end-at>=16 && r->size<=CAP-16) {
+        uint8x16_t lanes=vcombine_u8(pair8(s+at,a,b),pair8(s+at+8,a,b));
+        uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(lanes),4);
+        uint64_t mask=vget_lane_u64(vreinterpret_u64_u8(packed),0)&UINT64_C(0x1111111111111111);
+        if (mask && ++active>2) break;
+        while (mask) {
+            int pos=at+(__builtin_ctzll(mask)>>2);
+            if(s[pos+2]==((word>>16)&255)) r->hits[r->size++]=pos;
+            mask&=mask-1;
+        }
+        at+=16;
+    }
     while (end-at>=16 && r->size<=CAP-16) {
         uint8x16_t lanes=vcombine_u8(match8(s+at,a,b,c),match8(s+at+8,a,b,c));
         uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(lanes),4);
