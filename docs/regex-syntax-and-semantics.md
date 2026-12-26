@@ -141,6 +141,14 @@ Identical expressions retain distinct indices. Strict `compile` throws
 the underlying compiler aborts construction in either mode. Calls on one
 instance are serialized. Reuse the set across records, then close it.
 
+The record matcher merges overlapping starts that reach the same automaton node.
+It caches transitions across records, including the word and record boundaries
+needed for assertions. The table grows on demand to 32,768 rows at most, with
+a separate limit of 1,048,576 cached node references and output IDs. At either
+limit the matcher continues to evaluate uncached subsets directly. These limits
+apply to transition reuse only. Compiled rules and temporary working storage
+also consume memory. Closing the rule set releases its reference to the cache.
+
 The grammar is deliberately narrower than general RE2 syntax.
 
 - Use ASCII literals, concatenation, nonempty alternatives, groups, classes,

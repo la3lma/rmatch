@@ -195,4 +195,48 @@ public class AsciiRuleSetTest {
       assertEquals(ids(0, 1), rules.matchingRules("status=ERROR 42"));
     }
   }
+
+  @Test
+  void overlappingStartsRetainEveryRuleAndEveryDuplicate() throws Exception {
+    try (var rules =
+        AsciiRuleSet.compile(List.of("ab", "aba", "ba", "bab", "^aba$", "ba", "(?:ab|a)+b$"))) {
+      for (int pass = 0; pass < 3; pass++) {
+        assertEquals(ids(0, 1, 2, 4, 5), rules.matchingRules("aba"));
+        assertEquals(ids(0, 1, 2, 3, 5, 6), rules.matchingRules("abab"));
+        assertEquals(ids(0, 6), rules.matchingRules("ab"));
+        assertEquals(ids(), rules.matchingRules("a"));
+        assertEquals(ids(), rules.matchingRules("b"));
+      }
+    }
+  }
+
+  @Test
+  void transitionKeysDistinguishWordNonwordAndRecordBoundaries() throws Exception {
+    try (var rules =
+        AsciiRuleSet.compile(
+            List.of("^x", "x$", "\\bx\\b", "\\Bx\\B", "x\\B", "\\bx", "x\\b", "x$\\b", "(a?)*x"))) {
+      for (int pass = 0; pass < 2; pass++) {
+        assertEquals(ids(0, 1, 2, 5, 6, 7, 8), rules.matchingRules("x"));
+        assertEquals(ids(3, 4, 8), rules.matchingRules("axa"));
+        assertEquals(ids(2, 5, 6, 8), rules.matchingRules("!x!"));
+        assertEquals(ids(1, 6, 7, 8), rules.matchingRules("ax"));
+        assertEquals(ids(0, 4, 5, 8), rules.matchingRules("xa"));
+        assertEquals(ids(), rules.matchingRules(""));
+      }
+    }
+  }
+
+  @Test
+  void matchesRemainExactBeyondTheSubsetCacheBudget() throws Exception {
+    // Each possible 15-bit suffix activates a different subset of the counted repetition.
+    try (var rules = AsciiRuleSet.compile(List.of("1[01]{14}$", "0[01]{14}$", "10!$"))) {
+      for (int i = 0; i < 32768; i++) {
+        final String text = Integer.toBinaryString(32768 | i).substring(1);
+        assertEquals(ids(i < 16384 ? 1 : 0), rules.matchingRules(text));
+      }
+      assertEquals(ids(2), rules.matchingRules("111111111111110!"));
+      assertEquals(ids(0), rules.matchingRules("111111111111111"));
+      assertEquals(ids(), rules.matchingRules("1"));
+    }
+  }
 }

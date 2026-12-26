@@ -13,13 +13,14 @@
  */
 package no.rmz.rmatch;
 
+import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import no.rmz.rmatch.compiler.RecordRuleCompiler;
-import no.rmz.rmatch.impls.MatcherFactory;
+import no.rmz.rmatch.impls.RecordAutomaton;
 
 /**
  * Detect which expressions occur in an ASCII record without line feeds. A rule ID is its zero-based
@@ -32,8 +33,7 @@ import no.rmz.rmatch.impls.MatcherFactory;
  * <p>Reuse the set across records. Calls on one set are serialized. Close it when finished.
  */
 public final class AsciiRuleSet implements AutoCloseable {
-  private Matcher matcher;
-  private final BitSet hits = new BitSet();
+  private RecordAutomaton matcher;
   private final Map<Integer, String> disabled;
 
   /** Compile all rules, throwing {@link RegexpParserException} on the first unsupported one. */
@@ -53,26 +53,22 @@ public final class AsciiRuleSet implements AutoCloseable {
   private AsciiRuleSet(final List<String> rules, final boolean lenient)
       throws RegexpParserException {
     final Map<Integer, String> skipped = new HashMap<>();
-    matcher = MatcherFactory.newRecordMatcher();
-    try {
-      int index = 0;
-      for (String rule : rules) {
-        final int id = index++;
-        final String pattern;
-        try {
-          pattern = RecordRuleCompiler.translate(rule);
-        } catch (RegexpParserException ex) {
-          if (!lenient) throw new RegexpParserException("Rule " + id + ": " + ex.getMessage());
-          skipped.put(id, ex.getMessage());
-          continue;
-        }
-        matcher.add(pattern, (text, start, end) -> hits.set(id));
+    final Map<String, List<Integer>> patterns = new HashMap<>();
+    int index = 0;
+    for (String rule : rules) {
+      final int id = index++;
+      final String pattern;
+      try {
+        pattern = RecordRuleCompiler.translate(rule);
+      } catch (RegexpParserException ex) {
+        if (!lenient) throw new RegexpParserException("Rule " + id + ": " + ex.getMessage());
+        skipped.put(id, ex.getMessage());
+        continue;
       }
-      disabled = Map.copyOf(skipped);
-    } catch (RegexpParserException | RuntimeException ex) {
-      matcher.close();
-      throw ex;
+      patterns.computeIfAbsent(pattern, key -> new ArrayList<>()).add(id);
     }
+    disabled = Map.copyOf(skipped);
+    matcher = new RecordAutomaton(patterns);
   }
 
   /** Return immutable diagnostics keyed by original input index. */
@@ -93,16 +89,11 @@ public final class AsciiRuleSet implements AutoCloseable {
       final char ch = record.charAt(i);
       if (ch >= 128 || ch == '\n') throw new IllegalArgumentException("Expected one ASCII record");
     }
-    hits.clear();
-    if (!record.isEmpty()) matcher.match(RMatch.stringBuffer(record));
-    return (BitSet) hits.clone();
+    return matcher.match(record);
   }
 
   @Override
   public synchronized void close() {
-    if (matcher != null) {
-      matcher.close();
-      matcher = null;
-    }
+    matcher = null;
   }
 }
