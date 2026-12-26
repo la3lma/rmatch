@@ -12,6 +12,7 @@ Call `newSingleMatcher()` on the class below. All class names are relative to `n
 | String, 4–16 literal keys | `events.LiteralSets` | [events](events/) | `no.rmz.rmatch.jni.events` |
 | String, anchored fields with ASCII classes | `events.FieldSets` | [events](events/) | `no.rmz.rmatch.jni.events` |
 | Stable ASCII or Latin-1 bytes, numeric fields plus a fixed-format tuple | `tuples.ByteTupleFields` | [tuples](tuples/) | `no.rmz.rmatch.jni.tuples` |
+| Stable ASCII or Latin-1 bytes, 4–8 anchored ASCII fields with optional shared suffixes | `tuples.ByteAnchoredFields` | [tuples](tuples/) | `no.rmz.rmatch.jni.tuples` |
 | String, numeric fields plus a fixed-format tuple | `tuples.TupleFields` | [tuples](tuples/) | `no.rmz.rmatch.jni.tuples` |
 | Three ASCII letters or digits | `NativeMatchers` | [triples](triples/) | `no.rmz.rmatch.jni` |
 | Wide literal | `wide.WideMatchers` | [wide](wide/) | `no.rmz.rmatch.jni.wide` |
