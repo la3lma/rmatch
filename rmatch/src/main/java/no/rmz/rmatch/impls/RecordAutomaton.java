@@ -125,8 +125,13 @@ public final class RecordAutomaton {
   /** Check and consume each input character once. Only the synthetic last step may use END. */
   public BitSet match(final String record) {
     final BitSet hits = new BitSet();
-    finish(record, 0, initial, initial.row, hits);
+    match(record, hits);
     return hits;
+  }
+
+  /** Accumulate rule IDs into an empty result supplied by the owning rule set. */
+  public void match(final String record, final BitSet hits) {
+    finish(record, 0, initial, initial.row, hits);
   }
 
   /** Overlap the independent lookup chains of two records on one thread. */

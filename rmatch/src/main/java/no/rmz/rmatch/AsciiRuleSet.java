@@ -108,6 +108,24 @@ public final class AsciiRuleSet implements AutoCloseable {
     return results;
   }
 
+  /**
+   * Replace the contents of a caller-owned bit set with the rule IDs matching this record. The
+   * destination is cleared on invalid input. Keep it private to the calling thread.
+   *
+   * @throws IllegalArgumentException for non-ASCII input or a line feed
+   * @throws IllegalStateException after close
+   */
+  public synchronized void matchingRulesInto(final String record, final BitSet destination) {
+    if (matcher == null) throw new IllegalStateException("Rule set is closed");
+    destination.clear();
+    try {
+      matcher.match(Objects.requireNonNull(record), destination);
+    } catch (IllegalArgumentException ex) {
+      destination.clear();
+      throw ex;
+    }
+  }
+
   @Override
   public synchronized void close() {
     matcher = null;

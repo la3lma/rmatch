@@ -283,4 +283,23 @@ public class AsciiRuleSetTest {
       assertEquals(ids(0, 1, 2, 6), batch.matchingRecords(new String[] {"b", "a"})[1]);
     }
   }
+
+  @Test
+  void callerOwnedOutputIsReplacedAndClearedOnInvalidInput() throws Exception {
+    var patterns = new java.util.ArrayList<>(java.util.Collections.nCopies(130, "x"));
+    patterns.add("y$");
+    var dst = ids(721);
+    var set = AsciiRuleSet.compile(patterns);
+    try (set) {
+      for (String line : List.of("y", "xy", "", "x", "z", "y")) {
+        set.matchingRulesInto(line, dst);
+        assertEquals(set.matchingRules(line), dst);
+      }
+      assertThrows(IllegalArgumentException.class, () -> set.matchingRulesInto("x!\n", dst));
+      assertTrue(dst.isEmpty());
+      set.matchingRulesInto("y", dst);
+      assertEquals(ids(130), dst);
+    }
+    assertThrows(IllegalStateException.class, () -> set.matchingRulesInto("x", dst));
+  }
 }
