@@ -19,6 +19,7 @@ Call `newSingleMatcher()` on the class below. All class names are relative to `n
 | Whitespace gap or complete ASCII case family | `filters.FilterMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 | Restricted structural patterns | `structures.StructureMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 | 128–1,024 literal identifiers | `structures.IdentifierMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
+| 16–96 short literal keywords on UTF-16 text | `structures.KeywordMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 
 Register the complete pattern set before scanning. Use one caller at a time, close the matcher after use and handle callbacks in any order. Offsets are half-open. With a String, pass `RMatch.stringBuffer(text)` and expect UTF-16 offsets. See each module for eligibility limits.
 

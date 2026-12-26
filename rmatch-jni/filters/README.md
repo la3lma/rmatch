@@ -5,8 +5,9 @@ Choose the factory that fits the complete rule set.
 * `no.rmz.rmatch.jni.filters.FilterMatchers` accepts one ASCII alphanumeric prefix (3–32 characters) and suffix (1–32) separated by `\s+`, or every ASCII case spelling of one 3–6 letter word.
 * `no.rmz.rmatch.jni.structures.StructureMatchers` handles up to 64 expanded alternatives, including ASCII identifiers between delimiters and accompanying fixed literals. For example, `fn [A-Za-z_][A-Za-z0-9_]*\(` matches a function name with its delimiters.
 * `no.rmz.rmatch.jni.structures.IdentifierMatchers` accepts 128–1,024 distinct literal substrings of 4–32 ASCII letters, digits or underscores. Matches can overlap and require no word boundaries.
+* `no.rmz.rmatch.jni.structures.KeywordMatchers` accepts 16–96 distinct literal substrings of 2–16 ASCII letters, digits or underscores. These are substring searches without implicit word boundaries.
 
-Each class has its own `newSingleMatcher()` method. The first uses `librmatch_filters`. Both structure classes use `librmatch_structures`.
+Each class has its own `newSingleMatcher()` method. The first uses `librmatch_filters`. `StructureMatchers` and `IdentifierMatchers` use `librmatch_structures`. Only `KeywordMatchers` loads `librmatch_keywords`.
 
 Call the factory to opt in for one matcher. Ordinary `RMatch` factories stay in Java.
 
@@ -18,6 +19,12 @@ try (var matcher = no.rmz.rmatch.jni.filters.FilterMatchers.newSingleMatcher()) 
 ```
 
 The default fastpath engine, a standard string buffer of at least 16,384 UTF-16 units and a sampled unit above U+00FF are required for JNI. Unsupported inputs or rules go to ordinary rmatch. The first eligible scan loads the native library and fails if it is missing or incompatible.
+
+## Short keyword sets
+
+Choose `KeywordMatchers.newSingleMatcher()` for a large UTF-16 String with many short literal rules. The factory uses the same conservative UTF-16 eligibility check as the structure matcher. Short inputs, custom buffers and text without a sampled character above U+00FF use the ordinary matcher. A missed sample can affect speed but cannot hide a match.
+
+The native filter screens two-unit words separately from three-unit prefixes. Hashes only reject candidates. It verifies full UTF-16 units and delivers all overlapping matches, including multiple rule lengths at one offset. The x86-64 vector filter requires AVX-512F and BW. Other CPUs use the scalar prefix table. A native call borrows the String for at most 8,192 starts per window and releases it before callbacks. Output batches hold up to 6,144 events.
 
 ## Build and test
 
