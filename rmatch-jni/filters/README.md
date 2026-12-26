@@ -22,7 +22,7 @@ The default fastpath engine, a standard string buffer of at least 16,384 UTF-16 
 
 ## Short keyword sets
 
-Choose `KeywordMatchers.newSingleMatcher()` for a large UTF-16 String with many short literal rules. The factory uses the same conservative UTF-16 eligibility check as the structure matcher. Short inputs, custom buffers and text without a sampled character above U+00FF use the ordinary matcher. A missed sample can affect speed but cannot hide a match.
+Choose `KeywordMatchers.newSingleMatcher()` for a large UTF-16 String with many short literal rules. The matcher remembers the index of a sampled character above U+00FF. It checks that position on the current input and repeats the structure matcher's sampling procedure when the hint is absent or stale. It retains neither the text nor a previous eligibility decision. Short inputs, custom buffers and text without a sampled character above U+00FF use the ordinary matcher. A missed sample can affect speed but cannot hide a match.
 
 The native filter screens two-unit words separately from three-unit prefixes. Hashes only reject candidates. It verifies full UTF-16 units and delivers all overlapping matches, including multiple rule lengths at one offset. The x86-64 vector filter requires AVX-512F and BW. Other CPUs use the scalar prefix table. A native call borrows the String for at most 8,192 starts per window and releases it before callbacks. Output batches hold up to 6,144 events.
 
