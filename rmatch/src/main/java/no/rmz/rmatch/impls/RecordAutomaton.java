@@ -178,7 +178,13 @@ public final class RecordAutomaton {
   }
 
   private void finish(
-      final String record, final int start, State pending, int row, final BitSet hits) {
+      final String record,
+      final int start,
+      final State startState,
+      final int startRow,
+      final BitSet hits) {
+    State pending = startState;
+    int row = startRow;
     // The paired tail and caller-owned output share this path. Keep the independent
     // single-record loop above free of batch-specific arguments and profiles.
     for (int i = start; i <= record.length(); i++) {
