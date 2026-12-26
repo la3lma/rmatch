@@ -67,10 +67,29 @@ jobs:
               | .value
             ))
           ' results.sarif > results-normalized.sarif
-          mv results-normalized.sarif results.sarif
 
-      # Upload the SARIF file generated in the previous step
-      - name: Upload SARIF results file
+      # GitHub accepts up to 20 runs per upload. Adding the C sources
+      # brings Codacy to 25. Keep the original run IDs across both batches.
+      - name: Split SARIF without dropping any runs
+        id: batches
+        shell: bash
+        run: |
+          set -euo pipefail
+          jq -e '.runs |= .[:20]' results-normalized.sarif > first.sarif
+          jq -e '.runs |= .[20:]' results-normalized.sarif > remaining.sarif
+          jq -se '.[0].runs == (.[1].runs + .[2].runs)' \
+            results-normalized.sarif first.sarif remaining.sarif
+          echo "remaining=$(jq '.runs | length' remaining.sarif)" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the first SARIF batch
         uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         with:
-          sarif_file: results.sarif
+          sarif_file: first.sarif
+          category: codacy/first
+
+      - name: Upload the remaining SARIF runs
+        if: steps.batches.outputs.remaining != '0'
+        uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          sarif_file: remaining.sarif
+          category: codacy/remaining
