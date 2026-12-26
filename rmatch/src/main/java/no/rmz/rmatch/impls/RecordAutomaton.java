@@ -122,31 +122,43 @@ public final class RecordAutomaton {
     return positions.computeIfAbsent(node, Position::new);
   }
 
-  /** Scan a validated record, resolving trailing assertions at a final non-consuming sentinel. */
+  /** Check and consume each input character once. Only the synthetic last step may use END. */
   public BitSet match(final String record) {
     final BitSet hits = new BitSet();
-    State uncached = initial;
+    State pending = initial;
     int row = initial.row;
-    for (int i = 0; i <= record.length(); i++) {
-      final int ch = i == record.length() ? END : record.charAt(i);
-      final int offset = row == 0 ? 0 : table[row + ch];
+    int[] transitions = table;
+    for (int i = 0; i < record.length(); i++) {
+      final int ch = checked(record.charAt(i));
+      final int offset = transitions[row + ch];
       if (offset > 0) {
         row = offset;
-        continue;
-      }
-      final State next;
-      if (offset < 0) {
-        next = rows[-offset / STRIDE];
       } else {
-        next = advance(row == 0 ? uncached : rows[row / STRIDE], ch);
+        pending = resolve(pending, row, ch, offset, hits);
+        row = pending.row;
+        transitions = table; // A miss may have grown the table.
       }
-      if (next.matches != null) {
-        for (final int id : next.matches) hits.set(id);
-      }
-      row = next.row;
-      if (row == 0) uncached = next;
     }
+    final int end = transitions[row + END];
+    if (end <= 0) resolve(pending, row, END, end, hits);
     return hits;
+  }
+
+  private static int checked(final char ch) {
+    if (ch >= END || ch == '\n') throw new IllegalArgumentException("Expected one ASCII record");
+    return ch;
+  }
+
+  // Row zero is never populated. Uncached paths therefore take this same slow path until
+  // they rejoin a known subset. Only those paths need to retain the last explicit state.
+  private State resolve(
+      final State pending, final int row, final int ch, final int offset, final BitSet hits) {
+    final State next =
+        offset < 0 ? rows[-offset / STRIDE] : advance(row == 0 ? pending : rows[row / STRIDE], ch);
+    if (next.matches != null) {
+      for (final int id : next.matches) hits.set(id);
+    }
+    return next;
   }
 
   private void restart(final int previous, final boolean boundary, final int ch) {
