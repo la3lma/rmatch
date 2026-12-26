@@ -13,9 +13,20 @@ typedef struct {
     int used, fanout, window, total;
 } WordPlan;
 
+/* Callers guarantee four available 16-bit units. Load exactly those
+ * units even at the last valid start, without imposing 64-bit alignment. */
+static inline uint64_t four(const jchar *p) {
+#if defined(__x86_64__)
+    return (uint64_t)_mm_cvtsi128_si64(_mm_loadu_si64(p));
+#elif defined(__aarch64__) && !defined(__AARCH64EB__)
+    return vget_lane_u64(vreinterpret_u64_u16(vld1_u16(p)),0);
+#else
+    return (uint64_t)p[0] | ((uint64_t)p[1] << 16)
+        | ((uint64_t)p[2] << 32) | ((uint64_t)p[3] << 48);
+#endif
+}
 static inline unsigned word_hash(const jchar *key) {
-    uint64_t x;
-    memcpy(&x,key,sizeof(x));
+    uint64_t x = four(key);
     return (unsigned)((x*UINT64_C(0x9e3779b97f4a7c15))>>(64-HASH_BITS-4));
 }
 
@@ -33,11 +44,6 @@ static inline __m512i fingerprints(const jchar *s) {
     return _mm512_add_epi16(_mm512_add_epi16(a,b),_mm512_add_epi16(c,d));
 }
 #endif
-static inline uint64_t four(const jchar *p) {
-    uint64_t word;
-    memcpy(&word,p,sizeof(word));
-    return word;
-}
 static inline int exact_word(const jchar *s,const jchar *v,int n) {
     uint64_t diff=(four(s)^four(v))|(four(s+n-4)^four(v+n-4));
     return !diff && (n<=8 || !memcmp(s+4,v+4,sizeof(*s)*(n-8)));

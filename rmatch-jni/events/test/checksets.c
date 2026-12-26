@@ -62,7 +62,8 @@ int main(void){
             }
             if (n>=len){
                 int at=i==p.count-1?n-len:(int)(rnd()%(n-len+1));
-                memcpy(s+at,w,len);
+                assert(at >= 0 && at <= n-len);
+                for (int j=0; j<len; ++j) s[at+j]=w[j];
                 if(len>8 && i%3==0)s[at+4]^=16;
             }
         }

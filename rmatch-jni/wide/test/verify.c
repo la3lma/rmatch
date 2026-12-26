@@ -30,8 +30,9 @@ static jchar *input(jint n) {
     return s;
 }
 
-static void plant(jchar *s, jint i, const jchar *word, jint len) {
-    memcpy(s + i, word, (size_t)len * sizeof *word);
+static void plant(jchar *s, jint capacity, jint i, const jchar *word, jint len) {
+    if (i < 0 || len < 0 || len > capacity || i > capacity - len) abort();
+    for (jint j = 0; j < len; ++j) s[i + j] = word[j];
 }
 
 static void verify(Scanner run, const jchar *s, jint n, jint from,
@@ -79,10 +80,10 @@ static void lanes(Scanner run) {
             jint n = off + 192 + lane + 8;
             jchar *s = input(n);
             for (jint i = 0; i < n; i++) s[i] = 0xdfff;
-            plant(s, off + lane, word, 8);
-            plant(s, off + 143, word, 8);
+            plant(s, n, off + lane, word, 8);
+            plant(s, n, off + 143, word, 8);
             s[off + 143 + lane % 8] ^= 0x0100;
-            plant(s, n - 8, word, 8);
+            plant(s, n, n - 8, word, 8);
             verify(run, s, n, off, word, 8);
             free(s);
         }
@@ -130,7 +131,7 @@ static void mixed(Scanner run) {
             for (jint i = 0; i < n; i++)
                 s[i] = (trial & 2) ? word[0] : (jchar)rnd();
             for (jint i = off; i <= n - len; i += len + (jint)(rnd() % 11)) {
-                plant(s, i, word, len);
+                plant(s, n, i, word, len);
                 if (rnd() & 1) s[i + rnd() % len] ^= 0x8000;
             }
             verify(run, s, n, off, word, len);
@@ -142,10 +143,10 @@ static void mixed(Scanner run) {
         jchar *s = input(n);
         for (jint i = 0; i < n; i++) s[i] = 0xffff;
         for (jint k = 0; k < len; k++) word[k] = (jchar)(0x5400 + k);
-        plant(s, 0, word, len);
-        plant(s, WINDOW - 1, word, len);
-        plant(s, 2 * WINDOW, word, len);
-        plant(s, n - len, word, len);
+        plant(s, n, 0, word, len);
+        plant(s, n, WINDOW - 1, word, len);
+        plant(s, n, 2 * WINDOW, word, len);
+        plant(s, n, n - len, word, len);
         verify(run, s, n, 0, word, len);
         free(s);
         free(word);

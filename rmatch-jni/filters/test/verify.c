@@ -117,10 +117,18 @@ static Entry *rule(Plan *p, const char *prefix, int first, int rest, const char 
     Entry *v = &p->rules[p->count++];
     v->first = (jchar)first;
     v->rest = (jchar)rest;
-    v->n = (jchar)strlen(prefix);
-    v->m = (jchar)strlen(suffix);
-    for (int j = 0; j < v->n; ++j) v->prefix[j] = (jchar)prefix[j];
-    for (int j = 0; j < v->m; ++j) v->suffix[j] = (jchar)suffix[j];
+    v->n = 0;
+    while (prefix[v->n]) {
+        if (v->n >= sizeof v->prefix / sizeof v->prefix[0]) abort();
+        v->prefix[v->n] = (jchar)prefix[v->n];
+        ++v->n;
+    }
+    v->m = 0;
+    while (suffix[v->m]) {
+        if (v->m >= sizeof v->suffix / sizeof v->suffix[0]) abort();
+        v->suffix[v->m] = (jchar)suffix[v->m];
+        ++v->m;
+    }
     return v;
 }
 
@@ -246,18 +254,18 @@ static void hostile(void) {
     /* Shared pair, 64 possible actions at one start, advancing by one. */
     p.count = 0;
     while (p.count < MAX) rule(&p, "aaa", 0, 0, "");
-    s = text_for(&p, 2*CAP+19, 'a');
-    check(&p, s, 0, CAP-p.count);
-    check(&p, s, 5, CAP-p.count-1);
-    free(s);
+    jchar *repeated = text_for(&p, 2*CAP+19, 'a');
+    check(&p, repeated, 0, CAP-p.count);
+    check(&p, repeated, 5, CAP-p.count-1);
+    free(repeated);
     p.count = 0;
     rule(&p, ".", 11, 15, ":");
-    s = text_for(&p, WINDOW+43, '.');
+    jchar *delimited = text_for(&p, WINDOW+43, '.');
     for (jint i = 0; i+3 <= p.total; i+=3) {
-        s[i+1] = '_'; s[i+2] = ':';
+        delimited[i+1] = '_'; delimited[i+2] = ':';
     }
-    check(&p, s, 0, CAP-1);
-    free(s);
+    check(&p, delimited, 0, CAP-1);
+    free(delimited);
 }
 
 int main(void) {
