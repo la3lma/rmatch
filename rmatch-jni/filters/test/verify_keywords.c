@@ -46,7 +46,7 @@ int main(void){
         for(int j=1;j<=word[0];j++)word[j]='a';
         if(i>=15)word[word[0]]='0'+i/15;
     }
-    assert(build_words(p,WORDS));
+    if (!build_words(p,WORDS)) abort();
     for(int vector=0;vector<=1;vector++){
         for(int n=2;n<=100;n++)check(p,n,vector);
         check(p,8200,vector);
