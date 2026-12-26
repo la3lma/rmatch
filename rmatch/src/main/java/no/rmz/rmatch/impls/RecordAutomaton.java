@@ -125,7 +125,22 @@ public final class RecordAutomaton {
   /** Check and consume each input character once. Only the synthetic last step may use END. */
   public BitSet match(final String record) {
     final BitSet hits = new BitSet();
-    match(record, hits);
+    State pending = initial;
+    int row = initial.row;
+    int[] transitions = table;
+    for (int i = 0; i < record.length(); i++) {
+      final int ch = checked(record.charAt(i));
+      final int offset = transitions[row + ch];
+      if (offset > 0) {
+        row = offset;
+      } else {
+        pending = resolve(pending, row, ch, offset, hits);
+        row = pending.row;
+        transitions = table; // A miss may have grown the table.
+      }
+    }
+    final int end = transitions[row + END];
+    if (end <= 0) resolve(pending, row, END, end, hits);
     return hits;
   }
 
@@ -164,20 +179,18 @@ public final class RecordAutomaton {
 
   private void finish(
       final String record, final int start, State pending, int row, final BitSet hits) {
-    int[] transitions = table;
-    for (int i = start; i < record.length(); i++) {
-      final int ch = checked(record.charAt(i));
-      final int offset = transitions[row + ch];
-      if (offset > 0) {
-        row = offset;
-      } else {
+    // The paired tail and caller-owned output share this path. Keep the independent
+    // single-record loop above free of batch-specific arguments and profiles.
+    for (int i = start; i <= record.length(); i++) {
+      final int ch = i < record.length() ? checked(record.charAt(i)) : END;
+      final int offset = table[row + ch];
+      if (offset <= 0) {
         pending = resolve(pending, row, ch, offset, hits);
         row = pending.row;
-        transitions = table; // A miss may have grown the table.
+      } else {
+        row = offset;
       }
     }
-    final int end = transitions[row + END];
-    if (end <= 0) resolve(pending, row, END, end, hits);
   }
 
   private static int checked(final char ch) {
