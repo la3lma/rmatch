@@ -149,6 +149,26 @@ limit the matcher continues to evaluate uncached subsets directly. These limits
 apply to transition reuse only. Compiled rules and temporary working storage
 also consume memory. Closing the rule set releases its reference to the cache.
 
+For multiple records, `matchingRecords(String[])` returns an array of independent
+bit sets in input order. The matcher can process adjacent records together on
+one thread. No expression can match across records.
+
+Given a compiled set named `rules` and an array of ASCII strings named `records`,
+reuse a bit set when each result is consumed immediately.
+
+```java
+var hits = new BitSet();
+for (String record : records) {
+  rules.matchingRulesInto(record, hits);
+  if (hits.get(0)) {
+    // Process rule zero before the next call replaces the contents of hits.
+  }
+}
+```
+
+Keep the destination private to the caller. Invalid input clears the destination.
+Use `matchingRules(record)` when the result must remain independent.
+
 The grammar is deliberately narrower than general RE2 syntax.
 
 - Use ASCII literals, concatenation, nonempty alternatives, groups, classes,
