@@ -39,10 +39,11 @@ public final class PrefilterSafety {
     final int expectedPrefixOffset = regex.startsWith("^") ? 1 : 0;
     return hint.offsetInRegex() == expectedPrefixOffset
         && hint.literalOffsetInMatch() == 0
-        && isPlainPrefix(regex, hint.literal(), expectedPrefixOffset)
+        && (regex.indexOf('\\') < 0 || isPlainPrefix(regex, hint.literal(), expectedPrefixOffset))
         && !prefixCanMatchWithoutLastHintChar(regex, hint);
   }
 
+  // Only escaped patterns can produce decoded hints. Keep plain dictionaries on the fast path.
   // Extraction decodes escapes, then locates the result using indexOf on the source.
   // A decoded suffix can coincide with syntax at the start, and a decoded escape can
   // have a different length. Only a plain prefix makes the quantifier offset reliable.
