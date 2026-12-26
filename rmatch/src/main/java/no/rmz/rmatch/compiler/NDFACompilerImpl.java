@@ -22,10 +22,20 @@ import no.rmz.rmatch.interfaces.RegexpStorage;
 /** Production compiler from rmatch regular-expression state to NDFA nodes. */
 public final class NDFACompilerImpl implements NDFACompiler {
 
+  /** The record matcher can trade a different warmed DFA shape for cheaper first scans. */
+  public static NDFACompiler forRecords() {
+    return (regexp, storage) -> build(regexp, true);
+  }
+
   @Override
   public NDFANode compile(final Regexp regexp, final RegexpStorage rs)
       throws RegexpParserException {
-    final ARegexpCompiler arc = new ARegexpCompiler(regexp);
+    return build(regexp, false);
+  }
+
+  private static NDFANode build(final Regexp regexp, final boolean records)
+      throws RegexpParserException {
+    final ARegexpCompiler arc = new ARegexpCompiler(regexp, records);
     final SurfaceRegexpParser surfaceRegexpParser = new SurfaceRegexpParser(arc);
     surfaceRegexpParser.parse(regexp.getRexpString());
     return arc.getResult();
