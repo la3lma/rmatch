@@ -92,4 +92,32 @@ public final class AsciiRuleSet implements AutoCloseable {
   public synchronized void close() {
     matcher = null;
   }
+
+  /** Optional output reuse on an existing rule set. */
+  public static final class Reuse {
+    private Reuse() {}
+
+    /**
+     * Replace the contents of a caller-owned bit set with the IDs matching one ASCII record. Calls
+     * are serialized with other operations on the same rule set. Keep the destination private to
+     * the calling thread. An invalid or null record leaves it empty.
+     *
+     * @throws IllegalArgumentException for non-ASCII input or a line feed
+     * @throws NullPointerException for a null set, record or destination
+     * @throws IllegalStateException after close, before modifying the destination
+     */
+    public static void matchingRulesInto(
+        final AsciiRuleSet set, final String record, final BitSet destination) {
+      synchronized (set) {
+        if (set.matcher == null) throw new IllegalStateException("Rule set is closed");
+        destination.clear();
+        try {
+          RecordAutomaton.Reuse.scan(set.matcher, Objects.requireNonNull(record), destination);
+        } catch (IllegalArgumentException ex) {
+          destination.clear();
+          throw ex;
+        }
+      }
+    }
+  }
 }
