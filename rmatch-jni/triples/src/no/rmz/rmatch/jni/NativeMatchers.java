@@ -84,7 +84,9 @@ public final class NativeMatchers {
         ordinary.match(input);
         return;
       }
-      int[] batch = scratch == null ? new int[Kernel.CAPACITY] : scratch;
+      // close() may clear the reusable array concurrently. Keep one local snapshot.
+      int[] batch = scratch;
+      if (batch == null) batch = new int[Kernel.CAPACITY];
       scratch = null; // nested callbacks must not overwrite this batch
       try {
         int cursor = 0;
@@ -108,7 +110,8 @@ public final class NativeMatchers {
           cursor = next;
         }
       } finally {
-        if (!closed) scratch = batch;
+        scratch = batch;
+        if (closed) scratch = null;
       }
     }
 

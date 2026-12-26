@@ -242,9 +242,33 @@ public final class NativeOracle {
     illegal(() -> m.add("the", a));
   }
 
+  private static void closeFromCallback() throws Exception {
+    Matcher m = selectedMatcher();
+    Buffer input = RMatch.stringBuffer(WIDE + "the!".repeat(6000));
+    int[] seen = {0};
+    m.add("the", (b, start, end) -> {
+      if (++seen[0] == 6001) {
+        Thread closer = new Thread(m::close);
+        closer.start();
+        try {
+          closer.join(5000);
+        } catch (InterruptedException interrupted) {
+          Thread.currentThread().interrupt();
+          throw new AssertionError(interrupted);
+        }
+        require(!closer.isAlive(), "close blocked behind a callback");
+      }
+    });
+    m.match(input);
+    m.match(input);
+    require(seen[0] == 12000, "active scan lost its batch");
+    illegal(() -> m.match(input));
+  }
+
   public static void main(String[] args) throws Exception {
     for (String word : new String[]{"the","aba","aaa","aab","aBB"}) literals(word);
     fallback();
+    if (ENABLED) closeFromCallback();
     if (!ENABLED) {
       require(NativeMatchers.nativeScans() == 0, "native scanner ran without opt-in");
     }
