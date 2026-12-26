@@ -30,3 +30,7 @@ inc="${JNI_INCLUDE:-$JAVA_HOME/include}"
 build/checksets
 "${CC:-cc}" -O2 -g -std=c11 -Wall -Wextra -Werror -Ibuild/include -I"$inc" -I"$inc/$system" test/checkfields.c -o build/checkfields
 build/checkfields
+"$JAVA_HOME/bin/java" -Xcheck:jni -Xmx512m --module-path "$mods" --add-modules "$mod" --enable-native-access="$mod" \
+  -Djava.library.path=build -cp build/tests ByteAnchoredOracle
+"${CC:-cc}" -O2 -g -std=c11 -Wall -Wextra -Werror -Ibuild/include -I"$inc" -I"$inc/$system" test/checkanchors.c -o build/checkanchors
+build/checkanchors

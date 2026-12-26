@@ -4,7 +4,7 @@ Optional matcher for a mixed set of four to fifteen literal-anchored digit field
 
 ## Build
 
-Set JAVA_HOME to JDK 21 or newer and RMATCH_JAR to an absolute path to the rmatch core JAR. Run `sh build.sh` to build `build/rmatch-jni-tuples.jar` and both `librmatch_tuples` and `librmatch_byte_fields` for your platform. Run `sh test.sh` for native and fallback checks. Optionally set FIXTURES to include the Thunderbird field corpus.
+Set JAVA_HOME to JDK 21 or newer and RMATCH_JAR to an absolute path to the rmatch core JAR. Run `sh build.sh` to build `build/rmatch-jni-tuples.jar` and the three libraries `librmatch_tuples`, `librmatch_byte_fields` and `librmatch_anchored_fields` for your platform. Run `sh test.sh` for native and fallback checks. Optionally set FIXTURES to include the Thunderbird field corpus.
 
 ## Opt in
 
@@ -23,3 +23,11 @@ Choose `ByteTupleFields.newSingleMatcher()` explicitly for stable ASCII or Latin
 Register all rules before scanning, then call `matcher.match(ByteTupleFields.wrapLatin1(bytes))`. Each unsigned byte represents one character. Callback offsets are half-open byte indices. Keep the whole array unchanged while any view is in use, including during callbacks. Use `copyLatin1(bytes)` for a snapshot. Decode multibyte text such as UTF-8 separately when character semantics matter.
 
 SIMD shortlists candidates. Native code checks the original bytes and returns batches of up to 1,024 events. The normal byte factory borrows the array for at most 8,192 starts at a time with 128 bytes of lookahead. The alternative `ByteTupleFields.newRegionMatcher()` copies bounded regions. Both release the input before Java callbacks and before following runs longer than 64 digits. No native state survives a call.
+
+## Shared suffixes on byte inputs
+
+For log fields with a fixed prefix or a shared ending, opt in with `ByteAnchoredFields.newSingleMatcher()` and install `librmatch_anchored_fields`. Use `ByteAnchoredFields.wrapLatin1(bytes)` or `copyLatin1(bytes)` under the same ownership and offset rules as above. The region factory is `ByteAnchoredFields.newRegionMatcher()`.
+
+Four to eight distinct expressions qualify. Each expands to 4–32 ASCII units, counting a repeated class once. The compiler accepts letters, digits, space, underscore, hyphen, colon, slash, escaped period and carriage return. Supported classes are `[0-9]`, `[0-9A-F]`, `[0-9a-fA-F]`, `[A-Z]`, a pair of uppercase letters and a literal space. A class can have an exact repetition from one to nine. One of the four range classes may instead use `+` after at least four fixed units, followed by a single disjoint literal delimiter at the end. Unsupported sets use ordinary Java.
+
+The compiler chooses a four-unit window from the expressions. When several fixed fields end in the same sequence of at least four units, it checks that suffix once and tests each possible left extension independently. For example, both a full equipment identifier and its shorter component can match at the same end position. The region variant includes up to 32 bytes of lookbehind and 96 bytes of lookahead. Runs over 64 units finish in Java after releasing the input. Select this factory only for its intended field grammar. It does not replace either numeric tuple factory.

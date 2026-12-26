@@ -31,7 +31,7 @@ public final class ByteTupleFields {
     return new Latin(bytes.clone());
   }
 
-  private static final class Latin implements Buffer {
+  static final class Latin implements Buffer {
     final byte[] bytes;
     Latin(byte[] bytes) { this.bytes = bytes; }
     @Override public boolean hasCharAt(long i) { return i >= 0 && i < bytes.length; }
