@@ -55,6 +55,7 @@ public final class KeywordMatchers {
   private static final class Single implements Matcher {
     private final Matcher ordinary;
     private final String[] words = new String[MAX];
+    private final int[] lengths = new int[MAX];
     private final Action[] actions = new Action[MAX];
     private final Set<String> seen = new HashSet<>();
     private int slots;
@@ -79,6 +80,7 @@ public final class KeywordMatchers {
         rejected = true;
         return;
       }
+      lengths[slots] = pattern.length();
       words[slots] = pattern;
       actions[slots++] = action;
     }
@@ -170,7 +172,7 @@ public final class KeywordMatchers {
     private void deliver(Buffer input, int[] batch, int from, int limit) {
       for (int j = from; j < limit; j += 2) {
         int start = batch[j], id = batch[j + 1];
-        actions[id].performMatch(input, start, start + words[id].length());
+        actions[id].performMatch(input, start, start + lengths[id]);
       }
     }
 
