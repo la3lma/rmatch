@@ -39,7 +39,20 @@ Invalid or excessive bounds fail during pattern registration.
 
 The supported escaped literals include `\\`, `\.`, `\*`, `\+`, `\?`, `\[`,
 and `\(`. The control escapes `\n`, `\t`, `\r`, and `\f` are supported.
-Unknown escapes and a trailing backslash are errors.
+Use `\xHH` for a single character from U+0000 through U+00FF, with exactly
+two ASCII hexadecimal digits. This also works as a range endpoint. Escaping
+a slash, double quote or number sign gives the literal character. Unknown
+escapes and a trailing backslash are errors.
+
+Bracket expressions support the ASCII POSIX names `alnum`, `alpha`, `ascii`,
+`blank`, `cntrl`, `digit`, `graph`, `lower`, `print`, `punct`, `space`,
+`upper`, `word` and `xdigit`. Use both pairs of brackets, as in
+`[[:alnum:]]{14}`. A class can be one member of a union such as
+`[[:alpha:]_]`. A negated member such as `[:^digit:]` or `\S` contributes
+its complement before the enclosing bracket is negated. For example,
+`[[:^digit:]5]` accepts every non-digit and the digit 5. A named class
+cannot serve as a range endpoint. Unknown or malformed names are errors.
+Escape the inner opening bracket to request a literal `[:` inside a class.
 
 Inside a character class, a leading or trailing hyphen is literal, including
 after the negation marker in `[^-a]`. Use `\-` to request a literal hyphen
