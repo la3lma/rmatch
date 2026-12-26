@@ -1,0 +1,36 @@
+# rmatch-jni-filters
+
+Choose the factory that fits the complete rule set.
+
+* `no.rmz.rmatch.jni.filters.FilterMatchers` accepts one ASCII alphanumeric prefix (3–32 characters) and suffix (1–32) separated by `\s+`, or every ASCII case spelling of one 3–6 letter word.
+* `no.rmz.rmatch.jni.structures.StructureMatchers` handles up to 64 expanded alternatives, including ASCII identifiers between delimiters and accompanying fixed literals. For example, `fn [A-Za-z_][A-Za-z0-9_]*\(` matches a function name with its delimiters.
+* `no.rmz.rmatch.jni.structures.IdentifierMatchers` accepts 128–1,024 distinct literal substrings of 4–32 ASCII letters, digits or underscores. Matches can overlap and require no word boundaries.
+
+Each class has its own `newSingleMatcher()` method. The first uses `librmatch_filters`. Both structure classes use `librmatch_structures`.
+
+Call the factory to opt in for one matcher. Ordinary `RMatch` factories stay in Java.
+
+```java
+try (var matcher = no.rmz.rmatch.jni.filters.FilterMatchers.newSingleMatcher()) {
+    matcher.add("foo\\s+bar", action);
+    matcher.match(no.rmz.rmatch.RMatch.stringBuffer(text));
+}
+```
+
+The default fastpath engine, a standard string buffer of at least 16,384 UTF-16 units and a sampled unit above U+00FF are required for JNI. Unsupported inputs or rules go to ordinary rmatch. The first eligible scan loads the native library and fails if it is missing or incompatible.
+
+## Build and test
+
+On Linux or macOS, set `JAVA_HOME` to a JDK 21 or newer and `RMATCH_JAR` to the absolute path of the ordinary rmatch JAR. Use a C11 compiler. Run `sh build.sh` to build or `sh test.sh` to build and run C and Java checks.
+
+The tests are self-contained. Set `FIXTURES` to the absolute parent directory of `rust-structure`, `rust-structure-full` and `rust-identifiers` to add corpus checks.
+
+For a JRE-only test host, copy the built JAR, generated `build/include` headers and compiled `build/tests` classes. Set `PRECOMPILED=1`, `JAVA_HOME` to the JRE and `JNI_INCLUDE` to a compatible JDK include directory with platform headers. The script rebuilds native code locally.
+
+Run a classpath application from this directory with the optional module resolved and native access granted to that module.
+
+```sh
+"$JAVA_HOME/bin/java" --module-path "$RMATCH_JAR:$PWD/build/rmatch-jni-filters.jar" \
+  --add-modules no.rmz.rmatch.jni.filters --enable-native-access=no.rmz.rmatch.jni.filters \
+  -Djava.library.path="$PWD/build" -cp app-classes MyApplication
+```

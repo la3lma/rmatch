@@ -1,0 +1,151 @@
+package no.rmz.rmatch.jni.structures;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
+import no.rmz.rmatch.Action;
+import no.rmz.rmatch.Buffer;
+import no.rmz.rmatch.Matcher;
+import no.rmz.rmatch.RMatch;
+import no.rmz.rmatch.RegexpParserException;
+
+/** Independent opt-in path for many literal identifier fragments. */
+public final class IdentifierMatchers {
+  private static final int MIN = 128, MAX = 1024, CAPACITY = 4096, STRIDE = 33;
+  private static final AtomicLong SCANS = new AtomicLong();
+  private static final AtomicLong COPIES = new AtomicLong();
+  private static final AtomicLong FALLBACKS = new AtomicLong();
+  private IdentifierMatchers() {}
+
+  public static long nativeScans() { return SCANS.get(); }
+  public static long allocationFallbacks() { return FALLBACKS.get(); }
+  public static long copyCount() { return COPIES.get(); }
+
+  private static boolean usesFastPath() {
+    return "fastpath".equalsIgnoreCase(System.getProperty("rmatch.engine", "fastpath"));
+  }
+
+  private static boolean allowed(String s) {
+    if (s == null || s.length() < 4 || s.length() >= STRIDE) return false;
+    for (int i = 0; i < s.length(); i++) {
+      char c = s.charAt(i);
+      if (!(c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_')) return false;
+    }
+    return true;
+  }
+
+  public static boolean mayApply(List<String> rules) {
+    if (rules.size() < MIN || rules.size() > MAX || !usesFastPath()) return false;
+    for (String s : rules) if (!allowed(s)) return false;
+    return true;
+  }
+
+  /** Opt in to JNI for eligible matches on the fastpath engine. */
+  public static Matcher newSingleMatcher() {
+    Matcher ordinary = RMatch.newSingleMatcher();
+    return usesFastPath() ? new Single(ordinary) : ordinary;
+  }
+
+  private static final class Native {
+    static { System.loadLibrary("rmatch_structures"); }
+    static native long literalsV1(String text, char[] data, int slots, int from, int[] results);
+  }
+
+  private static final class Single implements Matcher {
+    private final Matcher ordinary;
+    private final String[] words = new String[MAX];
+    private final Action[] actions = new Action[MAX];
+    private final Set<String> seen = new HashSet<>();
+    private int slots;
+    private char[] data;
+    private boolean rejected, frozen;
+    private volatile boolean closed;
+    private volatile int[] scratch;
+
+    Single(Matcher ordinary) { this.ordinary = ordinary; }
+
+    @Override public synchronized void add(String pattern, Action action) throws RegexpParserException {
+      if (closed || frozen) throw new IllegalStateException("Matcher is closed or frozen");
+      boolean accepted = false;
+      try {
+        ordinary.add(pattern, action);
+        accepted = true;
+      } finally {
+        if (!accepted) rejected = true;
+      }
+      if (rejected) return;
+      if (action == null || slots >= MAX || !allowed(pattern) || !seen.add(pattern)) {
+        rejected = true;
+        return;
+      }
+      words[slots] = pattern;
+      actions[slots++] = action;
+    }
+
+    private void encode() {
+      char[] out = new char[slots * STRIDE];
+      for (int i = 0; i < slots; i++) {
+        int offset = i * STRIDE;
+        out[offset] = (char)words[i].length();
+        words[i].getChars(0, words[i].length(), out, offset + 1);
+      }
+      data = out;
+    }
+
+    private void finish(Buffer input, String text, int from) {
+      for (int id = 0; id < slots; id++) {
+        String word = words[id];
+        for (int i = text.indexOf(word, from); i >= 0; i = text.indexOf(word, i + 1))
+          actions[id].performMatch(input, i, i + word.length());
+      }
+    }
+
+    @Override public synchronized void match(Buffer input) {
+      if (closed) throw new IllegalStateException("Matcher is closed");
+      frozen = true;
+      String text = rejected || slots < MIN ? null : StructureMatchers.eligible(input);
+      if (text == null) {
+        ordinary.match(input);
+        return;
+      }
+      if (data == null) encode();
+      int[] batch = scratch;
+      if (batch == null) batch = new int[CAPACITY * 2];
+      scratch = null;
+      try {
+        int limit = text.length() - 3;
+        for (int from = 0; from < limit;) {
+          long result = Native.literalsV1(text, data, slots, from, batch);
+          if (from == 0) SCANS.incrementAndGet();
+          if (result == -1 || result == -2) {
+            if (result == -1) COPIES.incrementAndGet();
+            else FALLBACKS.incrementAndGet();
+            if (from == 0) ordinary.match(input);
+            else finish(input, text, from);
+            return;
+          }
+          int next = (int)(result >>> 32), count = (int)result;
+          if (next <= from || next > limit || count < 0 || count > CAPACITY)
+            throw new IllegalStateException("Invalid native batch");
+          for (int j = 0; j < 2 * count; j += 2) {
+            int start = batch[j], id = batch[j + 1];
+            actions[id].performMatch(input, start, start + words[id].length());
+          }
+          from = next;
+        }
+      } finally {
+        scratch = batch;
+        if (closed) scratch = null;
+      }
+    }
+
+    @Override public void close() {
+      if (!closed) {
+        closed = true;
+        scratch = null;
+        ordinary.close();
+      }
+    }
+  }
+}

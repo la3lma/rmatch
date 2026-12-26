@@ -22,6 +22,11 @@ hyphens and range endpoints in character classes.
 For callers with predecoded UTF-16 arrays, the [optional vector experiment](rmatch-vector/README.md)
 is available as a separate source build. It is excluded from the Maven Central release.
 
+[Optional JNI matchers](rmatch-jni/README.md) accelerate selected String searches and
+exact literal sets over Latin-1 bytes. Build the desired add-on separately and
+call its factory to opt in per matcher. The standard Java factories and Maven
+artifacts are unchanged.
+
 ## Questions, Bugs, and Feedback
 
 Found a bug, an API problem, confusing syntax, or a result you cannot

@@ -1,0 +1,120 @@
+#include "no_rmz_rmatch_jni_Kernel.h"
+#include <stdint.h>
+#include <stddef.h>
+
+#define WINDOW no_rmz_rmatch_jni_Kernel_WINDOW
+#define CAP no_rmz_rmatch_jni_Kernel_CAPACITY
+_Static_assert(sizeof(jchar)==2 && sizeof(jlong)==8 && sizeof(jint)==4,"JNI widths");
+
+typedef struct {
+    jint hits[CAP];
+    jint size;
+} Results;
+typedef jint (*Scanner)(const jchar *, jint, jint, jint, Results *);
+
+/* Every vector owns complete starts. The two lookahead units always exist.
+ * Requiring room for every lane avoids continuation in the middle of a mask. */
+static jint tail(const jchar *s, jint at, jint end, jint word, Results *r) {
+    const jchar a=word&255, b=(word>>8)&255, c=(word>>16)&255;
+    while (at < end && r->size < CAP) {
+        if (s[at]==a && s[at+1]==b && s[at+2]==c) r->hits[r->size++]=at;
+        ++at;
+    }
+    return at;
+}
+
+#if defined(__aarch64__)
+#include <arm_neon.h>
+static inline uint8x8_t match8(const jchar *s, uint16x8_t a, uint16x8_t b, uint16x8_t c) {
+    uint16x8_t x=vceqq_u16(vld1q_u16(s),a);
+    uint16x8_t y=vceqq_u16(vld1q_u16(s+1),b);
+    uint16x8_t z=vceqq_u16(vld1q_u16(s+2),c);
+    return vmovn_u16(vandq_u16(vandq_u16(x,y),z));
+}
+static jint neon(const jchar *s, jint at, jint end, jint word, Results *r) {
+    const uint16x8_t a=vdupq_n_u16(word&255), b=vdupq_n_u16((word>>8)&255),
+                     c=vdupq_n_u16((word>>16)&255);
+    while (end-at>=16 && r->size<=CAP-16) {
+        uint8x16_t lanes=vcombine_u8(match8(s+at,a,b,c),match8(s+at+8,a,b,c));
+        uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(lanes),4);
+        uint64_t mask=vget_lane_u64(vreinterpret_u64_u8(packed),0)&UINT64_C(0x1111111111111111);
+        while (mask) {
+            r->hits[r->size++]=at+(__builtin_ctzll(mask)>>2);
+            mask&=mask-1;
+        }
+        at+=16;
+    }
+    return tail(s,at,end,word,r);
+}
+#elif defined(__x86_64__)
+#include <immintrin.h>
+__attribute__((target("avx2")))
+static jint avx2(const jchar *s, jint at, jint end, jint word, Results *r) {
+    const __m256i a=_mm256_set1_epi16(word&255), b=_mm256_set1_epi16((word>>8)&255),
+                  c=_mm256_set1_epi16((word>>16)&255);
+    while (end-at>=16 && r->size<=CAP-16) {
+        const __m256i x=_mm256_cmpeq_epi16(_mm256_loadu_si256((const __m256i *)(s+at)),a);
+        const __m256i y=_mm256_cmpeq_epi16(_mm256_loadu_si256((const __m256i *)(s+at+1)),b);
+        const __m256i z=_mm256_cmpeq_epi16(_mm256_loadu_si256((const __m256i *)(s+at+2)),c);
+        uint32_t m=(uint32_t)_mm256_movemask_epi8(_mm256_and_si256(_mm256_and_si256(x,y),z))&0x55555555u;
+        while (m) {
+            r->hits[r->size++]=at+(__builtin_ctz(m)>>1);
+            m&=m-1;
+        }
+        at+=16;
+    }
+    return tail(s,at,end,word,r);
+}
+__attribute__((target("avx512f,avx512bw")))
+static jint avx512(const jchar *s, jint at, jint end, jint word, Results *r) {
+    const __m512i a=_mm512_set1_epi16(word&255), b=_mm512_set1_epi16((word>>8)&255),
+                  c=_mm512_set1_epi16((word>>16)&255);
+    while (end-at>=32 && r->size<=CAP-32) {
+        uint32_t m=_mm512_cmpeq_epi16_mask(_mm512_loadu_si512(s+at),a)
+                  &_mm512_cmpeq_epi16_mask(_mm512_loadu_si512(s+at+1),b)
+                  &_mm512_cmpeq_epi16_mask(_mm512_loadu_si512(s+at+2),c);
+        while (m) {
+            r->hits[r->size++]=at+__builtin_ctz(m);
+            m&=m-1;
+        }
+        at+=32;
+    }
+    return tail(s,at,end,word,r);
+}
+#endif
+
+static Scanner choose(void) {
+#if defined(__aarch64__) && !defined(__AARCH64EB__)
+    return neon;
+#elif defined(__x86_64__)
+    if (__builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f")) return avx512;
+    if (__builtin_cpu_supports("avx2")) return avx2;
+#endif
+    return tail;
+}
+
+JNIEXPORT jint JNICALL Java_no_rmz_rmatch_jni_Kernel_abi(JNIEnv *env, jclass cls) {
+    (void)env;
+    (void)cls;
+    return 1;
+}
+
+JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_Kernel_next
+  (JNIEnv *env, jclass cls, jstring text, jint word, jint from, jintArray output) {
+    (void)cls;
+    if (!text || !output || from<0 || (*env)->GetArrayLength(env,output)<CAP) return 0;
+    const jint limit=(*env)->GetStringLength(env,text)-2;
+    if (from>=limit) return 0;
+    const jint end=limit-from>WINDOW ? from+WINDOW : limit;
+    Scanner scan=choose();
+    Results result;
+    result.size=0;
+    jboolean copy=JNI_FALSE;
+    const jchar *s=(*env)->GetStringCritical(env,text,&copy);
+    if (!s) return 0;
+    jint next=copy ? from : scan(s,from,end,word,&result);
+    (*env)->ReleaseStringCritical(env,text,s);
+    if (copy) return -1;
+    if (result.size) (*env)->SetIntArrayRegion(env,output,0,result.size,result.hits);
+    return ((jlong)next<<32) | result.size;
+}
