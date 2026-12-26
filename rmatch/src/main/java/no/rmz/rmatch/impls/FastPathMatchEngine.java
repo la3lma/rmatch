@@ -460,6 +460,16 @@ final class FastPathMatchEngine implements MatchEngine {
       scanWithAssertions(b, activeMatchSets, runnableMatches);
     } else {
       for (long pos = 0; b.hasCharAt(pos); pos++) {
+        // Only candidate starts matter while idle. Live matches must see every character,
+        // even after the last candidate, so they can finish and deliver their callbacks.
+        if (prefilterActive && activeMatchSets.isEmpty()) {
+          candidatePositionCursor =
+              advanceCursor(candidatePositions, candidatePositionCursor, (int) pos);
+          if (candidatePositionCursor == candidatePositions.length) {
+            break;
+          }
+          pos = candidatePositions[candidatePositionCursor];
+        }
         final Character nextChar = b.charAt(pos);
         // No assertion context or prefilter cursor to advance in this case.
         if (!prefilterActive
