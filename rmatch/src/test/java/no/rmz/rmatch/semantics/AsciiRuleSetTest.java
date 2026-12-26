@@ -239,4 +239,20 @@ public class AsciiRuleSetTest {
       assertEquals(ids(), rules.matchingRules("1"));
     }
   }
+
+  @Test
+  void invalidCharactersCannotReachTheTransitionTableOrLeakPartialMatches() throws Exception {
+    try (var set =
+        AsciiRuleSet.compile(List.of("abc", "abc$", "\\x00", "\\x7f", "\\r", "a{200}b$"))) {
+      for (String bad : List.of("\n", "\u0080", "\u0101", "\uffff")) {
+        for (String prefix : List.of("", "abc!", "a".repeat(200))) {
+          assertThrows(IllegalArgumentException.class, () -> set.matchingRules(prefix + bad + "b"));
+          assertEquals(ids(), set.matchingRules(""));
+          assertEquals(ids(0, 1), set.matchingRules("abc"));
+        }
+      }
+      assertEquals(ids(2, 3, 4), set.matchingRules("\0\u007f\r"));
+      assertEquals(ids(5), set.matchingRules("a".repeat(200) + "b"));
+    }
+  }
 }

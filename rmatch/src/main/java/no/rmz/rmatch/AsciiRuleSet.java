@@ -85,10 +85,6 @@ public final class AsciiRuleSet implements AutoCloseable {
   public synchronized BitSet matchingRules(final String record) {
     if (matcher == null) throw new IllegalStateException("Rule set is closed");
     Objects.requireNonNull(record);
-    for (int i = 0; i < record.length(); i++) {
-      final char ch = record.charAt(i);
-      if (ch >= 128 || ch == '\n') throw new IllegalArgumentException("Expected one ASCII record");
-    }
     return matcher.match(record);
   }
 
