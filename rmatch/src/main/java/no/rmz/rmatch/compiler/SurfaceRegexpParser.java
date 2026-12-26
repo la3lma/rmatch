@@ -443,6 +443,12 @@ final class SurfaceRegexpParser {
         case '\\', '.', '*', '+', '?', '[', ']', '(', ')', '|', '^', '$', '-', '{', '}':
           sb.append(ch);
           break;
+        case 'x':
+          sb.append(hexByte());
+          break;
+        case '/', '"', '#':
+          sb.append(ch);
+          break;
         // Control escapes.
         case 'n':
           sb.append('\n');
@@ -516,11 +522,18 @@ final class SurfaceRegexpParser {
           arb.endCharSet();
           return;
         }
-        if (ch == '\\') {
+        if (startsNamedClass(ch)) {
+          flushMembers(pending);
+          parseNamedClass();
+        } else if (ch == '\\') {
           final char esc = classEscape();
           if (esc == 'd' || esc == 'w' || esc == 's') {
             flushMembers(pending);
             addShorthandMembers(esc);
+          } else if (esc == 'D' || esc == 'W' || esc == 'S') {
+            flushMembers(pending);
+            final String name = esc == 'D' ? "digit" : esc == 'W' ? "word" : "space";
+            AsciiClass.add(arb, name, false, true);
           } else {
             pending.append(escapedMember(esc));
           }
@@ -532,6 +545,9 @@ final class SurfaceRegexpParser {
           pending.setLength(last);
           flushMembers(pending);
           final char end = src.next();
+          if (startsNamedClass(end)) {
+            throw new RegexpParserException("A named class cannot end a range");
+          }
           addRangeToSet(start, end == '\\' ? escapedMember(classEscape()) : end);
         } else {
           pending.append(ch);
@@ -554,9 +570,62 @@ final class SurfaceRegexpParser {
       return src.next();
     }
 
-    private static char escapedMember(final char esc) throws RegexpParserException {
+    private boolean startsNamedClass(final char ch) {
+      return ch == '[' && Character.valueOf(':').equals(src.peek());
+    }
+
+    private void parseNamedClass() throws RegexpParserException {
+      src.next(); // colon after the inner opening bracket
+      final boolean negative = Character.valueOf('^').equals(src.peek());
+      if (negative) src.next();
+      final int start = src.getIndex();
+      while (src.hasNext()) {
+        final char ch = src.next();
+        if (ch == ':' && src.hasNext() && src.next() == ']') {
+          final String name = regexString.substring(start, src.getIndex() - 2);
+          AsciiClass.add(arb, name, caseInsensitive, negative);
+          return;
+        }
+        if (ch < 'a' || ch > 'z') break;
+      }
+      throw new RegexpParserException("Malformed POSIX character class");
+    }
+
+    private char hexByte() throws RegexpParserException {
+      int value = 0;
+      for (int i = 0; i < 2; i++) {
+        final char ch = src.hasNext() ? src.next() : 0;
+        final int digit = Character.digit(ch, 16);
+        if (ch > 127 || digit < 0) {
+          throw new RegexpParserException("Expected two ASCII hexadecimal digits");
+        }
+        value = value * 16 + digit;
+      }
+      return (char) value;
+    }
+
+    private char escapedMember(final char esc) throws RegexpParserException {
       return switch (esc) {
-        case '\\', ']', '[', '-', '^' -> esc;
+        case '\\',
+            ']',
+            '[',
+            '-',
+            '^',
+            '.',
+            '*',
+            '+',
+            '?',
+            '(',
+            ')',
+            '|',
+            '$',
+            '{',
+            '}',
+            '/',
+            '"',
+            '#' ->
+            esc;
+        case 'x' -> hexByte();
         case 'n' -> '\n';
         case 't' -> '\t';
         case 'r' -> '\r';

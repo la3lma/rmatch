@@ -2,6 +2,10 @@
 
 ## 3.0.0-SNAPSHOT - Unreleased
 
+- Fix premature closing of POSIX bracket expressions such as `[[:alnum:]]{14}`.
+  Unknown POSIX names now fail during registration. Add two-digit hex escapes,
+  escaped punctuation and complemented members in bracket unions.
+
 - Move the experimental UTF-16 array matcher into the opt-in `rmatch-vector`
   module. Default builds and library users need no incubator modules.
 
