@@ -156,38 +156,49 @@ JNIEXPORT jint JNICALL Java_no_rmz_rmatch_jni_Kernel_abi(JNIEnv *env, jclass cls
     return 1;
 }
 
+#if defined(__x86_64__)
+// Enter only after a full window with no callbacks. No result has been
+// published, so Java can replay from the original offset if the VM copies.
+__attribute__((noinline))
+static jlong skip_empty(JNIEnv *env,jstring text,jint word,jint next,jint limit,
+                        jintArray output,Scanner scan,Results *r) {
+    if (scan==avx512 && __builtin_cpu_supports("avx512vbmi")) scan=sparse64;
+    for (int loan=1;loan<64 && next<limit;loan++) {
+        const jint end=limit-next>WINDOW ? next+WINDOW : limit;
+        jboolean copy=JNI_FALSE;
+        const jchar *s=(*env)->GetStringCritical(env,text,&copy);
+        if (!s) return 0;
+        if (!copy) next=scan(s,next,end,word,r);
+        (*env)->ReleaseStringCritical(env,text,s);
+        if (copy) return -1;
+        if (r->size) {
+            (*env)->SetIntArrayRegion(env,output,0,r->size,r->hits);
+            break;
+        }
+    }
+    return ((jlong)next<<32) | r->size;
+}
+#endif
+
 JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_Kernel_next
   (JNIEnv *env, jclass cls, jstring text, jint word, jint from, jintArray output) {
     (void)cls;
     if (!text || !output || from<0 || (*env)->GetArrayLength(env,output)<CAP) return 0;
     const jint limit=(*env)->GetStringLength(env,text)-2;
     if (from>=limit) return 0;
-    jint end=limit-from>WINDOW ? from+WINDOW : limit;
+    const jint end=limit-from>WINDOW ? from+WINDOW : limit;
     Scanner scan=choose();
     Results result;
     result.size=0;
-    jint next=from;
-#if defined(__x86_64__)
-    enum { MAX_LOANS = 64 };
-#else
-    enum { MAX_LOANS = 1 };
-#endif
-    // Return the first nonempty batch immediately. Skip empty JNI returns
-    // while keeping each individual loan bounded by WINDOW.
-    for (int loan=0; loan<MAX_LOANS; ++loan) {
-        jboolean copy=JNI_FALSE;
-        const jchar *s=(*env)->GetStringCritical(env,text,&copy);
-        if (!s) return 0;
-        if (!copy) next=scan(s,next,end,word,&result);
-        (*env)->ReleaseStringCritical(env,text,s);
-        if (copy) return -1;
-        if (result.size || next==limit) break;
-        end=limit-next>WINDOW ? next+WINDOW : limit;
-#if defined(__x86_64__)
-        // Only try the pair screen after the first full window had no hits.
-        if (loan==0 && scan==avx512 && __builtin_cpu_supports("avx512vbmi")) scan=sparse64;
-#endif
-    }
+    jboolean copy=JNI_FALSE;
+    const jchar *s=(*env)->GetStringCritical(env,text,&copy);
+    if (!s) return 0;
+    jint next=copy ? from : scan(s,from,end,word,&result);
+    (*env)->ReleaseStringCritical(env,text,s);
+    if (copy) return -1;
     if (result.size) (*env)->SetIntArrayRegion(env,output,0,result.size,result.hits);
+#if defined(__x86_64__)
+    else if (next<limit) return skip_empty(env,text,word,next,limit,output,scan,&result);
+#endif
     return ((jlong)next<<32) | result.size;
 }
