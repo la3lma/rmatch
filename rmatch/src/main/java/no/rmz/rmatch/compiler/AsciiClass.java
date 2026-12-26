@@ -21,7 +21,7 @@ final class AsciiClass {
 
   // Each adjacent pair is a closed interval. Keep intervals sorted for complementing a
   // single member of a union, independently of any negation on the enclosing bracket.
-  private static String ranges(final String name, final boolean fold) throws RegexpParserException {
+  static String ranges(final String name, final boolean fold) throws RegexpParserException {
     return switch (name) {
       case "alnum" -> "09AZaz";
       case "alpha" -> "AZaz";
