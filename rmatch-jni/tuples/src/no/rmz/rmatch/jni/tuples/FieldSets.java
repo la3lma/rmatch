@@ -31,7 +31,7 @@ final class FieldSets {
     return out.length()<=32 ? out.toString() : null;
   }
 
-  private record Field(String left, String right, char min, char max, boolean plus,
+  record Field(String left, String right, char min, char max, boolean plus,
                        boolean separator) {
     String anchor() { return left; }
     boolean accept(char c) { return c>=min && c<=max; }
@@ -65,7 +65,7 @@ final class FieldSets {
     }
   }
 
-  private static Field parse(String s) {
+  static Field parse(String s) {
     if (s==null || s.length()>134) return null;
     int p = s.indexOf("[0-9]");
     if (p<=0 || p+5>s.length()) return null;

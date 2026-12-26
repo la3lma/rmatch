@@ -18,3 +18,5 @@ case "$(uname -s)" in
 esac
 "${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
   -Ibuild/include -I"$inc" -I"$inc/$system" native/events.c -o "build/librmatch_tuples.$suffix"
+"${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
+  -Ibuild/include -I"$inc" -I"$inc/$system" native/fields.c -o "build/librmatch_byte_fields.$suffix"
