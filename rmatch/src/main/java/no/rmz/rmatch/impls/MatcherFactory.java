@@ -112,4 +112,9 @@ public final class MatcherFactory {
   }
 
   private MatcherFactory() {}
+
+  /** Internal record-presence compiler. Keep the ordinary matcher's repeat graph unchanged. */
+  public static Matcher newRecordMatcher() {
+    return new MatcherImpl(NDFACompilerImpl.forRecords(), RegexpFactory.DEFAULT_REGEXP_FACTORY);
+  }
 }

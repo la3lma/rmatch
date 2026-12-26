@@ -370,7 +370,8 @@ final class SurfaceRegexpParser {
         replayAtom(atomText);
       }
       if (n < 0) {
-        if (m > 0) replayAtom(atomText);
+        if (m == 0) arb.addOptionalSingular();
+        replayAtom(atomText);
         arb.addOptionalZeroOrMulti();
       } else if (n > m) {
         if (m > 0) replayAtom(atomText);

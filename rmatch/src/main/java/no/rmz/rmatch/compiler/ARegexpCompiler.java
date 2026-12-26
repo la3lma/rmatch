@@ -62,6 +62,13 @@ final class ARegexpCompiler implements AbstractRegexBuilder {
    * @param regexp expression state being compiled
    */
   public ARegexpCompiler(final Regexp regexp) {
+    this(regexp, false);
+  }
+
+  private final boolean shareRepeatExits;
+
+  ARegexpCompiler(final Regexp regexp, final boolean shareRepeatExits) {
+    this.shareRepeatExits = shareRepeatExits;
     this.regexp = checkNotNull(regexp);
     this.terminal = new TerminalNode(regexp);
     builders.push(new AlternativesBuilder(regexp));
@@ -182,6 +189,10 @@ final class ARegexpCompiler implements AbstractRegexBuilder {
 
   @Override
   public void addOptionalCopies(final int count, final Atom atom) throws RegexpParserException {
+    if (!shareRepeatExits) {
+      AbstractRegexBuilder.super.addOptionalCopies(count, atom);
+      return;
+    }
     // Stopping after k copies is equivalent to skipping every remaining copy. Sharing
     // that exit keeps a miss from traversing the starts of all the later copies.
     final NDFANode[] starts = new NDFANode[count];

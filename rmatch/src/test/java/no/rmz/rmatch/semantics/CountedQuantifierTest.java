@@ -21,6 +21,7 @@ import java.util.TreeSet;
 import no.rmz.rmatch.Matcher;
 import no.rmz.rmatch.RegexpParserException;
 import no.rmz.rmatch.impls.TestMatchers;
+import no.rmz.rmatch.impls.MatcherFactory;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 import org.junit.jupiter.api.Test;
 
@@ -33,7 +34,16 @@ import org.junit.jupiter.api.Test;
 public class CountedQuantifierTest {
 
   private static Set<String> matchesOf(final String pattern, final String input) throws Exception {
-    final Matcher m = TestMatchers.newSingleMatcher();
+    return matchesOf(TestMatchers.newSingleMatcher(), pattern, input);
+  }
+
+  private static Set<String> recordMatches(final String pattern, final String input)
+      throws Exception {
+    return matchesOf(MatcherFactory.newRecordMatcher(), pattern, input);
+  }
+
+  private static Set<String> matchesOf(final Matcher m, final String pattern, final String input)
+      throws Exception {
     final Set<String> found = new TreeSet<>();
     m.add(
         pattern,
@@ -141,7 +151,7 @@ public class CountedQuantifierTest {
         String counted = "z" + atom + "{" + lo + "," + (lo + 4) + "}!";
         String text =
             "z!za!zab!zb!zaa!zaaaaz!zaaabaabb!zbababb!zbbbbbb!zbbbbbbb!zababababab!zbcabc!";
-        assertEquals(matchesOf(expected, text), matchesOf(counted, text), counted);
+        assertEquals(matchesOf(expected, text), recordMatches(counted, text), counted);
       }
     }
   }
@@ -149,7 +159,7 @@ public class CountedQuantifierTest {
   @Test
   public void fullBoundCanStopImmediatelyOrAtTheLastCopy() throws Exception {
     String input = "x!x" + "a".repeat(1000) + "!x" + "a".repeat(1001) + "!";
-    assertEquals(Set.of("0-1", "2-1003"), matchesOf("xa{0,1000}!", input));
-    assertEquals(Set.of("0-2", "1-2", "2-2"), matchesOf("a{0,}b", "aab"));
+    assertEquals(Set.of("0-1", "2-1003"), recordMatches("xa{0,1000}!", input));
+    assertEquals(Set.of("0-2", "1-2", "2-2"), recordMatches("a{0,}b", "aab"));
   }
 }
