@@ -31,7 +31,7 @@ static void check(Scan fn,const SetPlan *p,const uint8_t *s,int total){
         if(avail>BLOCK+LOOK)avail=BLOCK+LOOK;
         uint8_t *buf=malloc(avail); // exact red zone after borrowed bytes
         assert(buf);
-        memcpy(buf,s+pos,avail);
+        for (int i=0;i<avail;i++) buf[i]=s[pos+i];
         SetOutput out;
         out.size=0;
         int n=fn(p,buf,pos,end,avail,&out);
@@ -52,6 +52,51 @@ static void check(Scan fn,const SetPlan *p,const uint8_t *s,int total){
     checks++;
 }
 
+static void exercise(Scan fn){
+    uint8_t s[BLOCK+300];
+    SetPlan p={0};
+    p.count=NR;
+    for(int j=0;j<NR;j++){
+        p.plan[j][0]=4;
+        add_mask(&p,j);
+    }
+    memset(s,'9',512);
+    int before=resumes;
+    check(fn,&p,s,512);
+    assert(resumes>before);
+
+    memset(&p,0,sizeof p);
+    p.count=NR;
+    for(int j=0;j<NR;j++){
+        uint8_t *k=p.plan[j];
+        k[0]=j==15 ? 32 : 4;
+        if(j==0)k[3]=':';
+        else {
+            memset(k+1,'a',k[0]);
+            k[PLUS]=j&1;
+            k[SEP]=(j%4==1 || j%4==2);
+            k[WIDTH]=j==15 ? 32 : j%3;
+            memset(k+RIGHT,'!',k[WIDTH]);
+        }
+        add_mask(&p,j);
+    }
+    memset(s,0xf1,sizeof s);
+    const uint8_t sample[]="aaab4 aa aaaa1\r12:3aaaa9 aaaa34!!";
+    _Static_assert(15+sizeof sample<=sizeof s, "sample must fit");
+    for (size_t i=0;i<sizeof sample-1;i++) s[15+i]=sample[i];
+    memset(s+63,'a',32);
+    memset(s+95,'0',64);
+    memset(s+159,'!',32);
+    for(int n=4;n<=195;n++)check(fn,&p,s,n);
+    memset(s+BLOCK-1,'a',32);
+    int runs[]={1,63,64,65,200};
+    for(int j=0;j<5;j++){
+        memset(s+BLOCK+31,'7',runs[j]);
+        memset(s+BLOCK+31+runs[j],'!',32);
+        check(fn,&p,s,sizeof s);
+    }
+}
+
 int main(void){
     Scan f[5]={scalar_set};
     int nf=1;
@@ -64,47 +109,6 @@ int main(void){
         if (__builtin_cpu_supports("avx512vbmi")) f[nf++]=permute64;
     }
 #endif
-    uint8_t s[BLOCK+300];
-    for(int fidx=0;fidx<nf;fidx++){
-        SetPlan p={0};
-        p.count=NR;
-        for(int j=0;j<NR;j++){
-            p.plan[j][0]=4;
-            add_mask(&p,j);
-        }
-        memset(s,'9',512);
-        int before=resumes;
-        check(f[fidx],&p,s,512);
-        assert(resumes>before);
-
-        memset(&p,0,sizeof p);
-        p.count=NR;
-        for(int j=0;j<NR;j++){
-            uint8_t *k=p.plan[j];
-            k[0]=j==15 ? 32 : 4;
-            if(j==0)k[3]=':';
-            else {
-                memset(k+1,'a',k[0]);
-                k[PLUS]=j&1;
-                k[SEP]=(j%4==1 || j%4==2);
-                k[WIDTH]=j==15 ? 32 : j%3;
-                memset(k+RIGHT,'!',k[WIDTH]);
-            }
-            add_mask(&p,j);
-        }
-        memset(s,0xf1,sizeof s);
-        memcpy(s+15,"aaab4 aa aaaa1\r12:3aaaa9 aaaa34!!",33);
-        memset(s+63,'a',32);
-        memset(s+95,'0',64);
-        memset(s+159,'!',32);
-        for(int n=4;n<=195;n++)check(f[fidx],&p,s,n);
-        memset(s+BLOCK-1,'a',32);
-        int runs[]={1,63,64,65,200};
-        for(int j=0;j<5;j++){
-            memset(s+BLOCK+31,'7',runs[j]);
-            memset(s+BLOCK+31+runs[j],'!',32);
-            check(f[fidx],&p,s,sizeof s);
-        }
-    }
+    for (int i=0;i<nf;i++) exercise(f[i]);
     printf("PASS native fields implementations=%d trials=%d resumes=%d\n",nf,checks,resumes);
 }
