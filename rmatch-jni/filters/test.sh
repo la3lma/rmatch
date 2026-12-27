@@ -10,11 +10,15 @@ case "$(uname -s)" in
   *) exit 1 ;;
 esac
 inc="${JNI_INCLUDE:-$JAVA_HOME/include}"
-for check in verify verify_words verify_keywords; do
+for check in verify verify_words verify_keywords verify_gap; do
   "${CC:-cc}" -std=c11 -Wall -Wextra -Werror -O3 -Ibuild/include -I"$inc" -I"$inc/$system" \
     "test/$check.c" -o "build/$check"
   "build/$check"
 done
+
+"${CC:-cc}" -std=c11 -Wall -Wextra -Werror -O3 -Ibuild/include -I"$inc" -I"$inc/$system" \
+  -DPREPARED_GAP test/verify_gap.c -o build/verify_prepared
+build/verify_prepared
 
 mods="$RMATCH_JAR:build/rmatch-jni-filters.jar"
 mod=no.rmz.rmatch.jni.filters
@@ -36,5 +40,10 @@ for native in false true; do
   run_case StructureOracle "$@"
   run_case IdentifierOracle "$@"
   run_case FeatureOracle both
+  if [ "$native" = true ]; then
+    run_case PreparedGapOracle
+  else
+    run_case PreparedGapOracle fallback
+  fi
 done
 run_case Independence
