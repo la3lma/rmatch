@@ -10,11 +10,14 @@ static void check(WordPlan *p,int length,int vector){
     assert(s);
     p->total=length;
     for(int i=0;i<length;i++)s[i]='a';
-    for(int i=0;i+20<length;i+=50) {
-        const jchar *word=p->data[(i/50)%WORDS];
+    for(int i=0;i+34<length;i+=51) {
+        const jchar *word=p->data[(i/51)%WORDS];
         for(int j=0;j<word[0];j++)s[i+j]=word[j+1];
-        s[i+18]=0xd800;
-        s[i+19]=0x161;
+        // An alias of the leading unit must never pass exact verification.
+        for(int j=0;j<word[0];j++)s[i+17+j]=word[j+1];
+        s[i+17]+=0x100;
+        s[i+33]=0xd800;
+        s[i+34]=0x161;
     }
     for(int from=0;from<length-1;){
         p->used=0;
@@ -52,6 +55,17 @@ int main(void){
         check(p,8200,vector);
     }
     assert(resumes>0);
+    // Walk all SIMD lanes with sparse starts, dissimilar keys, short
+    // literals, and UTF-16 impostors with the same low bytes.
+    const char alphabet[]="0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ_abcdefghijklmnopqrstuvwxyz";
+    for(int i=0;i<WORDS;i++){
+        jchar *word=p->data[i];
+        word[0]=2+i%15;
+        for(int j=1;j<=word[0];j++)
+            word[j]=alphabet[(i*(2*j+1)+i/7+j*j)%(sizeof alphabet-1)];
+    }
+    if(!build_words(p,WORDS))abort();
+    check(p,8193,1);
     free(p);
     printf("PASS native keywords hits=%d resumes=%d\n",hits,resumes);
 }

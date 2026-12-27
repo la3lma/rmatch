@@ -4,12 +4,19 @@
 #include <string.h>
 #if defined(__x86_64__)
 #include <immintrin.h>
+#elif defined(__aarch64__) && defined(__ARM_NEON) && defined(__AARCH64EL__)
+#include <arm_neon.h>
+#define WORD_NEON 1
 #endif
 
 enum { WORDS=96, WORD_STRIDE=17, WORD_CAP=6144, WINDOW=8192 };
 typedef struct {
     jchar data[WORDS][WORD_STRIDE];
+#ifdef WORD_NEON
+    uint8_t parts[2][64];
+#else
     uint16_t parts[4][64];
+#endif
     uint8_t head[4096], next[WORDS];
     uint16_t mask[4096];
     jint pairs[WORD_CAP*2];
@@ -39,6 +46,13 @@ static int build_words(WordPlan *p,int count) {
         depth[j+1]=depth[link]+1;
         if(depth[j+1]>p->fanout)p->fanout=depth[j+1];
         p->mask[i]|=n==2?65535u:1u<<(w[2]&15);
+#ifdef WORD_NEON
+        // Two projections of the leading pair. A short literal admits
+        // every third unit. Collisions only add exact checks in hit().
+        unsigned x=(8*w[0]+w[1])&63, y=(w[0]+8*w[1])&63;
+        p->parts[0][x]|=n==2?255u:1u<<(w[2]&7);
+        p->parts[1][y]|=n==2?255u:1u<<((w[2]>>2)&7);
+#else
         if(n==2){
             p->parts[0][w[0]&63]|=1u<<(w[1]&15);
             p->parts[1][w[1]&63]|=1u<<(w[0]&15);
@@ -47,6 +61,7 @@ static int build_words(WordPlan *p,int count) {
             p->parts[2][h&63]|=1u<<((h>>6)&15);
             p->parts[3][h>>10]|=1u<<((h>>4)&15);
         }
+#endif
     }
     p->window=p->fanout>4?32768/p->fanout:WINDOW;
     p->used=0;
@@ -109,11 +124,46 @@ static jint word_x86(WordPlan *p,const jchar *s,jint begin,jint end) {
     }
     return word_scalar(p,s,begin,end);
 }
+#elif defined(WORD_NEON)
+static inline uint8x16_t low_bytes(const jchar *s) {
+    return vcombine_u8(vmovn_u16(vld1q_u16(s)),vmovn_u16(vld1q_u16(s+8)));
+}
+
+static inline uint8x16_t admits(uint8x16x4_t table,uint8x16_t a,uint8x16_t b,uint8x16_t c) {
+    uint8x16_t key=vandq_u8(vaddq_u8(vshlq_n_u8(a,3),b),vdupq_n_u8(63));
+    int8x16_t bit=vreinterpretq_s8_u8(vandq_u8(c,vdupq_n_u8(7)));
+    return vtstq_u8(vqtbl4q_u8(table,key),vshlq_u8(vdupq_n_u8(1),bit));
+}
+
+static jint word_arm(WordPlan *p,const jchar *s,jint begin,jint end) {
+    // end is exclusive for starts, so s[end] is the last readable unit.
+    if(end-begin>=31) {
+        uint8x16x4_t x=vld1q_u8_x4(p->parts[0]), y=vld1q_u8_x4(p->parts[1]);
+        uint8x16_t a=low_bytes(s+begin);
+        for(;end-begin>=31;begin+=16) {
+            uint8x16_t next=low_bytes(s+begin+16);
+            uint8x16_t b=vextq_u8(a,next,1), c=vextq_u8(a,next,2);
+            uint8x16_t possible=vandq_u8(admits(x,a,b,c),admits(y,b,a,vshrq_n_u8(c,2)));
+            // Keep one bit per nibble and visit candidate starts in order.
+            uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(possible),4);
+            uint64_t m=vget_lane_u64(vreinterpret_u64_u8(packed),0) & UINT64_C(0x1111111111111111);
+            while(m) {
+                int i=begin+__builtin_ctzll(m)/4;
+                if(!hit(p,s,i))return i;
+                m&=m-1;
+            }
+            a=next;
+        }
+    }
+    return word_scalar(p,s,begin,end);
+}
 #endif
 static jint scan_words(WordPlan *p,const jchar *s,jint begin,jint end) {
 #if defined(__x86_64__)
     if (__builtin_cpu_supports("avx512bw") && __builtin_cpu_supports("avx512f"))
         return word_x86(p,s,begin,end);
+#elif defined(WORD_NEON)
+    return word_arm(p,s,begin,end);
 #endif
     return word_scalar(p,s,begin,end);
 }
