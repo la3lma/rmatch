@@ -262,4 +262,26 @@ public final class RecordAutomaton {
   private static boolean isWord(final int c) {
     return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_';
   }
+
+  /** Keep the optional loop in its own class. */
+  public static final class Reuse {
+    private Reuse() {}
+
+    /** Accumulate hits into an empty destination while the caller holds the rule set lock. */
+    public static void scan(final RecordAutomaton owner, final String record, final BitSet hits) {
+      State pending = owner.initial;
+      int row = pending.row;
+      // Resolve can grow the table. Read it from the owner again on the next step.
+      for (int i = 0; i <= record.length(); i++) {
+        final int ch = i < record.length() ? checked(record.charAt(i)) : END;
+        final int offset = owner.table[row + ch];
+        if (offset <= 0) {
+          pending = owner.resolve(pending, row, ch, offset, hits);
+          row = pending.row;
+        } else {
+          row = offset;
+        }
+      }
+    }
+  }
 }

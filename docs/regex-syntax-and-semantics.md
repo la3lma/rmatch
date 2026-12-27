@@ -141,6 +141,23 @@ Identical expressions retain distinct indices. Strict `compile` throws
 the underlying compiler aborts construction in either mode. Calls on one
 instance are serialized. Reuse the set across records, then close it.
 
+For repeated scans, callers can supply a reusable result buffer.
+
+```java
+var hits = new BitSet();
+try (var set = AsciiRuleSet.compile(patterns)) {
+  for (String record : records) {
+    AsciiRuleSet.Reuse.matchingRulesInto(set, record, hits);
+    // Consume hits here. Clone it to retain a snapshot across calls.
+  }
+}
+```
+
+Each call replaces all bits in the destination. Keep the buffer private to
+the calling thread. An invalid or null record leaves the buffer empty. A
+closed rule set throws before touching the buffer. Calls use the same lock
+as `matchingRules` and `close`.
+
 The record matcher merges overlapping starts that reach the same automaton node.
 It caches transitions across records, including the word and record boundaries
 needed for assertions. The table grows on demand to 32,768 rows at most, with

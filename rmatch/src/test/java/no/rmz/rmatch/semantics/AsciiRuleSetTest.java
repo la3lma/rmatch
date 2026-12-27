@@ -233,6 +233,11 @@ public class AsciiRuleSetTest {
       for (int i = 0; i < 32768; i++) {
         final String text = Integer.toBinaryString(32768 | i).substring(1);
         assertEquals(ids(i < 16384 ? 1 : 0), rules.matchingRules(text));
+        if (i % 127 == 0) {
+          var dst = ids(8);
+          AsciiRuleSet.Reuse.matchingRulesInto(rules, text, dst);
+          assertEquals(ids(i < 16384 ? 1 : 0), dst);
+        }
       }
       assertEquals(ids(2), rules.matchingRules("111111111111110!"));
       assertEquals(ids(0), rules.matchingRules("111111111111111"));
@@ -254,5 +259,46 @@ public class AsciiRuleSetTest {
       assertEquals(ids(2, 3, 4), set.matchingRules("\0\u007f\r"));
       assertEquals(ids(5), set.matchingRules("a".repeat(200) + "b"));
     }
+  }
+
+  @Test
+  void reuseReplacesAllBitsAndLeavesIndependentResultsIntact() throws Exception {
+    var patterns = new java.util.ArrayList<>(java.util.Collections.nCopies(130, "x"));
+    patterns.add("y$");
+    patterns.add("^a{200}b$");
+    var dst = ids(721);
+    try (var set = AsciiRuleSet.compile(patterns)) {
+      var saved = set.matchingRules("y");
+      for (int pass = 0; pass < 2; pass++) {
+        for (String text : List.of("xy", "a".repeat(200) + "b", "x", "", "y", "z")) {
+          AsciiRuleSet.Reuse.matchingRulesInto(set, text, dst);
+          assertEquals(set.matchingRules(text), dst);
+        }
+      }
+      assertEquals(ids(130), saved);
+    }
+  }
+
+  @Test
+  void reuseClearsPartialResultsAndChecksCloseBeforeWriting() throws Exception {
+    var dst = ids(99);
+    var set = AsciiRuleSet.compile(List.of("x", "y$"));
+    try (set) {
+      for (String bad : List.of("x!\n", "x!\u0080", "x!\uffff")) {
+        assertThrows(
+            IllegalArgumentException.class,
+            () -> AsciiRuleSet.Reuse.matchingRulesInto(set, bad, dst));
+        assertTrue(dst.isEmpty());
+        AsciiRuleSet.Reuse.matchingRulesInto(set, "y", dst);
+        assertEquals(ids(1), dst);
+      }
+      assertThrows(
+          NullPointerException.class, () -> AsciiRuleSet.Reuse.matchingRulesInto(set, null, dst));
+      assertTrue(dst.isEmpty());
+      AsciiRuleSet.Reuse.matchingRulesInto(set, "x", dst);
+    }
+    assertThrows(
+        IllegalStateException.class, () -> AsciiRuleSet.Reuse.matchingRulesInto(set, "y", dst));
+    assertEquals(ids(0), dst);
   }
 }
