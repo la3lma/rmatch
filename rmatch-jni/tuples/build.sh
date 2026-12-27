@@ -20,5 +20,8 @@ esac
   -Ibuild/include -I"$inc" -I"$inc/$system" native/events.c -o "build/librmatch_tuples.$suffix"
 "${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
   -Ibuild/include -I"$inc" -I"$inc/$system" native/fields.c -o "build/librmatch_byte_fields.$suffix"
+# Keep reverse-anchor checks out of the existing decimal tuple kernel.
+"${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
+  -Ibuild/include -I"$inc" -I"$inc/$system" -DRMATCH_MIXED_RUNS native/fields.c -o "build/librmatch_run_fields.$suffix"
 "${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
   -Ibuild/include -I"$inc" -I"$inc/$system" native/anchored.c -o "build/librmatch_anchored_fields.$suffix"

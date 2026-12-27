@@ -26,7 +26,11 @@ public final class ByteTupleOracle implements AutoCloseable {
   private Frame current;
 
   private ByteTupleOracle(boolean region, List<String> rules) throws Exception {
-    matcher = region ? ByteTupleFields.newRegionMatcher() : ByteTupleFields.newSingleMatcher();
+    this(region ? ByteTupleFields.newRegionMatcher() : ByteTupleFields.newSingleMatcher(), rules);
+  }
+
+  private ByteTupleOracle(Matcher matcher, List<String> rules) throws Exception {
+    this.matcher = matcher;
     for (String rule : rules) {
       int id = patterns.size();
       patterns.add(Pattern.compile("(?=(" + rule + "))"));
@@ -71,7 +75,33 @@ public final class ByteTupleOracle implements AutoCloseable {
 
   public void close() { matcher.close(); }
 
+  private static void runs() throws Exception {
+    var rules = List.of("node[0-9]", "node[0-9]+/", "blk_[0-9]+[ \\r]",
+        " [A-Z]+ dfs\\.", "x [A-Z]+ dfs\\.", "note-[A-Z]+:end");
+    // Two reverse rules share an anchor and overlap. The two node rules
+    // also keep the nested scans in the callback above eligible.
+    String sample = "x WARN dfs.\u00ffnode7/blk_42\rnote-Z:end";
+    try (var t = new ByteTupleOracle(ByteTupleFields.newRunMatcher(), rules)) {
+      t.scan(sample, false, -2);
+      t.scan(" dfs.ABC dfs.x  dfs.x Aa dfs.x A\u00ffB dfs.note-:end\0note-A:en", true, 0);
+      for (int shift = -6; shift <= 6; ++shift)
+        t.scan("!".repeat(8192 - "x WARN".length() + shift) + sample, true, 0);
+      t.scan("blk_" + "7".repeat(65537) + " x " + "Z".repeat(65537) + " dfs.", true, 0);
+      String dense = sample.repeat(900);
+      for (int stop : new int[]{1, 1023, 1024, 1025, 4097, -1, 0}) t.scan(dense, true, stop);
+    }
+    // Each ambiguous delimiter must disable native routing for the whole set.
+    for (String rule : List.of("preA[A-Z]+:end", "pre-[A-Z]+ABCD")) {
+      var unsupported = new ArrayList<>(rules);
+      unsupported.add(rule);
+      try (var t = new ByteTupleOracle(ByteTupleFields.newRunMatcher(), unsupported)) {
+        t.scan("preABC:end pre-ZABCD " + sample, false, 0);
+      }
+    }
+  }
+
   public static void main(String[] args) throws Exception {
+    runs();
     for (boolean region : new boolean[]{false, true}) {
       var rules = new ArrayList<>(List.of("node[0-9]", "node[0-9]+/",
           "[0-9]{2}/[0-9]{2}", "node[0-9]/", "xnode[0-9]+/"));

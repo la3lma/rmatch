@@ -18,7 +18,7 @@ final class FieldSets {
 
   private static final AtomicLong COPIES = new AtomicLong();
   public static long copyCount() { return COPIES.get(); }
-  private static String literal(String source) {
+  static String literal(String source) {
     if (source.isEmpty() || source.length() > 64) return null;
     StringBuilder out = new StringBuilder();
     for (int i=0; i<source.length(); i++) {

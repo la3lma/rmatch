@@ -6,7 +6,13 @@
 #elif defined(__x86_64__)
 #include <immintrin.h>
 #endif
+#ifdef RMATCH_MIXED_RUNS
+#include "no_rmz_rmatch_jni_tuples_ByteTupleFields_RunKernel.h"
+#define SCAN_ENTRY Java_no_rmz_rmatch_jni_tuples_ByteTupleFields_00024RunKernel_scan
+#else
 #include "no_rmz_rmatch_jni_tuples_ByteTupleFields_Kernel.h"
+#define SCAN_ENTRY Java_no_rmz_rmatch_jni_tuples_ByteTupleFields_00024Kernel_scan
+#endif
 
 /* One row per rule. Positions 1..32 hold the literal or decimal template.
  * The remaining bytes describe the run and the required trailing delimiter. */
@@ -14,7 +20,7 @@ enum { BLOCK=8192, NR=16, STRIDE=68, BATCH=1024, LOOK=128 };
 /* A 32-byte prefix, 64 digits and a 32-byte suffix fit the lookahead.
  * A 65th digit delegates the rest of the match to Java. */
 _Static_assert(LOOK>=32+64+32, "insufficient lookahead");
-enum { PLUS=33, SEP=34, WIDTH=35, RIGHT=36 };
+enum { PLUS=33, SEP=34, WIDTH=35, RIGHT=36, REVERSE=2 };
 typedef struct {
     uint8_t plan[NR][STRIDE];
     uint8_t table[4][16];
@@ -53,6 +59,10 @@ static inline int length_at(const uint8_t *s, int available, const uint8_t *key)
         }
         return n;
     }
+#ifdef RMATCH_MIXED_RUNS
+    // For a suffix anchor Java checks the preceding run after release.
+    if (key[PLUS]==REVERSE) return memcmp(s,key+1,n) ? -1 : 0;
+#endif
     if (n==available || !digit(s[n]) || memcmp(s,key+1,n)) return -1;
     int pos=n+1;
     if (key[PLUS]) {
@@ -119,7 +129,7 @@ static int decode(JNIEnv *env, jcharArray plan, SetPlan *p) {
     return 1;
 }
 
-JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_tuples_ByteTupleFields_00024Kernel_scan
+JNIEXPORT jlong JNICALL SCAN_ENTRY
   (JNIEnv *env,jclass cls,jbyteArray text,jcharArray plan,jint from,jintArray output,jboolean regions) {
     (void)cls;
     if (!text || !plan || !output || from<0 || (*env)->GetArrayLength(env,output)<3*BATCH) return 0;
