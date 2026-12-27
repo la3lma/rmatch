@@ -88,6 +88,17 @@ static void check(const char *name, Scanner run) {
         }
     }
 
+    // Two false pairs before the third active block. Rotate that block
+    // through all four subgroup positions and check a straddling hit.
+    for (int lane = 0; lane < 64; ++lane) {
+        jchar s[194] = {0};
+        plant(s, 15, "aex");
+        plant(s, 47, "aex");
+        plant(s, 64 + lane, "aei");
+        plant(s, 191, "aei");
+        verify(run, s, 194, 0, "aei");
+    }
+
     /* Exhaust dense lanes at capacity, continuation and exact end boundaries. */
     const jint edges[] = {3, 8, 16, 32, 64, CAP, CAP*2, WINDOW, WINDOW*2};
     for (size_t k = 0; k < sizeof edges / sizeof edges[0]; k++) {
@@ -127,7 +138,99 @@ static void check(const char *name, Scanner run) {
            kernel, cases, batches, full, events);
 }
 
+// Force copied loans without depending on a particular JVM's String layout.
+static jchar text[67*WINDOW+5];
+static int held, loans, copy_at, published;
+
+static jsize JNICALL text_length(JNIEnv *e, jstring s) {
+    (void)e; (void)s;
+    if (held) abort();
+    return sizeof text / sizeof text[0];
+}
+static jsize JNICALL capacity(JNIEnv *e, jarray a) {
+    (void)e; (void)a;
+    if (held) abort();
+    return CAP;
+}
+static const jchar *JNICALL borrow(JNIEnv *e, jstring s, jboolean *copy) {
+    (void)e; (void)s;
+    if (held) abort();
+    held = 1;
+    *copy = ++loans == copy_at;
+    return text;
+}
+static void JNICALL release(JNIEnv *e, jstring s, const jchar *p) {
+    (void)e; (void)s;
+    if (!held || p != text) abort();
+    held = 0;
+}
+static void JNICALL publish(JNIEnv *e, jintArray a, jsize off, jsize n, const jint *p) {
+    (void)e; (void)a;
+    if (held || off || n != 1 || published != -1) abort();
+    published = p[0];
+}
+
+static jlong next_batch(jint from) {
+    static const struct JNINativeInterface_ table = {
+        .GetStringLength=text_length, .GetArrayLength=capacity, .GetStringCritical=borrow,
+        .ReleaseStringCritical=release, .SetIntArrayRegion=publish
+    };
+    JNIEnv env = &table;
+    const jint word = 'a' | ('e' << 8) | ('i' << 16);
+    published = -1;
+    jlong result = Java_no_rmz_rmatch_jni_Kernel_next(
+        &env, NULL, (jstring)(void *)text, word, from, (jintArray)(void *)&published);
+    if (held) abort();
+    return result;
+}
+
+static void check_loans(void) {
+    const jint limit = 67*WINDOW+3;
+    const jint hits[] = {WINDOW-1, 3*WINDOW-1, limit-1};
+    for (int i=0; i<3; ++i) plant(text, hits[i], "aei");
+    // The middle gap is exactly 64 empty windows. Check the platform limit.
+    jlong empty = next_batch(3*WINDOW);
+#if defined(__x86_64__) || (defined(__aarch64__) && !defined(__AARCH64EB__))
+    const int bound = 64;
+#else
+    const int bound = 1;
+#endif
+    if (loans != bound || published != -1
+            || empty != ((jlong)(3+bound)*WINDOW << 32)) abort();
+
+    const int faults[] = {0, 1, 2, 3, 4, 66, 67, 68};
+    for (size_t i=0; i<sizeof faults / sizeof faults[0]; ++i) {
+        copy_at = faults[i];
+        loans = 0;
+        jint cursor = 0;
+        int count = 0;
+        while (cursor < limit) {
+            if (count >= 3) abort();
+            int last = hits[count]/WINDOW + 1;
+            if (last > loans + bound) last = loans + bound;
+            jint stop = last*WINDOW < limit ? last*WINDOW : limit;
+            jlong result = next_batch(cursor);
+            if (copy_at && copy_at <= last) {
+                if (loans != copy_at || result != -1 || published != -1) abort();
+                // Replay only this call's unpublished suffix, as Java does.
+                for (jint k=cursor; k<limit; ++k)
+                    if (text[k]=='a' && text[k+1]=='e' && text[k+2]=='i')
+                        if (count >= 3 || hits[count++] != k) abort();
+                break;
+            }
+            int hit = hits[count] < stop;
+            if (loans != last || result != (((jlong)stop << 32) | hit)
+                    || published != (hit ? hits[count] : -1)) abort();
+            count += hit;
+            cursor = stop;
+        }
+        if (count != 3) abort();
+    }
+    printf("PASS JNI empty-window bound=%d copy and resume checks\n", bound);
+}
+
 int main(void) {
+    check_loans();
     check("tail", tail);
 #if defined(__aarch64__) && !defined(__AARCH64EB__)
     check("neon", neon);

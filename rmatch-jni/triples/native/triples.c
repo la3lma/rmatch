@@ -28,6 +28,22 @@ static jint tail(const jchar *s, jint at, jint end, jint word, Results *r) {
 static inline uint8x8_t pair8(const jchar *s, uint16x8_t a, uint16x8_t b) {
     return vmovn_u16(vandq_u16(vceqq_u16(vld1q_u16(s),a),vceqq_u16(vld1q_u16(s+1),b)));
 }
+static inline uint8x16_t pair16(const jchar *s, uint16x8_t a, uint16x8_t b) {
+    return vcombine_u8(pair8(s,a,b),pair8(s+8,a,b));
+}
+// A false return leaves the third active block for the dense loop.
+static inline int sparse16(const jchar *s, jint at, jint word, Results *r,
+                           uint8x16_t lanes, unsigned *active) {
+    uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(lanes),4);
+    uint64_t mask=vget_lane_u64(vreinterpret_u64_u8(packed),0)&UINT64_C(0x1111111111111111);
+    if (mask && ++*active>2) return 0;
+    while (mask) {
+        int pos=at+(__builtin_ctzll(mask)>>2);
+        if (s[pos+2]==((word>>16)&255)) r->hits[r->size++]=pos;
+        mask&=mask-1;
+    }
+    return 1;
+}
 static inline uint8x8_t match8(const jchar *s, uint16x8_t a, uint16x8_t b, uint16x8_t c) {
     uint16x8_t x=vceqq_u16(vld1q_u16(s),a);
     uint16x8_t y=vceqq_u16(vld1q_u16(s+1),b);
@@ -37,21 +53,25 @@ static inline uint8x8_t match8(const jchar *s, uint16x8_t a, uint16x8_t b, uint1
 static jint neon(const jchar *s, jint at, jint end, jint word, Results *r) {
     const uint16x8_t a=vdupq_n_u16(word&255), b=vdupq_n_u16((word>>8)&255),
                      c=vdupq_n_u16((word>>16)&255);
-    // Verify rare adjacent pairs directly. Revisit the third active
-    // block with the dense kernel so its candidates are emitted only once.
+    // Reject 64 empty starts with one reduction. On a hit retain the
+    // original order and count of active 16-start blocks.
     unsigned active=0;
-    while (end-at>=16 && r->size<=CAP-16) {
-        uint8x16_t lanes=vcombine_u8(pair8(s+at,a,b),pair8(s+at+8,a,b));
-        uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(lanes),4);
-        uint64_t mask=vget_lane_u64(vreinterpret_u64_u8(packed),0)&UINT64_C(0x1111111111111111);
-        if (mask && ++active>2) break;
-        while (mask) {
-            int pos=at+(__builtin_ctzll(mask)>>2);
-            if(s[pos+2]==((word>>16)&255)) r->hits[r->size++]=pos;
-            mask&=mask-1;
+    while (end-at>=64 && r->size<=CAP-64) {
+        uint8x16_t w=pair16(s+at,a,b), x=pair16(s+at+16,a,b);
+        uint8x16_t y=pair16(s+at+32,a,b), z=pair16(s+at+48,a,b);
+        if (vmaxvq_u8(vorrq_u8(vorrq_u8(w,x),vorrq_u8(y,z)))) {
+            if (!sparse16(s,at,word,r,w,&active)) goto dense;
+            if (!sparse16(s,at+16,word,r,x,&active)) { at+=16; goto dense; }
+            if (!sparse16(s,at+32,word,r,y,&active)) { at+=32; goto dense; }
+            if (!sparse16(s,at+48,word,r,z,&active)) { at+=48; goto dense; }
         }
+        at+=64;
+    }
+    while (end-at>=16 && r->size<=CAP-16) {
+        if (!sparse16(s,at,word,r,pair16(s+at,a,b),&active)) break;
         at+=16;
     }
+dense:
     while (end-at>=16 && r->size<=CAP-16) {
         uint8x16_t lanes=vcombine_u8(match8(s+at,a,b,c),match8(s+at+8,a,b,c));
         uint8x8_t packed=vshrn_n_u16(vreinterpretq_u16_u8(lanes),4);
@@ -156,13 +176,15 @@ JNIEXPORT jint JNICALL Java_no_rmz_rmatch_jni_Kernel_abi(JNIEnv *env, jclass cls
     return 1;
 }
 
-#if defined(__x86_64__)
+#if defined(__x86_64__) || (defined(__aarch64__) && !defined(__AARCH64EB__))
 // Enter only after a full window with no callbacks. No result has been
 // published, so Java can replay from the original offset if the VM copies.
 __attribute__((noinline))
 static jlong skip_empty(JNIEnv *env,jstring text,jint word,jint next,jint limit,
                         jintArray output,Scanner scan,Results *r) {
+#if defined(__x86_64__)
     if (scan==avx512 && __builtin_cpu_supports("avx512vbmi")) scan=sparse64;
+#endif
     for (int loan=1;loan<64 && next<limit;loan++) {
         const jint end=limit-next>WINDOW ? next+WINDOW : limit;
         jboolean copy=JNI_FALSE;
@@ -197,7 +219,7 @@ JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_Kernel_next
     (*env)->ReleaseStringCritical(env,text,s);
     if (copy) return -1;
     if (result.size) (*env)->SetIntArrayRegion(env,output,0,result.size,result.hits);
-#if defined(__x86_64__)
+#if defined(__x86_64__) || (defined(__aarch64__) && !defined(__AARCH64EB__))
     else if (next<limit) return skip_empty(env,text,word,next,limit,output,scan,&result);
 #endif
     return ((jlong)next<<32) | result.size;
