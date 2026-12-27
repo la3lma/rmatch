@@ -64,7 +64,14 @@ public final class PreparedGapOracle {
     return HIT + "!".repeat(length - 2 * HIT.length()) + HIT;
   }
 
-  private static void fallback() throws Exception {
+  private static void fallback(boolean library) throws Exception {
+    if (!library) {
+      String text = WIDE + sized(MIN);
+      check(text, RMatch.stringBuffer(text), 0, GAP);
+      check(text, RMatch.stringBuffer(text), 0, "Sherlock.Holmes");
+      route(0, 0);
+      return;
+    }
     check("", prepare(""), 0, GAP);
     String shortText = sized(MIN - 1);
     check(shortText, prepare(shortText), 0, GAP);
@@ -84,10 +91,13 @@ public final class PreparedGapOracle {
       String text = sized(n);
       check(text, prepare(text), 1, GAP);
     }
-    // Exercise both the one-byte charset conversion and its position-preserving
-    // fallback, including unpaired surrogates, low-byte aliases and a real pair.
+    // Preserve unpaired surrogates, low-byte aliases and a real pair.
     for (String lead : new String[]{"?é界\ud800!\udc00", WIDE}) {
       String text = lead + "Sherlock\u0120Holmes!\u0153herlock Holmes!" + sized(MIN);
+      check(text, prepare(text), 1, GAP);
+    }
+    for (int i = -1; i <= 1; ++i) {
+      String text = "!".repeat(2047 + i) + "\ud83d\ude00" + HIT + sized(MIN);
       check(text, prepare(text), 1, GAP);
     }
     var aliases = new StringBuilder(WIDE);
@@ -152,7 +162,7 @@ public final class PreparedGapOracle {
   }
 
   public static void main(String[] args) throws Exception {
-    fallback();
+    fallback(args.length == 0);
     if (args.length == 0) {
       boundaries();
       callbacks();

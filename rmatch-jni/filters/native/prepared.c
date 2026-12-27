@@ -66,6 +66,27 @@ static Scanner choose(void) {
     return tail;
 }
 
+/* No critical loans during conversion. Saturate non-ASCII units so a
+ * high byte can never turn a different unit into a literal or a space. */
+JNIEXPORT void JNICALL Java_no_rmz_rmatch_jni_filters_PreparedGapMatchers_00024Native_packV1
+  (JNIEnv *env,jclass cls,jstring text,jbyteArray units) {
+    (void)cls;
+    enum { CHUNK=2048 };
+    jchar block[CHUNK];
+    jbyte bytes[CHUNK];
+    jint length=(*env)->GetStringLength(env,text);
+    for (jint at=0; at<length;) {
+        jint count=length-at>CHUNK ? CHUNK : length-at;
+        (*env)->GetStringRegion(env,text,at,count,block);
+        if ((*env)->ExceptionCheck(env)) return;
+        for (jint i=0; i<count; ++i)
+            bytes[i]=block[i]<128 ? (jbyte)block[i] : (jbyte)-1;
+        (*env)->SetByteArrayRegion(env,units,at,count,bytes);
+        if ((*env)->ExceptionCheck(env)) return;
+        at+=count;
+    }
+}
+
 JNIEXPORT jlong JNICALL Java_no_rmz_rmatch_jni_filters_PreparedGapMatchers_00024Native_nextV1
   (JNIEnv *env,jclass cls,jbyteArray text,jbyteArray prefix,jbyteArray suffix,jint from,jintArray output) {
     (void)cls;

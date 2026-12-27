@@ -40,12 +40,13 @@ nonmatching byte, including both halves of a surrogate pair. Callbacks receive
 the original view with UTF-16 offsets. Prefer the regular String path for
 one-off searches.
 
-The new factory uses `librmatch_prepared_gaps` only for the default fastpath
-engine, a prepared view of at least 16,384 units and one ASCII alphanumeric
+Calling `prepare` explicitly loads `librmatch_prepared_gaps`. Conversion reads
+2,048 code units per chunk. The new factory scans natively only with the
+default fastpath engine, a prepared view of at least 16,384 units and one ASCII alphanumeric
 prefix (3–32 characters) and suffix (1–32) separated by `\s+`. The gap
 accepts space and U+0009 through U+000D. The sampler for ordinary strings is
-unnecessary here. Other searches fall back to Java. A missing library on an
-eligible scan raises a linkage error.
+unnecessary here. Other searches fall back to Java. A missing library raises a
+linkage error at preparation. The factory alone does not load the library.
 
 The scanner uses NEON on little-endian AArch64, AVX-512F/BW on supporting
 x86-64 CPUs and a scalar loop elsewhere. Each array loan covers at most

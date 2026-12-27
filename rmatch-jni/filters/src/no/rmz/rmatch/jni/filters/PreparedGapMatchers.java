@@ -21,39 +21,20 @@ public final class PreparedGapMatchers {
   /**
    * Retains the original String and adds one byte per UTF-16 unit. The immutable
    * view is independent of the rule and can be shared by multiple matchers.
+   * This explicit conversion requires the rmatch_prepared_gaps native library.
    */
   public static Buffer prepare(String text) {
     return new View(Objects.requireNonNull(text));
   }
 
   private static final class View implements Buffer {
-    private static final boolean SAFE_REPLACEMENT = safeReplacement();
     final String text;
     final byte[] units;
 
     View(String text) {
       this.text = text;
-      units = encode(text);
-    }
-
-    private static boolean safeReplacement() {
-      byte[] bytes = StandardCharsets.ISO_8859_1.newEncoder().replacement();
-      return bytes.length == 1 && bytes[0] == '?';
-    }
-
-    private static byte[] encode(String text) {
-      // Latin-1 bytes above 127 and '?' cannot occur in either literal
-      // or in whitespace. A surrogate pair can shrink to one replacement.
-      if (SAFE_REPLACEMENT) {
-        byte[] bytes = text.getBytes(StandardCharsets.ISO_8859_1);
-        if (bytes.length == text.length()) return bytes;
-      }
-      byte[] bytes = new byte[text.length()];
-      for (int i = 0; i < bytes.length; ++i) {
-        char c = text.charAt(i);
-        bytes[i] = c < 128 ? (byte)c : -1;
-      }
-      return bytes;
+      units = new byte[text.length()];
+      Native.packV1(text, units);
     }
 
     @Override public boolean hasCharAt(long i) { return i >= 0 && i < units.length; }
@@ -72,6 +53,7 @@ public final class PreparedGapMatchers {
 
   private static final class Native {
     static { System.loadLibrary("rmatch_prepared_gaps"); }
+    static native void packV1(String text, byte[] units);
     static native long nextV1(byte[] text, byte[] prefix, byte[] suffix, int from, int[] results);
   }
 
