@@ -22,3 +22,5 @@ esac
   -Ibuild/include -I"$inc" -I"$inc/$system" native/filters.c -o "build/librmatch_filters.$suffix"
 "${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
   -Ibuild/include -I"$inc" -I"$inc/$system" native/keywords.c -o "build/librmatch_keywords.$suffix"
+"${CC:-cc}" -O3 -Wall -Wextra -Werror -std=c11 -fPIC -fvisibility=hidden "$kind" \
+  -Ibuild/include -I"$inc" -I"$inc/$system" native/prepared.c -o "build/librmatch_prepared_gaps.$suffix"
