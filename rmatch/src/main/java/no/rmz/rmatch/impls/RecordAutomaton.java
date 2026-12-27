@@ -262,4 +262,18 @@ public final class RecordAutomaton {
   private static boolean isWord(final int c) {
     return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_';
   }
+
+  /**
+   * Return null when cached transitions prove a miss. A zero cell needs construction and a negative
+   * cell emits IDs. In both cases replay from the original record boundary.
+   */
+  public BitSet matchUnlessKnownMiss(final String record) {
+    int row = initial.row;
+    final int[] transitions = table;
+    for (int i = 0; i < record.length(); i++) {
+      row = transitions[row + checked(record.charAt(i))];
+      if (row <= 0) return match(record);
+    }
+    return transitions[row + END] > 0 ? null : match(record);
+  }
 }
