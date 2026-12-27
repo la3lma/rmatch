@@ -144,6 +144,61 @@ public final class RecordAutomaton {
     return hits;
   }
 
+  /** Accumulate rule IDs into an empty result supplied by the owning rule set. */
+  public void match(final String record, final BitSet hits) {
+    finish(record, 0, initial, initial.row, hits);
+  }
+
+  /** Overlap the independent lookup chains of two records on one thread. */
+  public void pair(final String left, final String right, final BitSet first, final BitSet second) {
+    State a = initial;
+    State b = initial;
+    int x = initial.row;
+    int y = initial.row;
+    int[] transitions = table;
+    final int limit = Math.min(left.length(), right.length());
+    for (int i = 0; i < limit; i++) {
+      final int u = checked(left.charAt(i));
+      final int v = checked(right.charAt(i));
+      final int l = transitions[x + u];
+      final int r = transitions[y + v];
+      if (l > 0 && r > 0) {
+        x = l;
+        y = r;
+      } else {
+        if (l <= 0) a = resolve(a, x, u, l, first);
+        if (r <= 0) b = resolve(b, y, v, r, second);
+        x = l > 0 ? l : a.row;
+        y = r > 0 ? r : b.row;
+        transitions = table;
+      }
+    }
+    finish(left, limit, a, x, first);
+    finish(right, limit, b, y, second);
+  }
+
+  private void finish(
+      final String record,
+      final int start,
+      final State startState,
+      final int startRow,
+      final BitSet hits) {
+    State pending = startState;
+    int row = startRow;
+    // The paired tail and caller-owned output share this path. Keep the independent
+    // single-record loop above free of batch-specific arguments and profiles.
+    for (int i = start; i <= record.length(); i++) {
+      final int ch = i < record.length() ? checked(record.charAt(i)) : END;
+      final int offset = table[row + ch];
+      if (offset <= 0) {
+        pending = resolve(pending, row, ch, offset, hits);
+        row = pending.row;
+      } else {
+        row = offset;
+      }
+    }
+  }
+
   private static int checked(final char ch) {
     if (ch >= END || ch == '\n') throw new IllegalArgumentException("Expected one ASCII record");
     return ch;
