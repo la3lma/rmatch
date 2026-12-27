@@ -448,6 +448,10 @@ final class MatchSetImpl implements MatchSet {
     final Regexp r = m.getRegexp();
     r.abandonMatchSet(this);
     materialized.remove(r, m);
+    // A dead DFA path cannot progress or materialize another candidate.
+    if (currentNode == null) {
+      return;
+    }
     // Preserve the eager implementation's create-once invariant: once a regexp's match has
     // been removed from this match set, it must never be re-materialized here.
     if (spent == null) {
