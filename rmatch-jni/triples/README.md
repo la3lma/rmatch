@@ -15,9 +15,9 @@ The default fastpath engine, a standard string buffer of at least 16,384 UTF-16 
 
 ## Sparse and dense scans
 
-Native code borrows the String for up to 16,384 candidate starts at a time. It releases the String before borrowing again or delivering any callback. On little-endian AArch64 and x86-64, a JNI call can skip up to 64 consecutive empty windows. On other architectures it processes one window. The first nonempty batch returns immediately.
+Native code borrows the String for up to 16,384 candidate starts at a time. It releases the String before borrowing again or delivering any callback. On x86-64, a JNI call can skip up to 64 consecutive empty windows. On other architectures it processes one window. The first nonempty batch returns immediately.
 
-On little-endian AArch64 the scan checks four groups of 16 adjacent pairs together. It skips all 64 starts if none qualify. Otherwise it visits the groups in order and switches to full three-unit comparisons at the third group with candidates. On processors with AVX-512F, BW and VBMI, an empty first window enables a filter on the low bytes of adjacent UTF-16 units. Every candidate is checked against all three original units. The filter returns to full comparisons in dense regions. Other CPUs retain the existing comparison kernels.
+On ARM the scan screens adjacent pairs before switching to full three-unit comparisons when candidates are frequent. On processors with AVX-512F, BW and VBMI, an empty first window enables a filter on the low bytes of adjacent UTF-16 units. Every candidate is checked against all three original units. The filter returns to full comparisons in dense regions. Other CPUs retain the existing comparison kernels.
 
 ## Build and test
 
