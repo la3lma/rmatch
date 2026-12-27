@@ -205,9 +205,11 @@ public final class FilterMatchers {
     }
 
     private void emitCase(Buffer in, int[] batch, int count) {
-      for (int j = 0; j < count * 2; j += 2) {
+      Action[] actions = family.actions;
+      int width = prefix.length();
+      for (int j = 0, end = count * 2; j < end; j += 2) {
         int start = batch[j];
-        family.actions[batch[j + 1]].performMatch(in, start, start + prefix.length());
+        actions[batch[j + 1]].performMatch(in, start, start + width);
       }
     }
 
