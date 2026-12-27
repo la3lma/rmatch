@@ -15,8 +15,6 @@ package no.rmz.rmatch.impls;
 
 import static no.rmz.rmatch.internal.Checks.checkArgument;
 
-import java.lang.management.ManagementFactory;
-import java.lang.management.OperatingSystemMXBean;
 import no.rmz.rmatch.Matcher;
 import no.rmz.rmatch.compiler.NDFACompilerImpl;
 import no.rmz.rmatch.interfaces.RegexpFactory;
@@ -34,12 +32,8 @@ public final class MatcherFactory {
   /** Largest supported explicit matcher parallelism. */
   static final int MAX_PARALLELISM = 1024;
 
-  /** A management bean that we use to probe the execution environment. */
-  private static final OperatingSystemMXBean OS_MBEAN =
-      ManagementFactory.getOperatingSystemMXBean();
-
-  /** The number of processors available to us. */
-  private static final int AVAILABLE_PROCESSORS = OS_MBEAN.getAvailableProcessors();
+  // Take the same one-time CPU snapshot without initializing the management subsystem.
+  private static final int AVAILABLE_PROCESSORS = Runtime.getRuntime().availableProcessors();
 
   /**
    * Create the recommended matcher for this runtime.

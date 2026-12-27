@@ -22,6 +22,14 @@ import org.junit.jupiter.api.Test;
 public class MatcherFactoryParallelismTest {
 
   @Test
+  void defaultPartitionCountUsesTheJvmProcessorCount() {
+    final int processors = Runtime.getRuntime().availableProcessors();
+    assertEquals(processors, MatcherFactory.getAvailableProcessors());
+    assertEquals(
+        MatcherFactory.defaultParallelismFor(processors), MatcherFactory.getDefaultPartitionCount());
+  }
+
+  @Test
   void defaultParallelismScalesToCurrentHighEndProcessors() {
     assertEquals(1, MatcherFactory.defaultParallelismFor(1));
     assertEquals(1, MatcherFactory.defaultParallelismFor(2));

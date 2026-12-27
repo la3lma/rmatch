@@ -7,7 +7,6 @@
  */
 module no.rmz.rmatch {
   requires java.logging;
-  requires java.management;
 
   exports no.rmz.rmatch;
 }
