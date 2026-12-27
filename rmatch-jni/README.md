@@ -17,12 +17,13 @@ Call `newSingleMatcher()` on the class below. All class names are relative to `n
 | Three ASCII letters or digits | `NativeMatchers` | [triples](triples/) | `no.rmz.rmatch.jni` |
 | Wide literal | `wide.WideMatchers` | [wide](wide/) | `no.rmz.rmatch.jni.wide` |
 | Whitespace gap or complete ASCII case family | `filters.FilterMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
+| Reused text, one ASCII triple or all ASCII case spellings | `prepared.PreparedLiteralMatchers` | [prepared](prepared/) | `no.rmz.rmatch.jni.prepared` |
 | Repeated whitespace-gap searches on prepared text | `filters.PreparedGapMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 | Restricted structural patterns | `structures.StructureMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 | 128–1,024 literal identifiers | `structures.IdentifierMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 | 16–96 short literal keywords on UTF-16 text | `structures.KeywordMatchers` | [filters](filters/) | `no.rmz.rmatch.jni.filters` |
 
-Register the complete pattern set before scanning. Use one caller at a time, close the matcher after use and handle callbacks in any order. Offsets are half-open. With a String, pass `RMatch.stringBuffer(text)` and expect UTF-16 offsets. See each module for eligibility limits.
+Register the complete pattern set before scanning. Use one caller at a time, close the matcher after use and handle callbacks in any order. Offsets are half-open. For String input use `RMatch.stringBuffer(text)`, or the selected factory’s `prepare(text)` for a reusable view. Both report UTF-16 offsets. See each module for eligibility limits.
 
 ## Run the byte example
 
