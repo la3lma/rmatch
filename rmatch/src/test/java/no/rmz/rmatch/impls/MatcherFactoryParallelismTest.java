@@ -26,7 +26,8 @@ public class MatcherFactoryParallelismTest {
     final int processors = Runtime.getRuntime().availableProcessors();
     assertEquals(processors, MatcherFactory.getAvailableProcessors());
     assertEquals(
-        MatcherFactory.defaultParallelismFor(processors), MatcherFactory.getDefaultPartitionCount());
+        MatcherFactory.defaultParallelismFor(processors),
+        MatcherFactory.getDefaultPartitionCount());
   }
 
   @Test
