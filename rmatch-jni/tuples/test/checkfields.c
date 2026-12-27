@@ -11,6 +11,9 @@ static int brute(const uint8_t *k,const uint8_t *s,int left){
         if(i>=left || (c ? s[i]!=c : s[i]<'0'||s[i]>'9'))return -1;
     }
     if(!k[1])return i;
+#ifdef RMATCH_MIXED_RUNS
+    if(k[PLUS]==REVERSE)return 0; // confirmed suffix, Java checks the left side
+#endif
     while(i<left && s[i]>='0' && s[i]<='9'){
         i++;
         if(!k[PLUS])break;
@@ -74,12 +77,21 @@ static void exercise(Scan fn){
         else {
             memset(k+1,'a',k[0]);
             k[PLUS]=j&1;
+#ifdef RMATCH_MIXED_RUNS
+            if(j==14)k[PLUS]=REVERSE;
+#endif
             k[SEP]=(j%4==1 || j%4==2);
             k[WIDTH]=j==15 ? 32 : j%3;
             memset(k+RIGHT,'!',k[WIDTH]);
         }
         add_mask(&p,j);
     }
+#ifdef RMATCH_MIXED_RUNS
+    memset(s,'a',sizeof s);
+    before=resumes;
+    check(fn,&p,s,sizeof s);
+    assert(resumes>before);
+#endif
     memset(s,0xf1,sizeof s);
     const uint8_t sample[]="aaab4 aa aaaa1\r12:3aaaa9 aaaa34!!";
     _Static_assert(15+sizeof sample<=sizeof s, "sample must fit");

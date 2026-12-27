@@ -4,7 +4,7 @@ Optional matcher for a mixed set of four to fifteen literal-anchored digit field
 
 ## Build
 
-Set JAVA_HOME to JDK 21 or newer and RMATCH_JAR to an absolute path to the rmatch core JAR. Run `sh build.sh` to build `build/rmatch-jni-tuples.jar` and the three libraries `librmatch_tuples`, `librmatch_byte_fields` and `librmatch_anchored_fields` for your platform. Run `sh test.sh` for native and fallback checks. Optionally set FIXTURES to include the Thunderbird field corpus.
+Set JAVA_HOME to JDK 21 or newer and RMATCH_JAR to an absolute path to the rmatch core JAR. Run `sh build.sh` to build `build/rmatch-jni-tuples.jar` and the four libraries `librmatch_tuples`, `librmatch_byte_fields`, `librmatch_run_fields` and `librmatch_anchored_fields` for your platform. Run `sh test.sh` for native and fallback checks. Optionally set FIXTURES to include the Thunderbird field corpus.
 
 ## Opt in
 
@@ -23,6 +23,12 @@ Choose `ByteTupleFields.newSingleMatcher()` explicitly for stable ASCII or Latin
 Register all rules before scanning, then call `matcher.match(ByteTupleFields.wrapLatin1(bytes))`. Each unsigned byte represents one character. Callback offsets are half-open byte indices. Keep the whole array unchanged while any view is in use, including during callbacks. Use `copyLatin1(bytes)` for a snapshot. Decode multibyte text such as UTF-8 separately when character semantics matter.
 
 SIMD shortlists candidates. Native code checks the original bytes and returns batches of up to 1,024 events. The normal byte factory borrows the array for at most 8,192 starts at a time with 128 bytes of lookahead. The alternative `ByteTupleFields.newRegionMatcher()` copies bounded regions. Both release the input before Java callbacks and before following runs longer than 64 digits. No native state survives a call.
+
+## Mixed runs on byte inputs
+
+Use `ByteTupleFields.newRunMatcher()` for 5–16 distinct fields on the same Latin-1 byte views. This separate factory accepts decimal fields as above and expressions such as ` [A-Z]+ dfs\.`. The uppercase run requires a literal on each side. The left literal spans 1–32 units and the right spans 4–32. Neither character touching the run can be an uppercase ASCII letter. These delimiters let the matcher recover a unique start without scanning backward repeatedly within one run. Unsupported rule sets and other buffers use the ordinary matcher.
+
+Install the separate `librmatch_run_fields` library for this factory. The existing tuple factory keeps its original kernel. Native code checks the exact right literal. Java checks the preceding uppercase run and left literal after the array is released. Results include overlapping spans and may arrive in anchor order.
 
 ## Shared suffixes on byte inputs
 
