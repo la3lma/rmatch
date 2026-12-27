@@ -84,6 +84,12 @@ public final class PreparedGapOracle {
       String text = sized(n);
       check(text, prepare(text), 1, GAP);
     }
+    // Exercise both the one-byte charset conversion and its position-preserving
+    // fallback, including unpaired surrogates, low-byte aliases and a real pair.
+    for (String lead : new String[]{"?é界\ud800!\udc00", WIDE}) {
+      String text = lead + "Sherlock\u0120Holmes!\u0153herlock Holmes!" + sized(MIN);
+      check(text, prepare(text), 1, GAP);
+    }
     var aliases = new StringBuilder(WIDE);
     for (int i = 0; i < HIT.length(); i++) {
       char[] alias = HIT.toCharArray();

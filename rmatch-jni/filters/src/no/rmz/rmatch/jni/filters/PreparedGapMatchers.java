@@ -27,18 +27,33 @@ public final class PreparedGapMatchers {
   }
 
   private static final class View implements Buffer {
+    private static final boolean SAFE_REPLACEMENT = safeReplacement();
     final String text;
     final byte[] units;
 
     View(String text) {
       this.text = text;
-      units = new byte[text.length()];
-      // Every legal literal and whitespace unit is ASCII. Preserve one
-      // nonmatching byte per other unit, including each half of a pair.
-      for (int i = 0; i < units.length; ++i) {
-        char c = text.charAt(i);
-        units[i] = c < 128 ? (byte)c : -1;
+      units = encode(text);
+    }
+
+    private static boolean safeReplacement() {
+      byte[] bytes = StandardCharsets.ISO_8859_1.newEncoder().replacement();
+      return bytes.length == 1 && bytes[0] == '?';
+    }
+
+    private static byte[] encode(String text) {
+      // Latin-1 bytes above 127 and '?' cannot occur in either literal
+      // or in whitespace. A surrogate pair can shrink to one replacement.
+      if (SAFE_REPLACEMENT) {
+        byte[] bytes = text.getBytes(StandardCharsets.ISO_8859_1);
+        if (bytes.length == text.length()) return bytes;
       }
+      byte[] bytes = new byte[text.length()];
+      for (int i = 0; i < bytes.length; ++i) {
+        char c = text.charAt(i);
+        bytes[i] = c < 128 ? (byte)c : -1;
+      }
+      return bytes;
     }
 
     @Override public boolean hasCharAt(long i) { return i >= 0 && i < units.length; }
