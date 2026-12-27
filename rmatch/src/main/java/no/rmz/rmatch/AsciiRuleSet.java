@@ -92,4 +92,32 @@ public final class AsciiRuleSet implements AutoCloseable {
   public synchronized void close() {
     matcher = null;
   }
+
+  /** One matching record and rule, both indexed from zero. */
+  public record RuleHit(int recordIndex, int ruleId) {}
+
+  /**
+   * Find the distinct rules present in each independent ASCII record.
+   *
+   * <p>Returns an immutable list ordered by record index, then rule ID. The same rule appears at
+   * most once per record. Identical expressions with different IDs retain each ID. The array is
+   * read during the call only. Do not modify it concurrently. A batch holds the same lock as a
+   * single-record call, so use bounded batches when sharing a set.
+   *
+   * @throws NullPointerException if the array or any record is null
+   * @throws IllegalArgumentException for non-ASCII input or a line feed
+   * @throws IllegalStateException after close
+   */
+  public synchronized List<RuleHit> matchingPairs(final String[] records) {
+    if (matcher == null) throw new IllegalStateException("Rule set is closed");
+    final List<RuleHit> pairs = new ArrayList<>();
+    for (int i = 0; i < records.length; i++) {
+      final BitSet hits = matcher.matchUnlessKnownMiss(records[i]);
+      if (hits == null) continue;
+      for (int id = hits.nextSetBit(0); id >= 0; id = hits.nextSetBit(id + 1)) {
+        pairs.add(new RuleHit(i, id));
+      }
+    }
+    return List.copyOf(pairs);
+  }
 }

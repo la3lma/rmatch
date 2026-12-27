@@ -255,4 +255,46 @@ public class AsciiRuleSetTest {
       assertEquals(ids(5), set.matchingRules("a".repeat(200) + "b"));
     }
   }
+
+  @Test
+  void batchPairsKeepOriginalIdsAndRecordBoundaries() throws Exception {
+    try (var rules = AsciiRuleSet.compileSupported(List.of("ab", "a*", "^a$", "ab", "b$"))) {
+      final String[] rows = {"ab ab", "", "a", "a", "b", ""};
+      final var expected =
+          List.of(
+              new AsciiRuleSet.RuleHit(0, 0),
+              new AsciiRuleSet.RuleHit(0, 3),
+              new AsciiRuleSet.RuleHit(0, 4),
+              new AsciiRuleSet.RuleHit(2, 2),
+              new AsciiRuleSet.RuleHit(3, 2),
+              new AsciiRuleSet.RuleHit(4, 4));
+      final var first = rules.matchingPairs(rows);
+      assertEquals(expected, first);
+      assertEquals(expected, rules.matchingPairs(rows));
+      assertThrows(UnsupportedOperationException.class, first::clear);
+      rows[0] = "";
+      assertEquals(expected.subList(3, 6), rules.matchingPairs(rows));
+      assertTrue(rules.matchingPairs(new String[0]).isEmpty());
+      assertEquals(expected, first);
+      assertEquals(ids(0, 3, 4), rules.matchingRules("ab"));
+    }
+  }
+
+  @Test
+  void batchValidationAppliesToWarmMissesAndPartialResults() throws Exception {
+    final var rules = AsciiRuleSet.compile(List.of("cat", "^cat$", "cat$"));
+    try (rules) {
+      for (int pass = 0; pass < 3; pass++) {
+        assertTrue(rules.matchingPairs(new String[] {"dog", ""}).isEmpty());
+        for (String bad : List.of("dog\n", "dog\u0080", "cat\u0101")) {
+          assertThrows(
+              IllegalArgumentException.class, () -> rules.matchingPairs(new String[] {"cat", bad}));
+        }
+        assertThrows(NullPointerException.class, () -> rules.matchingPairs(new String[] {null}));
+        assertThrows(NullPointerException.class, () -> rules.matchingPairs(null));
+        assertEquals(ids(0, 1, 2), rules.matchingRules("cat"));
+      }
+    }
+    assertThrows(IllegalStateException.class, () -> rules.matchingPairs(new String[0]));
+  }
 }
