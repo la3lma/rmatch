@@ -126,14 +126,15 @@ final class PrefilterCursorTest {
               seen.add(b);
               spans.add(s + "-" + e);
             });
+        matcher.match(new Window("abc0" + ".".repeat(20)));
         matcher.match(RMatch.stringBuffer("abc9"));
         final var reader = new Window("abc1" + ".".repeat(256) + "abc!" + "abc2");
         matcher.match(reader);
         matcher.match(new Window("..."));
         matcher.match(RMatch.stringBuffer("abc3"));
-        assertEquals(List.of("0-4", "0-4", "264-268", "0-4"), spans, mode);
-        assertSame(reader, seen.get(1));
+        assertEquals(List.of("0-4", "0-4", "0-4", "264-268", "0-4"), spans, mode);
         assertSame(reader, seen.get(2));
+        assertSame(reader, seen.get(3));
       }
     }
   }
