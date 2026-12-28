@@ -7,7 +7,7 @@
     <parent>
         <groupId>no.rmz</groupId>
         <artifactId>rmatch-parent</artifactId>
-        <version>3.0.0-SNAPSHOT</version>
+        <version>3.0.0-RC2</version>
     </parent>
 
     <artifactId>rmatch-vector</artifactId>

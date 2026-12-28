@@ -1,10 +1,9 @@
 # Choosing an rmatch API
 
-This guide covers **3.0.0-SNAPSHOT**, in preparation for **3.0.0-RC2**.
-The published [3.0.0-RC1](../release-notes-3.0.0-RC1.md) and stable
-2.0.0 support the span example. The record API and the expanded syntax
-described below require a build of the current source. The core artifact
-is `no.rmz:rmatch`, requires Java 21 or newer and uses pure Java.
+This guide covers [3.0.0-RC2](../release-notes-3.0.0-RC2.md). Use
+`no.rmz:rmatch:3.0.0-RC2` with Java 21 or newer. The core uses pure Java.
+[3.0.0-RC1](../release-notes-3.0.0-RC1.md) and stable 2.0.0 support the
+span example. The record API and expanded syntax require RC2.
 
 | You need | Use | Result |
 |---|---|---|
@@ -112,12 +111,12 @@ It does not provide captures or offsets.
 
 ## Run both examples
 
-From the repository root with the two files saved there, build the local
-snapshot and run the examples on Java 21 or newer.
+From the repository root with the two files saved there, build the
+candidate and run the examples on Java 21 or newer.
 
 ```sh
 ./mvnw -q -pl rmatch -am -DskipTests package
-jar=rmatch/target/rmatch-3.0.0-SNAPSHOT.jar
+jar=rmatch/target/rmatch-3.0.0-RC2.jar
 java --class-path "$jar" Spans.java
 java --class-path "$jar" Records.java
 ```

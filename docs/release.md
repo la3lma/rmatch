@@ -13,6 +13,8 @@ The detailed living checklist is in
 - `2.0.0` is the first stable release.
 - [`3.0.0-RC1`](release-notes-3.0.0-RC1.md) is the first candidate for the
   search and memory improvements and the corrected character class behavior.
+- [`3.0.0-RC2`](release-notes-3.0.0-RC2.md) adds ASCII record queries,
+  extends bracket syntax and fixes missed matches.
 
 The stable release is `2.0.0`, promoted from `2.0.0-RC1` without library
 source or API changes. It requires Java 21 or newer; artifacts compiled with
@@ -28,8 +30,8 @@ The public release includes only these two coordinates.
 - `no.rmz:rmatch-parent`
 - `no.rmz:rmatch`
 
-Do not publish `rmatch-tester`; it is project-local benchmark and experiment
-tooling.
+Keep `rmatch-tester`, `rmatch-vector` and the JNI add-ons outside the
+Central release. They require separate builds or serve as local tooling.
 
 ## Compatibility policy
 
@@ -42,8 +44,10 @@ removal in the next major release; severe security or correctness failures may
 require a faster, explicitly documented exception.
 
 Run `make api-compat-check` before an RC or final release. The checked-in
-`docs/api/2.0.0-public-api.txt` signature is the stable baseline, identical to
-the reviewed RC1 signature.
+`docs/api/2.0.0-public-api.txt` signature covers the six stable types,
+unchanged in both 3.0 candidates. Check the additional `AsciiRuleSet` and
+`AsciiRuleSet.RuleHit` types with the [record example](api/README.md#find-rule-ids-without-retaining-spans)
+against the candidate JAR.
 
 ## Signing identity
 

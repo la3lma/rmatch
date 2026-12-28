@@ -31,7 +31,7 @@ From the repository root, set `JAVA_HOME` to a full JDK. Use a native shell on A
 
 ```sh
 ./mvnw -pl rmatch -am -DskipTests package
-export RMATCH_JAR="$PWD/rmatch/target/rmatch-3.0.0-SNAPSHOT.jar"
+export RMATCH_JAR="$PWD/rmatch/target/rmatch-3.0.0-RC2.jar"
 cd rmatch-jni/bytes
 sh build.sh
 sh test.sh

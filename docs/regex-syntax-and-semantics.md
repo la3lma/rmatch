@@ -1,10 +1,11 @@
 # Regex syntax and semantics
 
 This document defines the regular-expression language and match-reporting
-behavior for the 3.0.0-SNAPSHOT source build. The [API guide](api/README.md)
-compares result types. POSIX bracket names, two-digit hex escapes, the
-extended bracket unions and the ASCII record API were added after 3.0.0-RC1. See the [upgrade notes](release-notes-3.0.0-RC1.md)
-for changes from [2.0.0](https://github.com/la3lma/rmatch/blob/rmatch-2.0.0/docs/regex-syntax-and-semantics.md).
+behavior for [3.0.0-RC2](release-notes-3.0.0-RC2.md). The [API guide](api/README.md)
+compares result types. RC2 introduces POSIX bracket names, two-digit hex
+escapes, extended bracket unions and the ASCII record API. If upgrading
+from [2.0.0](https://github.com/la3lma/rmatch/blob/rmatch-2.0.0/docs/regex-syntax-and-semantics.md),
+also review the [RC1 character class changes](release-notes-3.0.0-RC1.md#check-your-character-classes).
 The supported language differs from `java.util.regex`, PCRE and RE2. Patterns
 outside this documented surface are unsupported even if a build accepts them.
 

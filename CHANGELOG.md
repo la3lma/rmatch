@@ -1,18 +1,20 @@
 # Changelog
 
-## 3.0.0-SNAPSHOT - Unreleased
+## 3.0.0-RC2 - 2026-12-28
 
 - Add [ASCII record matching](docs/api/README.md#find-rule-ids-without-retaining-spans)
   with strict and selective compilation. Choose a fresh result with
   `matchingRules`, reuse a caller-owned set with `matchingRulesInto`, or
   get ordered record and rule IDs from `matchingPairs`.
+- Preserve matches with escaped literals and keep verification
+  within the retention window of forward-reading buffers.
+- Skip inactive gaps between candidates. Share transitions for eligible
+  single expressions while preserving independent overlapping starts.
 - Document [optional JNI matchers](rmatch-jni/README.md) for selected
   workloads. The published core remains pure Java.
-
 - Fix premature closing of POSIX bracket expressions such as `[[:alnum:]]{14}`.
   Unknown POSIX names now fail during registration. Add two-digit hex escapes,
   escaped punctuation and complemented members in bracket unions.
-
 - Move the experimental UTF-16 array matcher into the opt-in `rmatch-vector`
   module. Default builds and library users need no incubator modules.
 
