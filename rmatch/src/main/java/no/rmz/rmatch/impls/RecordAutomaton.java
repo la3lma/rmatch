@@ -305,7 +305,8 @@ public final class RecordAutomaton {
     for (int i = start; i < record.length() - 1; i++) checked(record.charAt(i + 1));
     // A subclass can override set() or clear() and re-enter the matcher. Defer all
     // its callbacks until the transition walk has finished.
-    final BitSet hits = destination.getClass() == BitSet.class ? destination : new BitSet();
+    final boolean direct = destination.getClass() == BitSet.class;
+    final BitSet hits = direct ? destination : new BitSet();
     hits.clear();
     State pending = initial;
     int row = startRow;
@@ -323,7 +324,7 @@ public final class RecordAutomaton {
     }
     final int end = transitions[row + END];
     if (end <= 0) resolve(pending, row, END, end, hits);
-    if (hits != destination) {
+    if (!direct) {
       destination.clear();
       destination.or(hits);
     }
