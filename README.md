@@ -14,15 +14,11 @@ search tasks.
 third-party runtime dependencies and requires Java 21 or newer. The exported
 API and documented matching semantics follow semantic versioning.
 
-**Try the 3.0 release candidate** with `no.rmz:rmatch:3.0.0-RC1`. It includes the
-December search and memory improvements and retains the Java 21 baseline.
-[Check the upgrade notes](docs/release-notes-3.0.0-RC1.md) for changes to
-hyphens and range endpoints in character classes.
-
-**Preparing 3.0.0-RC2.** The [API guide](docs/api/README.md) shows when to
-report overlapping spans and when to return matching rule IDs. The new
-`AsciiRuleSet` methods are available in the source snapshot. The published
-3.0.0-RC1 and 2.0.0 artifacts predate them.
+**Try the second 3.0 release candidate** with `no.rmz:rmatch:3.0.0-RC2`.
+Use `AsciiRuleSet` to find which rules occur in each ASCII record, or keep
+using `Matcher` when you need match positions. The [API guide](docs/api/README.md)
+has runnable examples of both. Review the [upgrade notes](docs/release-notes-3.0.0-RC2.md)
+if your expressions use character classes or escaped punctuation.
 
 [Browse the benchmark results](https://la3lma.github.io/rmatch-performance-measurements/)
 for pure Java and opt-in JNI, [compare the three record APIs](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html)
@@ -113,8 +109,8 @@ The branch-vs-`main` protocol lives in
 ## Use from Maven Central
 
 The examples below use the stable version, `2.0.0`. To test the release
-candidate, substitute `3.0.0-RC1` for the dependency version in Maven or Gradle.
-Both published versions support the span example below.
+candidate, substitute `3.0.0-RC2` for the dependency version in Maven or Gradle.
+Both versions support the span example below. The ASCII record example requires RC2.
 
 Add rmatch to an existing Maven project:
 
@@ -316,7 +312,7 @@ readers.
 
 ## Detecting rules in ASCII records
 
-In the **3.0.0-SNAPSHOT** source build, `AsciiRuleSet` finds the rules
+In **3.0.0-RC2**, `AsciiRuleSet` finds the rules
 present in each complete ASCII record without a line feed. It returns
 zero-based rule IDs, including separate IDs for duplicate expressions.
 
@@ -343,7 +339,7 @@ is not a drop-in replacement for `java.util.regex` or PCRE.
 - Grouping: `( ... )` and `(?: ... )` (equivalent; there are no captures)
 - Any single character: `.` (matches every character, including newline)
 - Character classes: `[abc]`, ranges `[a-z]`, negated classes `[^abc]`
-- New since 3.0.0-RC1 in the source build, ASCII POSIX classes such as
+- New in 3.0.0-RC2, ASCII POSIX classes such as
   `[[:alnum:]]`, complemented class members and two-digit hex escapes such as `\x41`.
 - Shorthand classes: `\d`, `\D`, `\w`, `\W`, `\s`, `\S`
 - Escapes: `\\`, `\.`, `\*`, `\+`, `\?`, `\[`, `\(`, `\n`, `\t`, `\r`, `\f`
@@ -376,6 +372,8 @@ and overlap behavior, is in
 
 - [Choosing an API](docs/api/README.md) gives runnable span and record examples.
 - [CHANGELOG.md](CHANGELOG.md) records changes by version.
+- [3.0.0-RC2 release notes](docs/release-notes-3.0.0-RC2.md) cover the
+  ASCII record API, syntax changes and search fixes.
 - [3.0.0-RC1 release notes](docs/release-notes-3.0.0-RC1.md) cover the
   search optimizations, memory fixes and changes to character classes.
 - [docs/release-notes-2.0.0.md](docs/release-notes-2.0.0.md) contains
