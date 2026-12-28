@@ -330,6 +330,8 @@ final class FastPathMatchEngine implements MatchEngine {
       if (prefix != null) {
         return input -> matchSingle(input, only, prefix);
       }
+      // This is the standard compiler, one expression and no positional assertions.
+      return input -> new SingleSearch(this, ns, only, input).scan();
     } else {
       // Defer subset construction until a string is long enough to use it.
       pendingPrefixes = List.copyOf(mappings.values());
@@ -847,7 +849,7 @@ final class FastPathMatchEngine implements MatchEngine {
    * <p>Falls back to the one-character filter at end of input or for non-ASCII characters — so this
    * is purely an optimization layer, never a semantic change.
    */
-  private Set<Regexp> startCandidates(
+  Set<Regexp> startCandidates(
       final Buffer b, final int currentPos, final char c1, final DFANode startNode) {
     final Set<Regexp> oneChar = startNode.getRegexpsThatCanStartWith(c1);
     if (oneChar.isEmpty() || c1 >= ASCII_LIMIT) {
