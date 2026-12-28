@@ -24,7 +24,6 @@ import no.rmz.rmatch.Matcher;
 import no.rmz.rmatch.RegexpParserException;
 import no.rmz.rmatch.compiler.NDFACompilerImpl;
 import no.rmz.rmatch.interfaces.*;
-import no.rmz.rmatch.utils.RegexStringBuffer;
 
 /**
  * Single-engine {@link Matcher} implementation used by partitioned matchers internally.
@@ -181,11 +180,7 @@ final class MatcherImpl implements Matcher {
   public void match(final Buffer b) {
     ensureOpen();
     registrationFrozen = true;
-    // Whole-input filters require a string. Keep them pending for a future string
-    // scan. Assertion-aware matchers can also configure wide transitions for readers.
-    if (b instanceof RegexStringBuffer || ns.hasContextAssertions()) {
-      ensurePrefilterConfigured();
-    }
+    ensurePrefilterConfigured();
 
     synchronized (me) {
       me.match(b);

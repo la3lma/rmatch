@@ -65,7 +65,7 @@ final class MatchEngineImpl implements MatchEngine {
       final int end = m.getEnd();
       final Regexp regexp = m.getRegexp();
 
-      regexp.performActions(b, start, end);
+      regexp.performActions(PrefilterInput.original(b), start, end);
     }
   }
 
@@ -306,9 +306,10 @@ final class MatchEngineImpl implements MatchEngine {
     }
   }
 
-  private void scan(final Buffer b, final Set<MatchSet> activeMatchSets) {
-    // Only activate prefiltering for this invocation if we can safely extract text.
-    final boolean prefilterActive = preparePrefilterForMatch(b);
+  private void scan(final Buffer source, final Set<MatchSet> activeMatchSets) {
+    final Buffer filtered = preparePrefilterForMatch(source);
+    final boolean prefilterActive = filtered != null;
+    final Buffer b = prefilterActive ? filtered : source;
     final boolean contextAssertions = ns.hasContextAssertions();
 
     if (contextAssertions) {
@@ -339,21 +340,21 @@ final class MatchEngineImpl implements MatchEngine {
   /**
    * Prepare prefilter candidates for a match invocation.
    *
-   * @return true when prefilter candidates are prepared and can be used
+   * @return the input for candidate verification, or null for a normal forward scan
    */
-  private boolean preparePrefilterForMatch(final Buffer b) {
-    // Candidate verification revisits earlier positions. Generic buffers may already
-    // have discarded those characters, so read them only in the forward scan.
-    if (ns.hasContextAssertions()
-        || !prefilterEnabled
-        || prefilter == null
-        || !(b instanceof RegexStringBuffer input)) {
+  private Buffer preparePrefilterForMatch(final Buffer b) {
+    if (ns.hasContextAssertions() || !prefilterEnabled || prefilter == null) {
       candidatePositions = null;
       positionToRegexps = null;
-      return false;
+      return null;
     }
-    runPrefilterScan(input.getString(0, input.getLength()));
-    return true;
+    if (b instanceof RegexStringBuffer input) {
+      runPrefilterScan(input.getString(0, input.getLength()));
+      return b;
+    }
+    final PrefilterInput snapshot = PrefilterInput.capture(b);
+    runPrefilterScan(snapshot.text());
+    return snapshot;
   }
 
   /** Runs the prefilter scan to identify candidate positions. */
