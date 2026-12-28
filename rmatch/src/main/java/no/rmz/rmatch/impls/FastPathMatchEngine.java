@@ -448,9 +448,10 @@ final class FastPathMatchEngine implements MatchEngine {
     }
   }
 
-  private void scan(final Buffer b, final Set<MatchSet> activeMatchSets) {
-    // Only activate prefiltering for this invocation if we can safely extract text.
-    final boolean prefilterActive = preparePrefilterForMatch(b);
+  private void scan(final Buffer source, final Set<MatchSet> activeMatchSets) {
+    final Buffer filtered = preparePrefilterForMatch(source);
+    final boolean prefilterActive = filtered != null;
+    final Buffer b = prefilterActive ? filtered : source;
     final boolean contextAssertions = ns.hasContextAssertions();
 
     // Get a reusable holder for runnable matches
@@ -657,35 +658,21 @@ final class FastPathMatchEngine implements MatchEngine {
   /**
    * Prepare prefilter candidates for a match invocation.
    *
-   * @return true when prefilter candidates are prepared and can be used
+   * @return the input for candidate verification, or null for a normal forward scan
    */
-  private boolean preparePrefilterForMatch(final Buffer b) {
+  private Buffer preparePrefilterForMatch(final Buffer b) {
     if (ns.hasContextAssertions() || !prefilterEnabled || !hasGeneralPrefilter()) {
-      return false;
+      return null;
     }
-
-    final String fullText = collectBufferText(b);
-    if (fullText == null) {
-      resetPrefilterCandidates();
-      return false;
-    }
-
-    runPrefilterScan(fullText);
     candidatePositionCursor = 0;
     mappedRegexCursor = 0;
-    return true;
-  }
-
-  /** Collect buffer text for prefilter scanning. Buffers are content-only and unaffected. */
-  private String collectBufferText(final Buffer b) {
-    if (b instanceof RegexStringBuffer rsb) {
-      return rsb.getString(0, rsb.getLength());
+    if (b instanceof RegexStringBuffer input) {
+      runPrefilterScan(input.getString(0, input.getLength()));
+      return b;
     }
-    final StringBuilder text = new StringBuilder();
-    for (long i = 0; b.hasCharAt(i); i++) {
-      text.append(b.charAt(i));
-    }
-    return text.toString();
+    final PrefilterInput snapshot = PrefilterInput.capture(b);
+    runPrefilterScan(snapshot.text());
+    return snapshot;
   }
 
   /** Run prefilter scan to identify candidate positions. */
@@ -756,7 +743,7 @@ final class FastPathMatchEngine implements MatchEngine {
       final int start = m.getStart();
       final int end = m.getEnd();
       final Regexp regexp = m.getRegexp();
-      regexp.performActions(b, start, end);
+      regexp.performActions(PrefilterInput.original(b), start, end);
     }
   }
 

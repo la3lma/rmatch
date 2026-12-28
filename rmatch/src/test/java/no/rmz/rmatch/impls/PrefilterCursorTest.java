@@ -14,12 +14,18 @@
 package no.rmz.rmatch.impls;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyLong;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.verify;
 
 import java.util.ArrayList;
 import java.util.List;
 import no.rmz.rmatch.Buffer;
 import no.rmz.rmatch.RMatch;
+import no.rmz.rmatch.utils.RegexStringBuffer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -59,20 +65,20 @@ final class PrefilterCursorTest {
     final String gap = ".".repeat(128);
     try (var matcher = RMatch.newSingleMatcher()) {
       matcher.add("abc[0-9]", (b, s, e) -> hits.add(s));
-      final var input = new CountingBuffer(gap + "abc!" + gap + "abc1" + gap);
+      final var input = spy(new RegexStringBuffer(gap + "abc!" + gap + "abc1" + gap));
       matcher.match(input);
       assertEquals(List.of(260L), hits);
-      // The generic buffer is read once to collect text and again to verify candidates.
-      assertTrue(input.reads[128] > 1);
-      assertTrue(input.reads[260] > 1);
-      assertEquals(1, input.reads[64]);
-      assertEquals(1, input.reads[192]);
-      assertEquals(1, input.reads[320]);
+      // The prefilter reads the backing string. The verifier skips the idle gaps.
+      verify(input).charAt(128L);
+      verify(input).charAt(260L);
+      verify(input, never()).charAt(64L);
+      verify(input, never()).charAt(192L);
+      verify(input, never()).charAt(320L);
 
       hits.clear();
-      final var miss = new CountingBuffer(gap);
+      final var miss = spy(new RegexStringBuffer(gap));
       matcher.match(miss);
-      for (int reads : miss.reads) assertEquals(1, reads);
+      verify(miss, never()).charAt(anyLong());
       matcher.match(RMatch.stringBuffer(""));
       assertTrue(hits.isEmpty());
       matcher.match(RMatch.stringBuffer("abc9"));
@@ -107,25 +113,66 @@ final class PrefilterCursorTest {
     }
   }
 
-  private static final class CountingBuffer implements Buffer {
-    private final String text;
-    private final int[] reads;
+  @Test
+  void boundedReadersDoNotRewindBetweenStringScans() throws Exception {
+    for (String mode : List.of("fastpath", "legacy")) {
+      System.setProperty("rmatch.engine", mode);
+      final var seen = new ArrayList<Buffer>();
+      final var spans = new ArrayList<String>();
+      try (var matcher = RMatch.newSingleMatcher()) {
+        matcher.add(
+            "abc[0-9]",
+            (b, s, e) -> {
+              seen.add(b);
+              spans.add(s + "-" + e);
+            });
+        matcher.match(new Window("abc0" + ".".repeat(20)));
+        matcher.match(RMatch.stringBuffer("abc9"));
+        final var reader = new Window("abc1" + ".".repeat(256) + "abc!" + "abc2");
+        matcher.match(reader);
+        matcher.match(new Window("..."));
+        matcher.match(RMatch.stringBuffer("abc3"));
+        assertEquals(List.of("0-4", "0-4", "0-4", "264-268", "0-4"), spans, mode);
+        assertSame(reader, seen.get(2));
+        assertSame(reader, seen.get(3));
+      }
+    }
+  }
 
-    CountingBuffer(final String text) {
+  @Test
+  void readerBlocksPreserveCrossingAndFinalCandidates() throws Exception {
+    for (String mode : List.of("fastpath", "legacy")) {
+      System.setProperty("rmatch.engine", mode);
+      final var hits = new ArrayList<Long>();
+      try (var matcher = RMatch.newSingleMatcher()) {
+        matcher.add("abc[0-9]", (b, s, e) -> hits.add(s));
+        matcher.match(new Window(""));
+        matcher.match(new Window(".".repeat(1020) + "abc1"));
+        matcher.match(new Window("\u4e2d".repeat(1022) + "abc2" + ".".repeat(1022)));
+        assertEquals(List.of(1020L, 1022L), hits, mode);
+      }
+    }
+  }
+
+  private static final class Window implements Buffer {
+    private final String text;
+    private long furthest = -1;
+
+    Window(final String text) {
       this.text = text;
-      reads = new int[text.length()];
     }
 
     @Override
     public boolean hasCharAt(final long pos) {
+      assertTrue(pos >= furthest - 1, () -> "Rewind from " + furthest + " to " + pos);
+      furthest = Math.max(pos, furthest);
       return pos >= 0 && pos < text.length();
     }
 
     @Override
     public char charAt(final long pos) {
-      final int index = Math.toIntExact(pos);
-      reads[index]++;
-      return text.charAt(index);
+      assertTrue(hasCharAt(pos));
+      return text.charAt(Math.toIntExact(pos));
     }
   }
 }
