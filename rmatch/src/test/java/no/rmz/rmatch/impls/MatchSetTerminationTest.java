@@ -29,6 +29,45 @@ final class MatchSetTerminationTest {
   private final RunnableMatchesHolderImpl ready = new RunnableMatchesHolderImpl();
 
   @Test
+  void progressStagesTheFinishedMatchAndLeavesOnlyActiveSurvivors() throws Exception {
+    rules.add("a+", (b, start, end) -> {});
+    rules.add("a+b", (b, start, end) -> {});
+    final var set = new MatchSetImpl(0, nodes.getNextFromStartNode('a'));
+    final Match first = set.getMatches().iterator().next();
+    assertSame(rules.getRegexp("a+"), first.getRegexp());
+    assertSweepIsIdle(set);
+
+    set.progress(nodes, 'a', 1, ready);
+    assertEquals(1, first.getEnd());
+    assertFalse(ready.hasMatches());
+    assertSweepIsIdle(set);
+
+    // The same step ends a+ and materializes a+b. Progress owns the first result.
+    set.progress(nodes, 'b', 2, ready);
+    assertEquals(Set.of(first), ready.getMatches());
+    final Match second = set.getMatches().iterator().next();
+    assertSame(rules.getRegexp("a+b"), second.getRegexp());
+    assertEquals(Set.of(second), set.getMatches());
+    assertSweepIsIdle(set);
+
+    ready.clear();
+    set.progress(nodes, '!', 3, ready);
+    assertEquals(Set.of(second), ready.getMatches());
+    assertFalse(set.hasMatches());
+  }
+
+  private void assertSweepIsIdle(final MatchSetImpl set) {
+    final Set<Match> survivors = set.getMatches();
+    final Set<Match> queued = Set.copyOf(ready.getMatches());
+    assertTrue(set.hasMatches());
+    assertFalse(survivors.isEmpty());
+    assertTrue(survivors.stream().allMatch(Match::isActive));
+    set.finalCommit(ready);
+    assertEquals(queued, ready.getMatches());
+    assertEquals(survivors, set.getMatches());
+  }
+
+  @Test
   void terminatedSetCommitsOnceAndCannotRestart() throws Exception {
     rules.add("a+", (b, start, end) -> {});
     final var set = new MatchSetImpl(0, nodes.getNextFromStartNode('a'));
