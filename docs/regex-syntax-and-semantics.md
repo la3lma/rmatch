@@ -141,6 +141,19 @@ Identical expressions retain distinct indices. Strict `compile` throws
 the underlying compiler aborts construction in either mode. Calls on one
 instance are serialized. Reuse the set across records, then close it.
 
+When the previous answer can be discarded, reuse a caller-owned set. Each
+successful call replaces all its bits, including on a miss. The rule set does
+not retain it. Invalid input leaves the destination unchanged. Use separate
+destinations for concurrent callers.
+
+```java
+BitSet hits = new BitSet();
+for (String record : records) {
+  rules.matchingRulesInto(record, hits);
+  // Consume hits here. Clone it to keep a snapshot beyond the next call.
+}
+```
+
 The record matcher merges overlapping starts that reach the same automaton node.
 It caches transitions across records, including the word and record boundaries
 needed for assertions. The table grows on demand to 32,768 rows at most, with
