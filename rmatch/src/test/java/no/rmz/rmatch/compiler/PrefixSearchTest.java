@@ -56,6 +56,14 @@ final class PrefixSearchTest {
   }
 
   @Test
+  void repeatedSingletonTargetsStillConsumeTheClosureBudget() throws Exception {
+    // The two plans have fewer than 128 states. Their transition targets
+    // repeat for each ASCII letter, but each visit still counts.
+    assertNotNull(compile(List.of("ab([a-z]){40}z", "aba")));
+    assertNull(compile(List.of("ab([a-z]){63}z", "aba")));
+  }
+
+  @Test
   void declinesUnsupportedOrUnboundedPlans() throws RegexpParserException {
     assertNotNull(compile(RULES));
     assertNull(compile(List.of("abc")));

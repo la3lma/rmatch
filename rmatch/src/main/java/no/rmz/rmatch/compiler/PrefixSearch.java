@@ -146,8 +146,34 @@ public final class PrefixSearch {
     private final BitSet repeating = new BitSet(ASCII);
     private int budget = MAX_NODE_VISITS;
 
+    // Adjacent characters of a class often have exactly the same destination.
+    // The planner is local to one rule. Never retain its mutable target set.
+    private NDFANode recentSeed;
+    private State recentState;
+    private int recentVisits;
+
     private State build(final Set<NDFANode> seeds) {
+      final NDFANode only = seeds.size() == 1 ? seeds.iterator().next() : null;
+      // Every epsilon target belongs to this closure, so each outgoing set has
+      // at most recentVisits members. Leave that much budget after charging the
+      // visits. Near the limit replay the original per-node checks instead.
+      if (only != null && only == recentSeed && budget >= 2 * recentVisits) {
+        budget -= recentVisits;
+        return recentState;
+      }
+      final int before = budget;
       final Set<NDFANode> active = closure(seeds);
+      final int visits = before - budget;
+      final State state = expand(active);
+      if (only != null) {
+        recentSeed = only;
+        recentState = state;
+        recentVisits = visits;
+      }
+      return state;
+    }
+
+    private State expand(final Set<NDFANode> active) {
       final State known = states.get(active);
       if (known != null) {
         return known;
