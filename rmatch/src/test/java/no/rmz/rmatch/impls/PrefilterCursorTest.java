@@ -139,6 +139,21 @@ final class PrefilterCursorTest {
     }
   }
 
+  @Test
+  void readerBlocksPreserveCrossingAndFinalCandidates() throws Exception {
+    for (String mode : List.of("fastpath", "legacy")) {
+      System.setProperty("rmatch.engine", mode);
+      final var hits = new ArrayList<Long>();
+      try (var matcher = RMatch.newSingleMatcher()) {
+        matcher.add("abc[0-9]", (b, s, e) -> hits.add(s));
+        matcher.match(new Window(""));
+        matcher.match(new Window(".".repeat(1020) + "abc1"));
+        matcher.match(new Window("\u4e2d".repeat(1022) + "abc2" + ".".repeat(1022)));
+        assertEquals(List.of(1020L, 1022L), hits, mode);
+      }
+    }
+  }
+
   private static final class Window implements Buffer {
     private final String text;
     private long furthest = -1;

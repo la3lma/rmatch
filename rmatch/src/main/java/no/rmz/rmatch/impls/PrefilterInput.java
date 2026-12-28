@@ -21,9 +21,20 @@ import no.rmz.rmatch.Buffer;
  */
 record PrefilterInput(Buffer source, String text) implements Buffer {
   static PrefilterInput capture(final Buffer source) {
-    final StringBuilder text = new StringBuilder();
-    for (long pos = 0; source.hasCharAt(pos); pos++) {
-      text.append(source.charAt(pos));
+    // Append blocks so the JDK can compress Latin-1 in bulk. The reader still
+    // advances once, even when the input ends at a block boundary.
+    final char[] block = new char[1024];
+    final StringBuilder text = new StringBuilder(block.length);
+    long pos = 0;
+    while (source.hasCharAt(pos)) {
+      int used = 0;
+      do {
+        block[used++] = source.charAt(pos++);
+      } while (used < block.length && source.hasCharAt(pos));
+      text.append(block, 0, used);
+      if (used < block.length) {
+        break;
+      }
     }
     return new PrefilterInput(source, text.toString());
   }
