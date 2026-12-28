@@ -16,6 +16,7 @@ package no.rmz.rmatch.impls;
 import static no.rmz.rmatch.internal.Checks.checkArgument;
 import static no.rmz.rmatch.internal.Checks.checkNotNull;
 
+import java.util.Arrays;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -32,10 +33,9 @@ import no.rmz.rmatch.interfaces.*;
  * Partitioned matcher that scans with several {@link MatcherImpl} instances in parallel.
  *
  * <p>{@code MultiMatcher} distributes registered expressions across partitions using the expression
- * string's hash. During {@link #match(Buffer)}, each partition scans the same content buffer with
- * its own cursor, which is why {@link Buffer} implementations must tolerate concurrent readers. The
- * method returns only after all partitions finish, and any failure from a partition is rethrown to
- * the caller.
+ * string's hash. During {@link #match(Buffer)}, each occupied partition scans the same content
+ * buffer with its own cursor, so {@link Buffer} implementations must tolerate concurrent readers.
+ * The method waits for all scheduled partitions to finish before rethrowing the first failure.
  *
  * <p>Because partitions run concurrently, actions registered with this matcher must be thread-safe.
  * Most application code should create instances through {@link MatcherFactory#newMatcher()} rather
@@ -46,8 +46,11 @@ final class MultiMatcher implements Matcher {
   /** An array of matchers that are used when matching. */
   private final Matcher[] matchers;
 
-  /** The number of matchers in the matchers array. */
-  private final int noOfMatchers;
+  /** Marked only after a successful registration, under the corresponding partition's lock. */
+  private final boolean[] occupied;
+
+  /** The first scan selects the workers for this and all subsequent scans. */
+  private volatile Matcher[] scanPartitions;
 
   /** An executor service that is used when invoking the sub-matchers. */
   private final ExecutorService executorService;
@@ -74,30 +77,20 @@ final class MultiMatcher implements Matcher {
     checkArgument(
         noOfMatchers <= MatcherFactory.MAX_PARALLELISM,
         "No of partitions must not exceed " + MatcherFactory.MAX_PARALLELISM);
-    this.noOfMatchers = noOfMatchers;
+    occupied = new boolean[noOfMatchers];
 
     executorService = Executors.newFixedThreadPool(noOfMatchers);
 
-    /** Set up a set of partition into which we can pour regexps. */
     matchers =
         IntStream.range(0, noOfMatchers)
             .mapToObj(i -> new MatcherImpl(compiler, regexpFactory))
             .toArray(Matcher[]::new);
   }
 
-  /**
-   * Given a regular expression string, figure out which matcher to use. Currently that calculation
-   * is based on the hash value of the string, but in the future that may change.
-   *
-   * @param regexpString A string.
-   * @return An integer in the range [0, noOfMatchers]
-   */
-  private Matcher getMatcher(final String regexpString) {
+  private int partitionIndex(final String regexpString) {
     checkNotNull(regexpString);
     final long hash = regexpString.hashCode() + (long) Integer.MAX_VALUE + 1;
-    final int index = (int) (hash % noOfMatchers);
-
-    return matchers[index];
+    return (int) (hash % matchers.length);
   }
 
   /**
@@ -111,29 +104,54 @@ final class MultiMatcher implements Matcher {
   public void add(final String r, final Action a) throws RegexpParserException {
     ensureOpen();
     ensureRegistrationOpen();
-    getMatcher(r).add(r, a);
+    final int index = partitionIndex(r);
+    final Matcher matcher = matchers[index];
+    synchronized (matcher) {
+      ensureRegistrationOpen();
+      matcher.add(r, a);
+      occupied[index] = true;
+    }
+  }
+
+  private Matcher[] freezePartitions() {
+    registrationFrozen = true;
+    final Matcher[] selected = new Matcher[matchers.length];
+    int count = 0;
+    for (int i = 0; i < matchers.length; i++) {
+      // Wait for any registration already in progress on this partition.
+      synchronized (matchers[i]) {
+        if (occupied[i]) {
+          selected[count++] = matchers[i];
+        }
+      }
+    }
+    // Preserve input validation and reader failures even when there are no expressions.
+    if (count == 0) {
+      return new Matcher[] {matchers[0]};
+    }
+    return count == matchers.length ? matchers : Arrays.copyOf(selected, count);
   }
 
   /**
-   * Scan the supplied buffer concurrently across all partitions.
+   * Scan the supplied buffer concurrently across occupied partitions.
    *
-   * <p>All partitions scan {@code b} concurrently, each with an independent cursor. Actions may run
-   * concurrently on worker threads.
+   * <p>Each worker maintains its own cursor. Actions may run concurrently on worker threads.
    *
    * @param b input buffer to scan
    */
   @Override
   public void match(final Buffer b) {
     ensureOpen();
-    registrationFrozen = true;
-    assert (matchers.length == noOfMatchers);
-
-    final CountDownLatch counter = new CountDownLatch(matchers.length);
+    if (scanPartitions == null) {
+      scanPartitions = freezePartitions();
+    }
+    final Matcher[] workers = scanPartitions;
+    final CountDownLatch counter = new CountDownLatch(workers.length);
     // If a partition fails we must still count down the latch, otherwise
     // match() hangs forever instead of failing. The first failure is
     // recorded and rethrown after all partitions have finished.
     final AtomicReference<Throwable> firstFailure = new AtomicReference<>();
-    for (final Matcher matcher : matchers) {
+    for (final Matcher matcher : workers) {
 
       final Runnable runnable =
           () -> {

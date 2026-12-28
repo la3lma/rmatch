@@ -232,10 +232,11 @@ The argument is the number of pattern partitions and the maximum number of
 concurrent workers. Supported values range from `1` through `1024`; `1` uses
 the single-engine matcher without a worker pool. The deliberately high ceiling
 leaves room for current high-end workstations and servers, including machines
-with hundreds of hardware threads. Each partition scans the same buffer with
-its share of the patterns, so more workers also consume more memory bandwidth
-and can make smaller workloads slower. Measure with representative patterns
-and corpora rather than assuming that the largest available value is best.
+with hundreds of hardware threads. The first scan selects only partitions
+with registered patterns. With no patterns, one worker still scans the input
+so that reader failures propagate. Each selected worker scans the same buffer,
+so more workers consume more memory bandwidth and can make smaller workloads
+slower. Measure with representative patterns and corpora.
 
 `Matcher.add` throws `RegexpParserException` when a pattern is outside the
 supported syntax subset, so unsupported constructs fail loudly at

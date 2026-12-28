@@ -14,12 +14,14 @@
 package no.rmz.rmatch.impls;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.LongAdder;
 import no.rmz.rmatch.Action;
+import no.rmz.rmatch.Buffer;
 import no.rmz.rmatch.RegexpParserException;
 import no.rmz.rmatch.compiler.NDFACompilerImpl;
 import no.rmz.rmatch.interfaces.RegexpFactory;
@@ -43,6 +45,78 @@ public class MultiMatcherTest {
   private static MultiMatcher newMatcher() {
     return new MultiMatcher(
         PARTITIONS, new NDFACompilerImpl(), RegexpFactory.DEFAULT_REGEXP_FACTORY);
+  }
+
+  private static final class FailingReader implements Buffer {
+    final LongAdder attempts = new LongAdder();
+    final AssertionError failure = new AssertionError("reader failed");
+
+    @Override
+    public boolean hasCharAt(final long pos) {
+      attempts.increment();
+      throw failure;
+    }
+
+    @Override
+    public char charAt(final long pos) {
+      throw new AssertionError("No characters available");
+    }
+  }
+
+  @Test
+  @Timeout(30)
+  void onlySuccessfullyPopulatedPartitionsReadOnEveryScan() throws RegexpParserException {
+    try (MultiMatcher matcher = newMatcher()) {
+      final FailingReader reader = new FailingReader();
+      final LongAdder hits = new LongAdder();
+      final Action action = healthyAction(hits);
+      // a and e share one partition, b uses another and the malformed rule hashes to a third.
+      matcher.add("a", action);
+      matcher.add("a", action);
+      matcher.add("e", action);
+      matcher.add("b", action);
+      assertThrows(RegexpParserException.class, () -> matcher.add("[a-", action));
+
+      for (int scan = 1; scan <= 2; scan++) {
+        assertSame(reader.failure, assertThrows(AssertionError.class, () -> matcher.match(reader)));
+        assertEquals(2L * scan, reader.attempts.sum());
+        assertThrows(IllegalStateException.class, () -> matcher.add("c", action));
+        matcher.match(new RegexStringBuffer("abe"));
+        assertEquals(3L * scan, hits.sum());
+      }
+    }
+  }
+
+  @Test
+  @Timeout(30)
+  void emptyRegistrationStillValidatesInputAndFreezes() {
+    try (MultiMatcher matcher = newMatcher()) {
+      assertThrows(NullPointerException.class, () -> matcher.match(null));
+      assertThrows(
+          IllegalStateException.class, () -> matcher.add("a", healthyAction(new LongAdder())));
+      final FailingReader reader = new FailingReader();
+      assertSame(reader.failure, assertThrows(AssertionError.class, () -> matcher.match(reader)));
+      assertEquals(1L, reader.attempts.sum());
+      matcher.match(new RegexStringBuffer(""));
+    }
+  }
+
+  @Test
+  @Timeout(30)
+  void oneOccupiedPartitionStillRestoresInterruptStatus() throws RegexpParserException {
+    try (MultiMatcher matcher = newMatcher()) {
+      matcher.add("a", healthyAction(new LongAdder()));
+      Thread.currentThread().interrupt();
+      try {
+        final IllegalStateException failure =
+            assertThrows(
+                IllegalStateException.class, () -> matcher.match(new RegexStringBuffer("")));
+        assertTrue(failure.getCause() instanceof InterruptedException);
+        assertTrue(Thread.currentThread().isInterrupted());
+      } finally {
+        Thread.interrupted();
+      }
+    }
   }
 
   /**

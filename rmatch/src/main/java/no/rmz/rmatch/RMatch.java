@@ -58,10 +58,10 @@ public final class RMatch {
    * Create a matcher with application-selected parallelism.
    *
    * <p>The value controls how many pattern partitions are created and, for values greater than one,
-   * the maximum number of worker threads that scan those partitions concurrently. Every partition
-   * scans the same input buffer with its share of the registered patterns. More parallelism can
-   * therefore improve a sufficiently large many-pattern workload, but it also consumes more memory
-   * and memory bandwidth and may make smaller workloads slower.
+   * the maximum number of concurrent worker threads. Each partition with registered patterns scans
+   * the same input buffer. With no patterns a single worker still scans the input. More parallelism
+   * can improve a sufficiently large many-pattern workload, but also consumes more memory and
+   * memory bandwidth and may make smaller workloads slower.
    *
    * <p>A value of one is equivalent to {@link #newSingleMatcher()} and does not create a worker
    * pool. Values through 1024 are supported so that large servers and workstations can use their
