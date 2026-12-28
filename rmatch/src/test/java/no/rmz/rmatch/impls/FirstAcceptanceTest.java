@@ -47,7 +47,7 @@ final class FirstAcceptanceTest {
       matcher.add("a[ac]+zy", (b, s, e) -> actual.add("later@" + s + "-" + e));
       matcher.add("a[ac]+z$", (b, s, e) -> actual.add("eof@" + s + "-" + e));
       // Gaps are not additional starts. A new acceptance can update only its own expression.
-      check(
+      assertSpans(
           matcher,
           actual,
           "acacaczx!",
@@ -57,7 +57,7 @@ final class FirstAcceptanceTest {
           "two@0-8",
           "two@2-8",
           "two@4-8");
-      check(
+      assertSpans(
           matcher,
           actual,
           "acacaczy",
@@ -70,11 +70,13 @@ final class FirstAcceptanceTest {
           "later@0-8",
           "later@2-8",
           "later@4-8");
-      check(
+      assertSpans(
           matcher, actual, "éacacz", "one@1-6", "one@3-6", "two@1-6", "two@3-6", "eof@1-6",
           "eof@3-6");
-      check(matcher, actual, "acacac");
-      check(matcher, actual, "az", "one@0-2");
+      actual.clear();
+      matcher.match(RMatch.stringBuffer("acacac"));
+      assertTrue(actual.isEmpty(), "Pending starts alone must produce no EOF callbacks");
+      assertSpans(matcher, actual, "az", "one@0-2");
     }
   }
 
@@ -87,7 +89,7 @@ final class FirstAcceptanceTest {
       matcher.add("a|a+b", (b, s, e) -> actual.add("branch@" + s + "-" + e));
       matcher.add("a+", (b, s, e) -> actual.add("run@" + s + "-" + e));
       matcher.add("[ac]+z", (b, s, e) -> actual.add("late@" + s + "-" + e));
-      check(
+      assertSpans(
           matcher,
           actual,
           "aaa",
@@ -97,7 +99,7 @@ final class FirstAcceptanceTest {
           "run@0-3",
           "run@1-3",
           "run@2-3");
-      check(
+      assertSpans(
           matcher,
           actual,
           "aaab!",
@@ -107,12 +109,16 @@ final class FirstAcceptanceTest {
           "run@0-3",
           "run@1-3",
           "run@2-3");
-      check(matcher, actual, "accz", "branch@0-1", "run@0-1", "late@0-4", "late@1-4", "late@2-4");
-      check(matcher, actual, "acc", "branch@0-1", "run@0-1");
+      assertSpans(
+          matcher, actual, "accz", "branch@0-1", "run@0-1", "late@0-4", "late@1-4", "late@2-4");
+      actual.clear();
+      matcher.match(RMatch.stringBuffer("acc"));
+      assertEquals(List.of("branch@0-1", "run@0-1"), actual.stream().sorted().toList());
     }
   }
 
-  private static void check(Matcher matcher, List<String> actual, String text, String... expected) {
+  private static void assertSpans(
+      Matcher matcher, List<String> actual, String text, String... expected) {
     actual.clear();
     matcher.match(RMatch.stringBuffer(text));
     assertEquals(
