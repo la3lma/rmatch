@@ -115,6 +115,7 @@ final class FastPathMatchEngine implements MatchEngine {
   private static final int MIN_DICTIONARY_SIZE = 128;
   private static final int MIN_DICTIONARY_INPUT = 64 * 1024;
   private final boolean standardCompiler;
+  private Map<String, Regexp> pendingMixed;
   private Consumer<RegexStringBuffer> smallSearch;
   private Collection<Regexp> pendingPrefixes;
   private boolean exactDictionary;
@@ -188,16 +189,19 @@ final class FastPathMatchEngine implements MatchEngine {
     packed = null;
     smallSearch = null;
     pendingPrefixes = null;
+    pendingMixed = null;
     patternIdToRegexp = null;
     exactDictionary = false;
-    if (!prefilterEnabled || patterns.isEmpty() || ns.hasContextAssertions()) {
+    if (!prefilterEnabled || patterns.isEmpty()) {
       return;
     }
 
-    final boolean general = patterns.size() >= prefilterActivationThreshold();
+    final boolean assertions = ns.hasContextAssertions();
+    final boolean general = !assertions && patterns.size() >= prefilterActivationThreshold();
     // An explicit threshold also limits the direct path, including when set to disable filtering.
     exactDictionary =
         patterns.size() >= MIN_DICTIONARY_SIZE
+            && !assertions
             && (general || System.getProperty("rmatch.prefilter.threshold") == null)
             && patterns.values().stream().allMatch(FastPathMatchEngine::isPlainWord)
             && flags.values().stream().allMatch(flag -> flag == 0);
@@ -205,10 +209,16 @@ final class FastPathMatchEngine implements MatchEngine {
       // An explicit threshold or nonstandard compiler must retain its own matching semantics.
       if (standardCompiler
           && patterns.size() == regexpMappings.size()
-          && patterns.size() < MIN_DICTIONARY_SIZE
+          && patterns.size() < DEFAULT_PREFILTER_ACTIVATION_THRESHOLD
           && System.getProperty("rmatch.prefilter.threshold") == null
           && noSmallSearchFlags(flags)) {
-        smallSearch = compileSmallSearch(regexpMappings);
+        if (patterns.size() < MIN_DICTIONARY_SIZE && !assertions) {
+          smallSearch = compileSmallSearch(regexpMappings);
+        } else if (patterns.size() > MIN_DICTIONARY_SIZE) {
+          // Readers and short strings always use the original union. Avoid constructing
+          // a second plan unless an eligible string actually arrives.
+          pendingMixed = regexpMappings;
+        }
       }
       return;
     }
@@ -312,6 +322,51 @@ final class FastPathMatchEngine implements MatchEngine {
       pendingPrefixes = List.copyOf(mappings.values());
     }
     return null;
+  }
+
+  // Each standard registration has its own NDFA. Attach the one non-word root to a
+  // separate start node so the existing single-expression engine can scan it independently.
+  // The original union still handles short strings and all other buffers.
+  private Consumer<RegexStringBuffer> compileMixedDictionary(final Map<String, Regexp> mappings) {
+    Regexp residual = null;
+    for (final var entry : mappings.entrySet()) {
+      final Regexp term = entry.getValue();
+      if (!(term instanceof RegexpImpl)
+          || !term.isCompiled()
+          || !term.getRexpString().equals(entry.getKey())) {
+        return null;
+      }
+      if (!isPlainWord(entry.getKey())) {
+        if (residual != null) {
+          return null;
+        }
+        residual = term;
+      }
+    }
+    if (residual == null) {
+      return null;
+    }
+
+    final NodeStorageImpl storage = new NodeStorageImpl();
+    storage.addToStartnode(residual.getMyNode());
+    if (residual.usesContextAssertions()) {
+      storage.markContextAssertionsUsed();
+    }
+    final FastPathMatchEngine single = new FastPathMatchEngine(storage);
+    final String source = residual.getRexpString();
+    single.configurePrefilter(Map.of(0, source), Map.of(0, 0), Map.of(source, residual));
+
+    // The below-threshold dictionary is lazy and never filters the original union.
+    patternIdToRegexp = new HashMap<>(mappings.size());
+    for (final Regexp term : mappings.values()) {
+      if (term != residual) {
+        patternIdToRegexp.put(patternIdToRegexp.size(), term);
+      }
+    }
+    return input -> {
+      matchDictionary(input);
+      single.match(input);
+    };
   }
 
   // Deliberately exclude escapes, character classes, flags and every regexp operator.
@@ -418,6 +473,14 @@ final class FastPathMatchEngine implements MatchEngine {
       if (exactDictionary) {
         matchDictionary(input);
         return;
+      }
+      if (pendingMixed != null) {
+        smallSearch = compileMixedDictionary(pendingMixed);
+        pendingMixed = null;
+        if (smallSearch != null) {
+          smallSearch.accept(input);
+          return;
+        }
       }
       if (pendingPrefixes != null) {
         final PrefixSearch prefixes = PrefixSearch.compile(pendingPrefixes);

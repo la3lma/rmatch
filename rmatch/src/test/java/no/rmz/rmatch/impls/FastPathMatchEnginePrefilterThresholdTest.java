@@ -13,6 +13,7 @@
  */
 package no.rmz.rmatch.impls;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -23,7 +24,10 @@ import static org.mockito.Mockito.when;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 import no.rmz.rmatch.RMatch;
+import no.rmz.rmatch.RegexpParserException;
+import no.rmz.rmatch.compiler.NDFACompilerImpl;
 import no.rmz.rmatch.interfaces.NodeStorage;
 import no.rmz.rmatch.interfaces.Regexp;
 import org.junit.jupiter.api.Test;
@@ -90,6 +94,51 @@ final class FastPathMatchEnginePrefilterThresholdTest {
       disabled.match(input);
       // Exactly one dispatch across all four scans.
       verify(target).performActions(input, 0, word.length() - 1);
+    } finally {
+      restoreSystemProperty("rmatch.prefilter.threshold", oldThreshold);
+      restoreSystemProperty("rmatch.prefilter", oldPrefilter);
+    }
+  }
+
+  @Test
+  void mixedPlanRequiresLongStringsAndDefaultSettings() throws RegexpParserException {
+    final String oldThreshold = System.getProperty("rmatch.prefilter.threshold");
+    final String oldPrefilter = System.getProperty("rmatch.prefilter");
+    try {
+      System.setProperty("rmatch.prefilter", "aho");
+      System.clearProperty("rmatch.prefilter.threshold");
+      final var terms = patterns(127);
+      terms.put(127, "abc");
+      terms.put(128, "abc[0-9]");
+      final var expressions = new RegexpStorageImpl(new NodeStorageImpl(), new NDFACompilerImpl());
+      final Map<String, Regexp> mappings = new HashMap<>();
+      final var hits = new AtomicInteger();
+      for (String term : terms.values()) {
+        expressions.add(term, (b, s, e) -> hits.incrementAndGet());
+        mappings.put(term, expressions.getRegexp(term));
+      }
+      // Distinguish a split scan from a silent fallback to the full union.
+      final var union = mock(NodeStorage.class);
+      when(union.getNextFromStartNode('a')).thenThrow(new IllegalStateException("used union"));
+      final var input = RMatch.stringBuffer("abc7" + ".".repeat(65532));
+      final var engine = new FastPathMatchEngine(union);
+      engine.configurePrefilter(terms, flags(129), mappings);
+      engine.match(input);
+      assertEquals(2, hits.get());
+      assertThrows(IllegalStateException.class, () -> engine.match(RMatch.stringBuffer("abc7")));
+
+      final var custom = new FastPathMatchEngine(union, false);
+      custom.configurePrefilter(terms, flags(129), mappings);
+      assertThrows(IllegalStateException.class, () -> custom.match(input));
+      System.setProperty("rmatch.prefilter.threshold", "99999");
+      engine.configurePrefilter(terms, flags(129), mappings);
+      assertThrows(IllegalStateException.class, () -> engine.match(input));
+      System.clearProperty("rmatch.prefilter.threshold");
+      System.setProperty("rmatch.prefilter", "off");
+      final var disabled = new FastPathMatchEngine(union);
+      disabled.configurePrefilter(terms, flags(129), mappings);
+      assertThrows(IllegalStateException.class, () -> disabled.match(input));
+      assertEquals(2, hits.get());
     } finally {
       restoreSystemProperty("rmatch.prefilter.threshold", oldThreshold);
       restoreSystemProperty("rmatch.prefilter", oldPrefilter);

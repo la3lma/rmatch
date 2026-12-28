@@ -509,6 +509,90 @@ final class ExactLiteralTest {
   }
 
   @Test
+  void oneResidualSharesTheOriginalBufferAndRetainsEveryStart() throws RegexpParserException {
+    for (String residual : List.of("^aba", "aba[0-9]", "^aba[7]")) {
+      final List<String> hits = new ArrayList<>();
+      try (Matcher matcher = RMatch.newSingleMatcher()) {
+        addDictionary(matcher);
+        Action literal =
+            (b, s, e) -> {
+              assertSame(input, b);
+              hits.add("literal@" + s + "-" + e);
+            };
+        if (residual.equals("^aba[7]")) {
+          // One single-character word also exercises the sparse dictionary.
+          matcher.add("7", (b, s, e) -> hits.add("single@" + s));
+        }
+        matcher.add("aba", literal);
+        matcher.add("aba", literal);
+        matcher.add("aba", (b, s, e) -> hits.add("extra@" + s));
+        matcher.add("ba", (b, s, e) -> hits.add("suffix@" + s));
+        matcher.add(
+            residual,
+            (b, s, e) -> {
+              assertSame(input, b);
+              hits.add("residual@" + s + "-" + e);
+            });
+        for (int length : List.of(65536, 65535, 65537)) {
+          String text = "aba7🐈ababa\n" + ".".repeat(length - 17) + "\naba7";
+          int last = text.length() - 4;
+          int width = residual.equals("^aba") ? 3 : 4;
+          List<String> expected = new ArrayList<>();
+          if (residual.equals("^aba[7]")) {
+            expected.add("single@3");
+            expected.add("single@" + (last + 3));
+          }
+          for (int start : List.of(0, 6, 8, last)) {
+            expected.add("literal@" + start + "-" + (start + 3));
+            expected.add("extra@" + start);
+            expected.add("suffix@" + (start + 1));
+          }
+          expected.add("residual@0-" + width);
+          expected.add("residual@" + last + "-" + (last + width));
+          Collections.sort(expected);
+          for (Buffer buffer : List.of(RMatch.stringBuffer(text), new GenericBuffer(text))) {
+            hits.clear();
+            input = buffer;
+            matcher.match(buffer);
+            assertEquals(expected, hits.stream().sorted().toList(), residual);
+          }
+        }
+      }
+    }
+  }
+
+  @Test
+  void actionFailureInEitherPartAbortsTheScanAndAllowsRetry() throws RegexpParserException {
+    for (String throwing : List.of("abc", "abc[0-9]")) {
+      List<String> hits = new ArrayList<>();
+      IllegalArgumentException failure = new IllegalArgumentException("stop");
+      try (Matcher matcher = RMatch.newSingleMatcher()) {
+        addDictionary(matcher);
+        for (String pattern : List.of("abc", "abc[0-9]")) {
+          matcher.add(
+              pattern,
+              (b, s, e) -> {
+                hits.add(pattern);
+                if (pattern.equals(throwing) && Collections.frequency(hits, throwing) == 1) {
+                  throw failure;
+                }
+              });
+        }
+        Buffer text = RMatch.stringBuffer("abc1" + PADDING + "abc2");
+        assertSame(
+            failure, assertThrows(IllegalArgumentException.class, () -> matcher.match(text)));
+        assertEquals(throwing, hits.getLast());
+        assertThrows(IllegalStateException.class, () -> matcher.add("late", (b, s, e) -> {}));
+        int before = hits.size();
+        matcher.match(text);
+        assertEquals(
+            List.of("abc", "abc", "abc[0-9]", "abc[0-9]"),
+            hits.subList(before, hits.size()).stream().sorted().toList());
+      }
+    }
+  }
+
+  @Test
   void oneRegexOrFlaggedWordKeepsItsSemanticsInALiteralDictionary() throws RegexpParserException {
     for (boolean large : List.of(false, true)) {
       assertMixedDictionary(large, "c.t", Set.of(), "cut");
