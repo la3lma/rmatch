@@ -23,30 +23,27 @@ import no.rmz.rmatch.impls.MatcherFactory;
 import no.rmz.rmatch.utils.RegexStringBuffer;
 
 /**
- * Convenience entry point for the supported rmatch public API.
+ * Create pure Java {@link Matcher} instances and string-backed {@link Buffer} inputs.
  *
- * <p>Use this class when ordinary application code needs a matcher or a string-backed input buffer.
- * The implementation packages remain deliberately outside the JPMS export surface so that rmatch
- * can keep improving its compiler and engine internals without making those implementation details
- * part of the compatibility promise.
+ * <p>Use {@link #newSingleMatcher()} to run callbacks on the calling thread. Use {@link
+ * #newMatcher(int)} to divide a large pattern set among workers or {@link #newMatcher()} to let the
+ * library choose the partition count. All three factories use the same match selection rules. For
+ * rule IDs per ASCII record, see {@link AsciiRuleSet}.
  *
- * <p>The current public buffer helpers are intentionally named {@code stringBuffer} because they
- * materialize input as a {@link String}. rmatch buffers are content-only and must support
- * offset-based character and substring lookup, so unbounded streams are not directly supported by
- * the facade; a bounded-window buffer implementation remains possible future work.
+ * <p>All {@code stringBuffer} overloads materialize the entire input as a {@link String}. For a
+ * custom input source, implement {@link Buffer} with stable positional access.
+ *
+ * @see <a href="https://la3lma.github.io/rmatch-performance-measurements/">Workloads, timings and
+ *     benchmark methodology</a>
  */
 public final class RMatch {
 
   /**
    * Create the recommended matcher for this runtime.
    *
-   * <p>On machines with several available processors this may return a partitioned matcher, which
-   * can invoke match actions concurrently. Use {@link #newSingleMatcher()} when deterministic
-   * single-engine execution is more important than throughput.
-   *
-   * <p>The automatic choice is a hardware-based starting point, not a promise of optimal
-   * performance for every workload. Use {@link #newMatcher(int)} to select the parallelism
-   * explicitly.
+   * <p>The automatic choice depends on available processors. It may create a partitioned matcher
+   * that invokes actions concurrently. Measure your workload with {@link #newMatcher(int)} to
+   * compare different partition counts.
    *
    * @return new matcher instance ready for pattern registration
    */
@@ -80,8 +77,8 @@ public final class RMatch {
   /**
    * Create a single-engine matcher.
    *
-   * <p>This is a good fit for small examples, deterministic debugging, and callers that do not want
-   * action callbacks from multiple worker threads.
+   * <p>Callbacks run on the thread that calls {@link Matcher#match(Buffer)}. Their order remains
+   * unspecified.
    *
    * @return new single-engine matcher instance
    */
@@ -92,11 +89,8 @@ public final class RMatch {
   /**
    * Adapt a {@link String} to the {@link Buffer} interface consumed by matchers.
    *
-   * <p>The returned buffer is finite and fully materialized. If input starts as a file, reader, or
-   * input stream, use the corresponding {@code stringBuffer} overload. Those overloads still read
-   * the whole input into memory before matching. A lazy file-backed {@link Buffer} only needs to
-   * provide positional character and substring lookup; a bounded-window buffer over streaming input
-   * is likewise expressible but not currently shipped.
+   * <p>The returned buffer can be shared by concurrent readers. Its offsets count UTF-16 code
+   * units, just like {@link String#substring(int, int)}.
    *
    * @param text input text to scan
    * @return independent buffer over {@code text}
@@ -117,8 +111,6 @@ public final class RMatch {
 
   /**
    * Read a finite text file completely and adapt it as a string-backed buffer.
-   *
-   * <p>This method is a convenience for callers, not a file-streaming implementation.
    *
    * @param path path to read
    * @param charset charset used to decode file bytes

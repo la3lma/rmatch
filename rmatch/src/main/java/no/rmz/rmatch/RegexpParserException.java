@@ -16,8 +16,10 @@ package no.rmz.rmatch;
 /**
  * Thrown when rmatch cannot parse a regular expression.
  *
- * <p>This usually means the pattern is malformed or uses syntax outside the currently supported
- * rmatch subset. The project README lists the supported constructs for each release line.
+ * <p>{@link Matcher#add(String, Action)} and {@link AsciiRuleSet#compile(java.util.List)} reject
+ * malformed or unsupported expressions during registration. To inspect unsupported record rules and
+ * keep their original IDs, use {@link AsciiRuleSet#compileSupported(java.util.List)} and {@link
+ * AsciiRuleSet#disabledRules()}.
  */
 public final class RegexpParserException extends Exception {
 

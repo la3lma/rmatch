@@ -44,8 +44,8 @@ about.
 - `rmatch/` — the published library (`no.rmz:rmatch`).
 - `rmatch-tester/` — local performance and experiment tooling; never
   published.
-- Benchmark orchestration lives in the separate
-  [rmatch-perftest](https://github.com/la3lma/rmatch-perftest) repository.
+- Propose changes to the published comparison runners and adapters in
+  [rmatch-benchmarks](https://github.com/la3lma/rmatch-benchmarks).
 
 ## Reporting bugs
 

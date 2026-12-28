@@ -14,33 +14,26 @@
 package no.rmz.rmatch;
 
 /**
- * Randomly addressable input text consumed by rmatch engines.
+ * Input text with stable, zero-based positions. One position represents one Java {@code char} (a
+ * UTF-16 code unit). Each matcher keeps its own cursor. {@link RMatch#stringBuffer(String)}
+ * provides a shareable immutable implementation.
  *
- * <p>A buffer is pure content. Implementations expose characters by zero-based position and
- * substrings by half-open range; they hold no iteration state. Engines keep their own cursors,
- * which is what lets a partitioned matcher scan one buffer instance from several threads.
- * Implementations must therefore tolerate concurrent readers. Immutable content, such as the
- * string-backed buffers returned by {@link RMatch#stringBuffer(String)}, satisfies this trivially.
+ * <p>A partitioned matcher can read one buffer from several workers at different positions.
+ * Implementations must support concurrent readers. Each engine scans forward and may look back one
+ * character to check context. A bounded buffer must retain enough input for the slowest reader.
+ * Callbacks that use {@link #getString(long, long)} may need earlier characters as well.
  *
- * <p>Positions are {@code long} so that implementations larger than the {@code int} range remain
- * possible. The built-in string-backed buffers are naturally limited by {@link String} and reject
- * out-of-range arguments.
- *
- * <p>End of input is expressed positionally: {@link #hasCharAt(long)} returning {@code false} means
- * the input ends before {@code pos}. There is deliberately no total-length method, so
- * bounded-window implementations over long or streaming inputs stay expressible: such an
- * implementation may block in {@code hasCharAt} while fetching more input, and may restrict {@link
- * #getString(long, long)} to a documented retention window. Engines only scan forward and look back
- * at most one character for context assertions; match-text recovery via {@code getString} is the
- * caller's own lookback requirement.
+ * <p>Positions are {@code long} so custom buffers can address inputs beyond the {@code int} range.
+ * A single returned {@link String} is still subject to Java string length limits.
  */
 public interface Buffer {
 
   /**
    * Return whether the input contains a character at the given position.
    *
-   * <p>Returning {@code false} means the input ends before {@code pos}. Implementations backed by a
-   * stream may block here while fetching more input.
+   * <p>For nonnegative positions, {@code false} means the end of the input has been reached. A
+   * stream-backed implementation may block while fetching data. It must distinguish a temporary
+   * lack of data from the end of input.
    *
    * @param pos zero-based position
    * @return {@code true} if {@link #charAt(long)} is defined for {@code pos}
@@ -64,8 +57,8 @@ public interface Buffer {
    * callbacks use the same convention, so callback text is recovered with {@code
    * buffer.getString(start, end)}.
    *
-   * <p>The default implementation assembles the result with {@link #charAt(long)}; string-backed
-   * implementations should override it with a direct substring.
+   * <p>The default implementation reads the range with {@link #charAt(long)}. A bounded buffer may
+   * restrict this operation to its documented retention window.
    *
    * @param start zero-based inclusive start offset
    * @param stop zero-based exclusive stop offset

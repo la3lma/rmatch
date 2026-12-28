@@ -16,39 +16,26 @@ package no.rmz.rmatch;
 /**
  * Callback invoked when a registered expression matches an input buffer.
  *
- * <p>Implement this interface to collect matches, update counters, emit records, or otherwise make
- * matches visible to application code. The callback receives the input buffer and half-open {@code
- * [start, end)} offsets, the same convention as {@link String#substring(int, int)}. To recover the
- * matched text, call {@code buffer.getString(start, end)}.
+ * <p>Register an action with {@link Matcher#add(String, Action)}. The callback receives the buffer
+ * and the span of the entire match. To distinguish rules, register a separate action for each rule
+ * that captures its ID. Callback order is unspecified.
  *
- * <p><b>Thread-safety contract:</b> actions may be invoked concurrently from multiple engine worker
- * threads. In particular, {@code RMatch.newMatcher()} returns a partitioned matcher on multi-core
- * systems. An action instance, especially one shared between several expressions, must therefore be
- * prepared for concurrent {@link #performMatch(Buffer, long, long)} invocations. Use {@code
- * java.util.concurrent} types such as {@code LongAdder} or {@code AtomicLong}, a synchronized
- * block, or a concurrent collection for mutable state. A plain {@code int++} counter in an action
- * is a lost-update bug waiting to happen.
+ * <p>A partitioned matcher may invoke the same action concurrently when it is shared by several
+ * expressions. Protect shared mutable state, for example with a concurrent collection or a {@link
+ * java.util.concurrent.atomic.LongAdder}. {@link RMatch#newSingleMatcher()} invokes actions on the
+ * calling thread.
  *
- * <p><b>Exception contract:</b> exceptions thrown by an action are not swallowed. They abort the
- * scan that invoked the action and propagate out of {@link Matcher#match(Buffer)}; see that
- * method's documentation for the partitioned-matcher details. Actions that must not disturb the
- * scan should catch their own exceptions.
+ * <p>Throwing from an action aborts the affected partition. See {@link Matcher#match(Buffer)} for
+ * how failures reach the caller.
  */
 public interface Action {
 
   /**
    * Handle a single match.
    *
-   * <p>The match spans the half-open range {@code [start, end)}: {@code start} is inclusive and
-   * {@code end} is exclusive, exactly like {@link String#substring(int, int)} and {@link
-   * Buffer#getString(long, long)}. The matched text is therefore {@code b.getString(start, end)}
-   * and its length is {@code end - start}.
-   *
-   * <p>This method may be called concurrently from multiple threads; see the thread-safety contract
-   * in the class documentation.
-   *
-   * <p>Offsets are {@code long} to match {@link Buffer} positions, so custom buffer implementations
-   * larger than the {@code int} range stay expressible.
+   * <p>The span is half-open. Recover its text with {@code b.getString(start, end)} and its length
+   * with {@code end - start}. For a buffer with limited retention, the application must keep the
+   * required range available until the text is read.
    *
    * @param b buffer where the match occurred
    * @param start zero-based inclusive start offset of the match
