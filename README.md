@@ -19,6 +19,15 @@ December search and memory improvements and retains the Java 21 baseline.
 [Check the upgrade notes](docs/release-notes-3.0.0-RC1.md) for changes to
 hyphens and range endpoints in character classes.
 
+**Preparing 3.0.0-RC2.** The [API guide](docs/api/README.md) shows when to
+report overlapping spans and when to return matching rule IDs. The new
+`AsciiRuleSet` methods are available in the source snapshot. The published
+3.0.0-RC1 and 2.0.0 artifacts predate them.
+
+[Browse the benchmark results](https://la3lma.github.io/rmatch-performance-measurements/)
+for pure Java and opt-in JNI, [compare the three record APIs](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html)
+or [review the benchmark code and propose changes](https://github.com/la3lma/rmatch-benchmarks).
+
 For callers with predecoded UTF-16 arrays, the [optional vector experiment](rmatch-vector/README.md)
 is available as a separate source build. It is excluded from the Maven Central release.
 
@@ -42,6 +51,9 @@ greatest when you register the patterns once and reuse the matcher.
 For a single scan, registration can cost more time than the search saves.
 
 ### How much does reuse matter?
+
+The [current comparison](https://la3lma.github.io/rmatch-performance-measurements/simd.html)
+tracks newer builds. The table below is a historical snapshot of the RC1 work.
 
 We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
 on 18 workloads covering logs, source code, books, subtitles and dictionaries.
@@ -102,7 +114,7 @@ The branch-vs-`main` protocol lives in
 
 The examples below use the stable version, `2.0.0`. To test the release
 candidate, substitute `3.0.0-RC1` for the dependency version in Maven or Gradle.
-The public API is unchanged.
+Both published versions support the span example below.
 
 Add rmatch to an existing Maven project:
 
@@ -304,27 +316,19 @@ readers.
 
 ## Detecting rules in ASCII records
 
-On the development branch, `AsciiRuleSet` answers which rules occur anywhere
-in one ASCII record without a line feed. It uses the Java automaton. Each bit
-corresponds to the rule's original position, including duplicates.
+In the **3.0.0-SNAPSHOT** source build, `AsciiRuleSet` finds the rules
+present in each complete ASCII record without a line feed. It returns
+zero-based rule IDs, including separate IDs for duplicate expressions.
 
-```java
-import java.util.BitSet;
-import java.util.List;
-import no.rmz.rmatch.AsciiRuleSet;
+| Method | Use it when |
+|---|---|
+| `matchingRules(record)` | You want a new, independently mutable `BitSet` to keep. |
+| `matchingRulesInto(record, destination)` | You can reuse a caller-owned `BitSet`. A miss clears it. |
+| `matchingPairs(records)` | You want an immutable list of matching record and rule IDs, ordered by both indices. |
 
-// In a method that handles RegexpParserException
-try (var rules = AsciiRuleSet.compile(List.of(
-    "(?i:warn|error) +[0-9]{2,4}?", "^(?P<key>[a-z]+)="))) {
-  BitSet hits = rules.matchingRules("status=ERROR 42");
-  // hits contains both 0 and 1
-}
-```
-
-Strict compilation rejects unsupported rules. To skip them explicitly, use
-`compileSupported` and inspect `disabledRules()`. This API reports presence
-only. See the [record syntax and limits](docs/regex-syntax-and-semantics.md#ascii-record-presence).
-The syntax below applies to the ordinary `Matcher` API.
+[Run the examples](docs/api/README.md#find-rule-ids-without-retaining-spans)
+or see [record syntax and limits](docs/regex-syntax-and-semantics.md#ascii-record-presence).
+The following syntax section describes the ordinary span matcher.
 
 ## Supported Syntax
 
@@ -339,6 +343,8 @@ is not a drop-in replacement for `java.util.regex` or PCRE.
 - Grouping: `( ... )` and `(?: ... )` (equivalent; there are no captures)
 - Any single character: `.` (matches every character, including newline)
 - Character classes: `[abc]`, ranges `[a-z]`, negated classes `[^abc]`
+- New since 3.0.0-RC1 in the source build, ASCII POSIX classes such as
+  `[[:alnum:]]`, complemented class members and two-digit hex escapes such as `\x41`.
 - Shorthand classes: `\d`, `\D`, `\w`, `\W`, `\s`, `\S`
 - Escapes: `\\`, `\.`, `\*`, `\+`, `\?`, `\[`, `\(`, `\n`, `\t`, `\r`, `\f`
 - Line anchors: `^` and `$` in line-oriented mode. `^` matches at buffer start
@@ -368,6 +374,7 @@ and overlap behavior, is in
 
 ## Release Notes and Roadmap
 
+- [Choosing an API](docs/api/README.md) gives runnable span and record examples.
 - [CHANGELOG.md](CHANGELOG.md) records changes by version.
 - [3.0.0-RC1 release notes](docs/release-notes-3.0.0-RC1.md) cover the
   search optimizations, memory fixes and changes to character classes.
@@ -386,26 +393,15 @@ and overlap behavior, is in
 - [rmatch/](rmatch/) contains the public library artifact `no.rmz:rmatch`.
 - [rmatch-tester/](rmatch-tester/) contains local performance and experiment
   tooling; it is not part of the Maven Central release lane.
-- [rmatch-perftest](https://github.com/la3lma/rmatch-perftest) contains the
-  benchmark platform and multi-engine comparison harness.
-- [rmatch-meta](https://github.com/la3lma/rmatch-meta) contains longer-form
-  benchmark writeups, plans, and analysis papers.
+- [rmatch-benchmarks](https://github.com/la3lma/rmatch-benchmarks) contains the
+  public runners and comparison adapters. Send benchmark changes there.
 
 ## Developer Performance Workflow
 
-Use `rmatch-perftest` for branch-vs-`main` performance checks:
-
-1. In `rmatch` on `main`, run correctness checks and install locally:
-   `./mvnw -q test && ./mvnw -q -DskipTests install`
-2. In `rmatch-perftest`, run the baseline benchmark config and keep the result
-   directory.
-3. Switch to the candidate branch in `rmatch`, rerun the same checks, and
-   install locally again.
-4. In `rmatch-perftest`, rerun the exact same benchmark config, reusing the
-   same pattern and corpus files.
-5. Compare baseline vs candidate from the generated reports, raw JSON, or
-   database artifacts. Treat the comparison as valid only when inputs and match
-   counts agree.
-
-Keeping the benchmark campaign machinery in `rmatch-perftest` keeps the Maven
-library artifact small and focused.
+Use the [benchmark repository](https://github.com/la3lma/rmatch-benchmarks)
+to inspect the workload definitions and reproduce measurements.
+The [RE# review guide](https://github.com/la3lma/rmatch-benchmarks/blob/main/tools/occasional/resharp/REVIEW.md)
+describes rule identity, overlapping spans, grouping and timing boundaries.
+For matcher changes, follow the [branch comparison protocol](docs/performance-regression-testing.md).
+Keep the inputs, expected results, runtime versions and worker counts fixed
+across candidate and baseline runs.

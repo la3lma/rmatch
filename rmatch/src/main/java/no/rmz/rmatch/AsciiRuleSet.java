@@ -23,27 +23,56 @@ import no.rmz.rmatch.compiler.RecordRuleCompiler;
 import no.rmz.rmatch.impls.RecordAutomaton;
 
 /**
- * Detect which expressions occur in an ASCII record without line feeds. A rule ID is its zero-based
- * position in the input list. Duplicate rules keep separate IDs.
+ * Identify which rules occur in each ASCII record. A rule ID is its zero-based position in the
+ * source list. Duplicate expressions retain separate IDs. Each rule contributes at most one hit per
+ * record, regardless of how many times it matches. Use {@link Matcher} for match positions.
  *
- * <p>This opt-in profile supports scoped ASCII case flags, named groups and lazy quantifiers for
- * presence only. It returns neither captures nor ordered spans. Every accepted branch must require
- * at least one character. The ordinary {@link Matcher} syntax is unchanged.
+ * <p>The caller supplies record boundaries. A record may be empty and may contain carriage returns.
+ * Line feeds and characters above U+007F are rejected, even when no rules are active. Anchors
+ * {@code ^} and {@code $} apply to the entire record. Matches never cross record boundaries.
  *
- * <p>Reuse the set across records. Calls on one set are serialized. Close it when finished.
+ * <p>Rules must be ASCII and must consume at least one character on every successful path. The
+ * record grammar accepts scoped flags such as {@code (?i:error)}, named groups and lazy
+ * quantifiers. Case folding is ASCII. Group names produce no captures. Lookaround and
+ * backreferences are unsupported.
+ *
+ * <p>Compile once, reuse for multiple searches and close with try-with-resources. Searches and
+ * {@link #close()} on the same instance are serialized. Callers sharing a set must still manage
+ * access to their own input arrays and result objects.
+ *
+ * @see #matchingRules(String)
+ * @see #matchingRulesInto(String, BitSet)
+ * @see #matchingPairs(String[])
+ * @see <a href="https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html">Record
+ *     benchmark and methodology</a>
  */
 public final class AsciiRuleSet implements AutoCloseable {
   private RecordAutomaton matcher;
   private final Map<Integer, String> disabled;
 
-  /** Compile all rules, throwing {@link RegexpParserException} on the first unsupported one. */
+  /**
+   * Compile every rule. An empty list is valid and produces no hits.
+   *
+   * @param rules expressions in rule ID order, read during compilation only
+   * @return a new rule set ready to search records
+   * @throws RegexpParserException if a rule is unsupported or compilation fails
+   * @throws NullPointerException if the list or an element is null
+   */
   public static AsciiRuleSet compile(final List<String> rules) throws RegexpParserException {
     return new AsciiRuleSet(rules, false);
   }
 
   /**
-   * Skip unsupported source expressions and report their original indices in {@link
-   * #disabledRules()}. Failure to register a translated expression still aborts compilation.
+   * Compile the supported rules while preserving their original IDs.
+   *
+   * <p>Inspect {@link #disabledRules()} before relying on the results. If the second of three
+   * expressions is rejected, the active rules retain IDs 0 and 2. A failure while registering a
+   * translated expression still aborts compilation.
+   *
+   * @param rules expressions in rule ID order, read during compilation only
+   * @return a new rule set with diagnostics for every skipped expression
+   * @throws RegexpParserException if compilation of a translated rule fails
+   * @throws NullPointerException if the list or an element is null
    */
   public static AsciiRuleSet compileSupported(final List<String> rules)
       throws RegexpParserException {
@@ -71,14 +100,24 @@ public final class AsciiRuleSet implements AutoCloseable {
     matcher = new RecordAutomaton(patterns);
   }
 
-  /** Return immutable diagnostics keyed by original input index. */
+  /**
+   * Inspect the expressions skipped by {@link #compileSupported(List)}. Diagnostics remain
+   * available after closing the set.
+   *
+   * @return an immutable map from original rule IDs to rejection reasons, empty if all rules
+   *     compiled
+   */
   public Map<Integer, String> disabledRules() {
     return disabled;
   }
 
   /**
-   * Return an independent bit set with a bit for each rule found anywhere in this record.
+   * Find all rules present anywhere in one record. The caller can retain or modify the returned bit
+   * set independently of later searches.
    *
+   * @param record complete ASCII record without a line feed
+   * @return a fresh mutable bit set containing the matching rule IDs
+   * @throws NullPointerException if the record is null
    * @throws IllegalArgumentException for non-ASCII input or a line feed
    * @throws IllegalStateException after close
    */
@@ -88,12 +127,21 @@ public final class AsciiRuleSet implements AutoCloseable {
     return matcher.match(record);
   }
 
+  /**
+   * Release the compiled matcher and its transition cache. Closing again has no effect. Searches on
+   * a closed set throw {@link IllegalStateException}. Previously returned results remain valid.
+   */
   @Override
   public synchronized void close() {
     matcher = null;
   }
 
-  /** One matching record and rule, both indexed from zero. */
+  /**
+   * One result from {@link AsciiRuleSet#matchingPairs(String[])}.
+   *
+   * @param recordIndex zero-based position in the input array
+   * @param ruleId zero-based position in the original rule list
+   */
   public record RuleHit(int recordIndex, int ruleId) {}
 
   /**
@@ -104,6 +152,8 @@ public final class AsciiRuleSet implements AutoCloseable {
    * read during the call only. Do not modify it concurrently. A batch holds the same lock as a
    * single-record call, so use bounded batches when sharing a set.
    *
+   * @param records complete ASCII records without line feeds
+   * @return an immutable list of matching pairs, empty if no rule matched
    * @throws NullPointerException if the array or any record is null
    * @throws IllegalArgumentException for non-ASCII input or a line feed
    * @throws IllegalStateException after close
@@ -128,6 +178,11 @@ public final class AsciiRuleSet implements AutoCloseable {
    * all its bits. The rule set does not retain it. Do not access it concurrently. If the record is
    * invalid, the destination is unchanged.
    *
+   * <p>To retain the answer across the next call, clone the bit set or use {@link
+   * #matchingRules(String)} instead.
+   *
+   * @param record complete ASCII record without a line feed
+   * @param destination caller-owned bit set to overwrite with the matching rule IDs
    * @throws NullPointerException if either argument is null
    * @throws IllegalArgumentException for non-ASCII input or a line feed
    * @throws IllegalStateException after close

@@ -1,7 +1,9 @@
 # Regex syntax and semantics
 
 This document defines the regular-expression language and match-reporting
-behavior for the rmatch 3.0 candidate. See the [upgrade notes](release-notes-3.0.0-RC1.md)
+behavior for the 3.0.0-SNAPSHOT source build. The [API guide](api/README.md)
+compares result types. POSIX bracket names, two-digit hex escapes, the
+extended bracket unions and the ASCII record API were added after 3.0.0-RC1. See the [upgrade notes](release-notes-3.0.0-RC1.md)
 for changes from [2.0.0](https://github.com/la3lma/rmatch/blob/rmatch-2.0.0/docs/regex-syntax-and-semantics.md).
 The supported language differs from `java.util.regex`, PCRE and RE2. Patterns
 outside this documented surface are unsupported even if a build accepts them.
@@ -24,7 +26,7 @@ outside this documented surface are unsupported even if a build accepts them.
 | Negated shorthand | `\D`, `\W`, `\S` | Complement of the corresponding shorthand |
 | Line anchors | `^`, `$` | Start or end of a line as defined below |
 | Word assertions | `\b`, `\B` | ASCII word boundary or non-boundary |
-| Prefix flag | `(?i)` | ASCII case-insensitive matching for the pattern |
+| Prefix flag | `(?i)` | Java single-`char` case mapping for the pattern |
 | DOTALL prefix | `(?s)` | Accepted; `.` already matches newline |
 
 `(?i)` and `(?s)` may be combined at the beginning, for example `(?is)a.b`.
@@ -128,7 +130,7 @@ should report the rejected pattern together with the exception message.
 
 ## ASCII record presence
 
-The opt-in `AsciiRuleSet` API on the development branch compiles a list of
+The opt-in `AsciiRuleSet` API compiles a list of
 rules once. Each call to `matchingRules` searches one complete ASCII string
 without LF. The caller supplies the record boundaries. CR is an ordinary
 character. Non-ASCII input and LF cause `IllegalArgumentException`, even if
@@ -153,6 +155,12 @@ for (String record : records) {
   // Consume hits here. Clone it to keep a snapshot beyond the next call.
 }
 ```
+
+Use `matchingPairs(String[] records)` to scan independent records in one
+call. It returns an immutable list of `AsciiRuleSet.RuleHit` values ordered
+by zero-based record index and then original rule ID. Each rule appears
+at most once per record. The caller retains the array and must leave it
+unchanged during the call. A batch holds the lock for its entire duration.
 
 The record matcher merges overlapping starts that reach the same automaton node.
 It caches transitions across records, including the word and record boundaries

@@ -2,6 +2,13 @@
 
 ## 3.0.0-SNAPSHOT - Unreleased
 
+- Add [ASCII record matching](docs/api/README.md#find-rule-ids-without-retaining-spans)
+  with strict and selective compilation. Choose a fresh result with
+  `matchingRules`, reuse a caller-owned set with `matchingRulesInto`, or
+  get ordered record and rule IDs from `matchingPairs`.
+- Document [optional JNI matchers](rmatch-jni/README.md) for selected
+  workloads. The published core remains pure Java.
+
 - Fix premature closing of POSIX bracket expressions such as `[[:alnum:]]{14}`.
   Unknown POSIX names now fail during registration. Add two-digit hex escapes,
   escaped punctuation and complemented members in bracket unions.

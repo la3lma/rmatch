@@ -17,19 +17,15 @@ import java.util.Objects;
 import java.util.Set;
 
 /**
- * Per-pattern option flags for {@link Matcher#add(String, Set, Action)}.
- *
- * <p>This enum fixes the shape of the flags API for the 2.0 line: future matching modes join as new
- * constants, which is a binary-compatible change, so the {@code Matcher} interface never needs
- * another overload for them. Flags express the same semantics as the corresponding inline pattern
- * syntax; they exist so that programmatically assembled pattern sets do not have to splice mode
- * prefixes into pattern strings.
+ * Per-expression options applied by {@link Matcher#add(String, Set, Action)}. Flags have the same
+ * meaning as their corresponding inline prefixes.
  */
 public enum PatternFlag {
 
   /**
-   * Match without regard to letter case, equivalent to prefixing the pattern with {@code (?i)}.
-   * Case folding happens at compile time; the scan path is unchanged.
+   * Match without regard to letter case, equivalent to the prefix {@code (?i)}. The compiler uses
+   * Java single-{@code char} upper- and lower-case mappings. Locale-specific and multi-character
+   * case folding are outside this contract.
    */
   CASE_INSENSITIVE("(?i)");
 
