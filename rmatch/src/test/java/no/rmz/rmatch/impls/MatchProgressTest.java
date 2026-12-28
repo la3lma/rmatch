@@ -24,6 +24,21 @@ import org.junit.jupiter.api.Test;
 
 final class MatchProgressTest {
   @Test
+  void overlappingStartsKeepTheirLastFinalEndAcrossProgressAndEof() throws Exception {
+    final List<String> hits = new ArrayList<>();
+    try (Matcher matcher = RMatch.newSingleMatcher()) {
+      matcher.add("a+(bc)?", (b, s, e) -> hits.add(s + "-" + e));
+      // The first pair finishes on a separator. The second reaches EOF inside the suffix.
+      matcher.match(RMatch.stringBuffer("aabc!aab"));
+      assertEquals(List.of("0-4", "1-4", "5-7", "6-7"), hits.stream().sorted().toList());
+
+      hits.clear();
+      matcher.match(RMatch.stringBuffer("aab!aabc"));
+      assertEquals(List.of("0-2", "1-2", "4-8", "5-8"), hits.stream().sorted().toList());
+    }
+  }
+
+  @Test
   void shrinkingCandidateSetsKeepOverlappingWildcardMatchesAlive() throws Exception {
     final List<String> hits = new ArrayList<>();
     try (Matcher matcher = RMatch.newSingleMatcher()) {

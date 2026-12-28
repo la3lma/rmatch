@@ -619,8 +619,10 @@ final class FastPathMatchEngine implements MatchEngine {
       }
     }
 
-    if (!activeMatchSets.isEmpty()) {
-      // Commit final matches
+    // Built-in matches start active. Progress either keeps them active or removes them,
+    // staging any final result before it returns. Only custom implementations can leave
+    // an inactive match for finalCommit to discover. EOF is drained separately in scan.
+    if (!standardCompiler && !activeMatchSets.isEmpty()) {
       final Iterator<MatchSet> msIterator = activeMatchSets.iterator();
       while (msIterator.hasNext()) {
         final MatchSet ms = msIterator.next();
