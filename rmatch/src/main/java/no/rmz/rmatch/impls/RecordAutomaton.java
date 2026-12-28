@@ -276,4 +276,57 @@ public final class RecordAutomaton {
     }
     return transitions[row + END] > 0 ? null : match(record);
   }
+
+  /** Replace a caller-owned result, leaving it intact on invalid input. */
+  public void matchInto(final String record, final BitSet destination) {
+    int row = initial.row;
+    final int[] transitions = table;
+    for (int i = 0; i < record.length(); i++) {
+      final int next = transitions[row + checked(record.charAt(i))];
+      if (next <= 0) {
+        finishInto(record, i, row, destination);
+        return;
+      }
+      row = next;
+    }
+    if (transitions[row + END] > 0) {
+      destination.clear();
+    } else {
+      finishInto(record, record.length(), row, destination);
+    }
+  }
+
+  // Every earlier transition was cached and emitted nothing. The nonzero row is
+  // the complete state before the first unknown or emitting cell, possibly END.
+  private void finishInto(
+      final String record, final int start, final int startRow, final BitSet destination) {
+    // The prefix and the character at start were checked above. Validate the unseen
+    // suffix before clearing any bits. Only slow paths need this extra pass.
+    for (int i = start; i < record.length() - 1; i++) checked(record.charAt(i + 1));
+    // A subclass can override set() or clear() and re-enter the matcher. Defer all
+    // its callbacks until the transition walk has finished.
+    final boolean direct = destination.getClass() == BitSet.class;
+    final BitSet hits = direct ? destination : new BitSet();
+    hits.clear();
+    State pending = initial;
+    int row = startRow;
+    int[] transitions = table;
+    for (int i = start; i < record.length(); i++) {
+      final int ch = record.charAt(i);
+      final int offset = transitions[row + ch];
+      if (offset > 0) {
+        row = offset;
+      } else {
+        pending = resolve(pending, row, ch, offset, hits);
+        row = pending.row;
+        transitions = table;
+      }
+    }
+    final int end = transitions[row + END];
+    if (end <= 0) resolve(pending, row, END, end, hits);
+    if (!direct) {
+      destination.clear();
+      destination.or(hits);
+    }
+  }
 }

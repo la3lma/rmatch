@@ -120,4 +120,22 @@ public final class AsciiRuleSet implements AutoCloseable {
     }
     return List.copyOf(pairs);
   }
+
+  /**
+   * Replace the contents of {@code destination} with the rules found in one ASCII record.
+   *
+   * <p>Reuse the same bit set across calls when only the current answer is needed. A miss clears
+   * all its bits. The rule set does not retain it. Do not access it concurrently. If the record is
+   * invalid, the destination is unchanged.
+   *
+   * @throws NullPointerException if either argument is null
+   * @throws IllegalArgumentException for non-ASCII input or a line feed
+   * @throws IllegalStateException after close
+   */
+  public synchronized void matchingRulesInto(final String record, final BitSet destination) {
+    if (matcher == null) throw new IllegalStateException("Rule set is closed");
+    Objects.requireNonNull(record);
+    Objects.requireNonNull(destination);
+    matcher.matchInto(record, destination);
+  }
 }
