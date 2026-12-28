@@ -211,7 +211,9 @@ final class FastPathMatchEngine implements MatchEngine {
           && patterns.size() == regexpMappings.size()
           && patterns.size() < DEFAULT_PREFILTER_ACTIVATION_THRESHOLD
           && System.getProperty("rmatch.prefilter.threshold") == null
-          && noSmallSearchFlags(flags)) {
+          && (patterns.size() < MIN_DICTIONARY_SIZE
+              ? noSmallSearchFlags(flags)
+              : noMixedSearchFlags(flags))) {
         if (patterns.size() < MIN_DICTIONARY_SIZE && !assertions) {
           smallSearch = compileSmallSearch(regexpMappings);
         } else if (patterns.size() > MIN_DICTIONARY_SIZE) {
@@ -257,6 +259,17 @@ final class FastPathMatchEngine implements MatchEngine {
     } else if (!exactDictionary) {
       patternIdToRegexp = null;
     }
+  }
+
+  // Mixed sets can end up on the general path. Avoid linking a new stream pipeline
+  // for inputs that may never use the dictionary.
+  private static boolean noMixedSearchFlags(final Map<Integer, Integer> flags) {
+    for (int flag : flags.values()) {
+      if (flag != 0) {
+        return false;
+      }
+    }
+    return true;
   }
 
   private static boolean noSmallSearchFlags(final Map<Integer, Integer> flags) {
