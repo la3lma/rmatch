@@ -336,42 +336,23 @@ final class MatchEngineImpl implements MatchEngine {
     }
   }
 
-  /** Collects the full text from the buffer for prefilter scanning without consuming it. */
-  private String collectBufferText(final Buffer b) {
-    try {
-      if (b instanceof RegexStringBuffer rsb) {
-        return rsb.getString(0, rsb.getLength());
-      }
-      final StringBuilder text = new StringBuilder();
-      for (long i = 0; b.hasCharAt(i); i++) {
-        text.append(b.charAt(i));
-      }
-      return text.toString();
-    } catch (RuntimeException ex) {
-      return null;
-    }
-  }
-
   /**
    * Prepare prefilter candidates for a match invocation.
    *
    * @return true when prefilter candidates are prepared and can be used
    */
   private boolean preparePrefilterForMatch(final Buffer b) {
-    if (ns.hasContextAssertions() || !prefilterEnabled || prefilter == null) {
+    // Candidate verification revisits earlier positions. Generic buffers may already
+    // have discarded those characters, so read them only in the forward scan.
+    if (ns.hasContextAssertions()
+        || !prefilterEnabled
+        || prefilter == null
+        || !(b instanceof RegexStringBuffer input)) {
       candidatePositions = null;
       positionToRegexps = null;
       return false;
     }
-
-    final String fullText = collectBufferText(b);
-    if (fullText == null) {
-      candidatePositions = null;
-      positionToRegexps = null;
-      return false;
-    }
-
-    runPrefilterScan(fullText);
+    runPrefilterScan(input.getString(0, input.getLength()));
     return true;
   }
 

@@ -664,28 +664,15 @@ final class FastPathMatchEngine implements MatchEngine {
       return false;
     }
 
-    final String fullText = collectBufferText(b);
-    if (fullText == null) {
-      resetPrefilterCandidates();
+    // A custom reader may discard each character as we advance. Only pre-scan a
+    // string, where verifying an earlier candidate can never exceed the reader window.
+    if (!(b instanceof RegexStringBuffer input)) {
       return false;
     }
-
-    runPrefilterScan(fullText);
+    runPrefilterScan(input.getString(0, input.getLength()));
     candidatePositionCursor = 0;
     mappedRegexCursor = 0;
     return true;
-  }
-
-  /** Collect buffer text for prefilter scanning. Buffers are content-only and unaffected. */
-  private String collectBufferText(final Buffer b) {
-    if (b instanceof RegexStringBuffer rsb) {
-      return rsb.getString(0, rsb.getLength());
-    }
-    final StringBuilder text = new StringBuilder();
-    for (long i = 0; b.hasCharAt(i); i++) {
-      text.append(b.charAt(i));
-    }
-    return text.toString();
   }
 
   /** Run prefilter scan to identify candidate positions. */
