@@ -141,6 +141,25 @@ final class MatchSetImpl implements MatchSet {
   private final boolean contextSensitive;
 
   /**
+   * Take over a start from the wide assertion scan. No earlier terminal or failed rule exists for
+   * this start, so the current node describes all remaining candidates. The terminal end belongs to
+   * this step, even when the start was much earlier.
+   */
+  static MatchSetImpl firstAcceptance(int origin, DFANode node, int pos, MatchContext context) {
+    MatchSetImpl set = new MatchSetImpl(origin, node, node.getRegexps(), context);
+    set.materializeNewlyTerminal(pos, context);
+    return set;
+  }
+
+  private MatchSetImpl(int origin, DFANode node, Set<Regexp> live, MatchContext context) {
+    start = origin;
+    currentNode = node;
+    candidates = live;
+    contextSensitive = context != MatchContext.NONE;
+    id = MY_COUNTER.inc();
+  }
+
+  /**
    * Create a new MatchSetImpl.
    *
    * @param startIndex The start position in the input.
