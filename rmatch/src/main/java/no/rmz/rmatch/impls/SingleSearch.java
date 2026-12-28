@@ -104,7 +104,8 @@ final class SingleSearch {
 
   // Only an empty frontier can skip input. Keep the idle loop free of bucket
   // updates, and avoid allocating either table when the input has no starts.
-  private int nextStart(String text, int pos) {
+  private int nextStart(String text, int from) {
+    int pos = from;
     while (pos < text.length()) {
       final char ch = text.charAt(pos);
       if (ch >= rejected.length || !rejected[ch]) {
