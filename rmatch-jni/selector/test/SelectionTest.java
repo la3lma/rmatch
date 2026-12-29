@@ -237,7 +237,7 @@ public final class SelectionTest {
       }).close();
       throw new AssertionError("Missing registration failure");
     } catch (IllegalArgumentException ex) {
-      check(ex == stop && count[0] == 0, "Replaced failure or premature callback");
+      check(stop.equals(ex) && count[0] == 0, "Replaced failure or premature callback");
     }
     try (var matcher = duplicate.compile(id -> shared)) {
       matcher.match(RMatch.stringBuffer("cat"));
@@ -275,7 +275,7 @@ public final class SelectionTest {
         matcher.match(input);
         throw new AssertionError("Callback failure swallowed");
       } catch (UnsatisfiedLinkError failure) {
-        check(failure == abort && calls[0] == 2, "Callback exception replaced or retried");
+        check(abort.equals(failure) && calls[0] == 2, "Callback exception replaced or retried");
       }
       matcher.match(input);
       check(calls[0] == 5, "Unexpected callback count after reuse");

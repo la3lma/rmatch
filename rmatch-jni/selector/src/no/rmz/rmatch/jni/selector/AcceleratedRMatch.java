@@ -73,46 +73,68 @@ public final class AcceleratedRMatch {
     boolean field = rules.get(0).indexOf('[') >= 0;
     if (!field && ByteLiteralSets.supports(rules)) return "direct";
     if (field && n >= 5) {
-      // Only run a second parser if the anchored scanner could also fit.
-      // Otherwise the factory itself makes the full check during add().
-      boolean anchorPossible = n <= 8;
-      boolean tuple = false;
-      boolean runs = true;
-      for (String rule : rules) {
-        if (rule.length() > 134 || rule.indexOf('[') < 0) {
-          return FieldSupport.anchored(rules) ? "anchored" : "java";
-        }
-        if (rule.contains("\\[") || rule.contains("\\]")) anchorPossible = false;
-        if (rule.startsWith("[0-9]{")) tuple = true;
-        else if (!rule.contains("[0-9]") && !rule.contains("[A-Z]+")) runs = false;
-      }
-      if (runs) {
-        if (tuple && (!anchorPossible || FieldSupport.tuple(rules, true))) return "tuples-byte";
-        if (!tuple && (!anchorPossible || FieldSupport.runs(rules))) return "runs-byte";
-      }
+      String candidate = byteFields(rules, n);
+      if (candidate != null) return candidate;
     }
     if (FieldSupport.anchored(rules)) return "anchored";
     return "java";
   }
 
+  // Only run a second parser if the anchored scanner could also fit.
+  // Otherwise the factory itself makes the full check during add().
+  private static String byteFields(List<String> rules, int n) {
+    boolean anchorPossible = n <= 8;
+    boolean tuple = false;
+    for (String rule : rules) {
+      if (rule.length() > 134 || rule.indexOf('[') < 0) return null;
+      if (!rule.contains("[0-9]") && !rule.contains("[A-Z]+")) return null;
+      if (rule.contains("\\[") || rule.contains("\\]")) anchorPossible = false;
+      if (rule.startsWith("[0-9]{")) tuple = true;
+    }
+    return preferredField(rules, tuple, anchorPossible);
+  }
+
+  private static String preferredField(List<String> rules, boolean tuple, boolean anchorPossible) {
+    if (tuple) {
+      return !anchorPossible || FieldSupport.tuple(rules, true) ? "tuples-byte" : null;
+    }
+    return !anchorPossible || FieldSupport.runs(rules) ? "runs-byte" : null;
+  }
+
   private static final class Text {
     static String route(List<String> rules, int n, boolean reuse) {
       if (n == 1) {
-        String rule = rules.get(0);
-        if (triple(rule)) return reuse ? "prepared" : "triples";
-        if (FilterMatchers.supportsGap(rule)) {
-          return reuse ? "prepared-gap" : "filters";
-        }
-        if (WideMatchers.supports(rule)) return "wide";
+        String candidate = singleRule(rules.get(0), reuse);
+        if (candidate != null) return candidate;
       }
+      String keys = literalSet(rules, n, reuse);
+      if (keys != null) return keys;
+      return structured(rules, n);
+    }
+
+    private static String singleRule(String rule, boolean reuse) {
+      if (triple(rule)) return reuse ? "prepared" : "triples";
+      if (FilterMatchers.supportsGap(rule)) return reuse ? "prepared-gap" : "filters";
+      return WideMatchers.supports(rule) ? "wide" : null;
+    }
+
+    private static String literalSet(List<String> rules, int n, boolean reuse) {
       // A complete case family is more specific than a set of short keywords.
       if (n >= 8 && n <= 64 && (n & (n - 1)) == 0 && FilterMatchers.supportsCaseFamily(rules)) {
         return reuse ? "prepared" : "filters";
       }
       // At 16 keys prefer the candidate that can also accelerate compact strings.
       if (n >= 4 && n <= 16 && LiteralSets.supports(rules)) return "literals";
+      return dictionary(rules, n);
+    }
+
+    private static String dictionary(List<String> rules, int n) {
       if (n >= 128 && IdentifierMatchers.mayApply(rules) && distinct(rules)) return "idents";
       if (n >= 16 && n <= 96 && KeywordMatchers.mayApply(rules) && distinct(rules)) return "keywords";
+      return null;
+    }
+
+    private static String structured(List<String> rules, int n) {
       if (n <= 64 && StructureMatchers.mayApply(rules) && StructureSupport.supports(rules)) {
         return "struct";
       }
@@ -147,7 +169,12 @@ public final class AcceleratedRMatch {
 
   private static final class Details {
     static String describe(String route, int input, int count) {
-      String reason = switch (route) {
+      String kind = input == STRING ? "STRING" : input == LATIN1 ? "LATIN1" : "REUSED_STRING";
+      return kind + ", " + count + " rules. " + reason(route) + guard(route);
+    }
+
+    private static String reason(String route) {
+      return switch (route) {
         case "direct" -> "ByteLiteralSets for distinct literal byte keys";
         case "tuples-byte" -> "ByteTupleFields for possible decimal fields and a fixed tuple";
         case "runs-byte" -> "ByteTupleFields.newRunMatcher for possible delimited runs";
@@ -165,14 +192,16 @@ public final class AcceleratedRMatch {
         case "struct" -> "StructureMatchers for delimited identifiers";
         default -> "RMatch.newSingleMatcher because no enabled specialization fits the full set";
       };
-      String guard = switch (route) {
+    }
+
+    private static String guard(String route) {
+      return switch (route) {
         case "java" -> "";
         case "direct", "tuples-byte", "runs-byte", "anchored" -> ". Needs a matching byte view of at least 4 bytes";
         case "prepared", "prepared-gap" -> ". Needs a prepared view of at least 16384 UTF-16 units";
         case "literals", "tuple", "fields" -> ". Needs a string buffer of at least 16384 UTF-16 units";
         default -> ". Needs a string buffer of at least 16384 UTF-16 units and a sample above U+00FF";
       };
-      return (input == STRING ? "STRING" : input == LATIN1 ? "LATIN1" : "REUSED_STRING") + ", " + count + " rules. " + reason + guard;
     }
   }
 
