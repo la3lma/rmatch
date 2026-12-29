@@ -14,7 +14,7 @@ each pattern at each start. Matches can overlap.
 
 Use `Matcher` for positions and matched text. If you only need to know
 which rules fired on each ASCII log line, RC2 adds `AsciiRuleSet`.
-[Run the examples](docs/api/README.md) or
+[Try “find me” in JShell](#try-rc2-in-jshell), [run both examples](docs/api/README.md) or
 [check the syntax changes before upgrading](docs/release-notes-3.0.0-RC2.md).
 The stable API and documented matching semantics follow semantic versioning.
 
@@ -30,6 +30,29 @@ The answer changed when we included setup and the first few scans.
 [Optional JNI matchers](rmatch-jni/README.md) accelerate selected String searches
 and exact literal sets over Latin-1 bytes. The [Vector API experiment](rmatch-vector/README.md)
 accepts predecoded UTF-16 arrays. Both require separate builds and explicit opt-in.
+
+## Try RC2 in JShell
+
+With JDK 21 or newer, [download the RC2 JAR from Maven Central](https://repo.maven.apache.org/maven2/no/rmz/rmatch/3.0.0-RC2/rmatch-3.0.0-RC2.jar)
+and start JShell in the directory containing the file.
+
+```sh
+jshell --class-path rmatch-3.0.0-RC2.jar
+```
+
+Paste this into JShell.
+
+```java
+import no.rmz.rmatch.RMatch;
+try (var matcher = RMatch.newSingleMatcher()) {
+    matcher.add("find [a-z]+", (text, start, end) ->
+        System.out.println(text.getString(start, end)));
+    matcher.match(RMatch.stringBuffer("Can you find me?"));
+}
+```
+
+You should see `find me`. Type `/exit` to quit. If the output is different,
+[let us know](https://github.com/la3lma/rmatch/issues/new) which JDK and operating system you used.
 
 ## Questions, Bugs, and Feedback
 
