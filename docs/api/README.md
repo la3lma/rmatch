@@ -12,6 +12,8 @@ span example. The record API and expanded syntax require RC2.
 | IDs for the current record in a loop | `matchingRulesInto(String, BitSet)` | Replaces the contents of a caller-owned set |
 | IDs across many ASCII records | `matchingPairs(String[])` | An immutable list of `RuleHit(recordIndex, ruleId)` in record and rule order |
 
+See the [full API reference](reference.md) for all parameters, worker counts, input buffers and optional accelerators.
+
 ## Report every matching start
 
 Save this as `Spans.java`. An action can capture a rule ID if several
