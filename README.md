@@ -4,48 +4,54 @@
 [![Javadocs](https://javadoc.io/badge2/no.rmz/rmatch/javadoc.svg)](https://javadoc.io/doc/no.rmz/rmatch)
 [![Main Gate](https://github.com/la3lma/rmatch/actions/workflows/main-gate.yml/badge.svg?branch=main)](https://github.com/la3lma/rmatch/actions/workflows/main-gate.yml)
 
-Search text for many regular expressions at once. Reuse the compiled
-patterns across documents and get the longest nonempty match for
-each pattern at each start. Matches can overlap.
+**Search for many regular expressions at once in Java.** Give each pattern
+an action, then reuse the matcher across documents. When two rules match
+the same part of the text, you get both results.
+
+[Try it in JShell](#try-rc2-in-jshell) · [Maven or Gradle](#use-from-maven-central) ·
+[API guide](#choose-an-api) · [Benchmarks](#why-use-rmatch)
+
+```java
+import no.rmz.rmatch.RMatch;
+
+try (var matcher = RMatch.newSingleMatcher()) {
+    matcher.add("(WARN|ERROR) [0-9]{3}", (text, start, end) ->
+        System.out.println("alert: " + text.getString(start, end)));
+    matcher.add("5[0-9]{2}", (text, start, end) ->
+        System.out.println("server error: " + text.getString(start, end)));
+
+    matcher.match(RMatch.stringBuffer("ERROR 503"));
+    matcher.match(RMatch.stringBuffer("WARN 404"));
+}
+```
+
+The first search prints `alert: ERROR 503` and `server error: 503` in either
+order. The second prints only `alert: WARN 404`. Each action receives the
+original input and the start and end offsets of its own match.
 
 **Java 21+** · Pure Java · No third-party runtime dependencies ·
 [Stable 2.0.0](https://central.sonatype.com/artifact/no.rmz/rmatch/2.0.0) ·
 [Try 3.0.0-RC2](https://central.sonatype.com/artifact/no.rmz/rmatch/3.0.0-RC2)
 
-[Try “find me”](#try-rc2-in-jshell) · [Install](#use-from-maven-central) ·
-[Choose an API](#choose-an-api) · [Workers](#choose-the-worker-count) ·
-[Patterns and callbacks](#register-patterns-and-handle-matches) ·
-[Inputs](#buffer-inputs-and-streams) · [ASCII records](#detecting-rules-in-ascii-records) ·
-[Regex syntax](#supported-syntax) · [Optional accelerators](#optional-accelerators) ·
-[Feedback](#questions-bugs-and-feedback) · [Upgrading](docs/release-notes-3.0.0-RC2.md)
-
 ## When to choose rmatch
 
-- **You like the API.** That’s a good reason, even for a handful of
-  patterns. It’s fast, too. On [all 18 RC2 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best),
-  pure Java rmatch had lower median repeat scan times than RE2/J 1.8 on
-  both Apple and AMD with Java 21 and 27.
-- **You need overlapping matches.** Get the longest nonempty match for
-  each pattern at each start, including matches inside other matches.
-- **You search for hundreds or thousands of patterns at once.** Register
-  them once and reuse the matcher across large documents.
+- **You like the API.** Even with a few patterns, it’s handy to keep each
+  rule next to the code that handles it. It’s fast, too. Pure Java rmatch
+  beat RE2/J 1.8 on repeated scans in [all 18 RC2 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best)
+  on both Apple and AMD with Java 21 and 27.
+- **You need overlapping matches.** For each pattern, rmatch reports the
+  longest nonempty match at every start. Search `aaa` for `a+` and you get
+  `aaa`, `aa` and `a`.
+- **You have thousands of patterns.** Register them once and let them share
+  a scan. On an AMD Ryzen 9 9950X3D, [10,000 dictionary entries](#how-much-does-reuse-matter)
+  took 3.84 ms per repeat scan of *Wuthering Heights* in pure Java.
+- **You just need to know which rules fired.** The [ASCII record API](#detecting-rules-in-ascii-records)
+  returns rule IDs for a line or a batch, even when a rule matches thousands
+  of times in the same record.
 
 For one pattern in a short string, `java.util.regex` may be simpler.
-Choose another API if you need capture groups, backreferences or lookaround.
 Check the [supported syntax](#supported-syntax) before porting a rule set.
-
-**[One book, 10,000 words, two winners](https://la3lma.github.io/rmatch-performance-measurements/story.html)**
-
-Which is faster on *Wuthering Heights*, the Java JAR or a native scanner?
-The answer changed when we included setup and the first few scans.
-
-[Compare all 18 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html) ·
-[See 221 Gitleaks rules on Rust source](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks) ·
-[Review the benchmark code](https://github.com/la3lma/rmatch-benchmarks)
-
-[Optional JNI matchers](rmatch-jni/README.md) accelerate selected String searches
-and exact literal sets over Latin-1 bytes. The [Vector API experiment](rmatch-vector/README.md)
-accepts predecoded UTF-16 arrays. Both require separate builds and explicit opt-in.
+If you need captures, backreferences or lookaround, choose another matcher.
 
 ## Try RC2 in JShell
 
@@ -67,8 +73,12 @@ try (var matcher = RMatch.newSingleMatcher()) {
 }
 ```
 
-You should see `find me`. Type `/exit` to quit. If the output is different,
-[let us know](https://github.com/la3lma/rmatch/issues/new) which JDK and operating system you used.
+You should see `find me`. Try the two-rule example [at the top](#rmatch)
+in the same session, or type `/exit` to quit.
+
+**Did it work on your machine?** [Tell us how it went](https://github.com/la3lma/rmatch/issues/new).
+Your JDK, operating system and a quick “it worked” are useful. If you got
+stuck, we’d love to know where.
 
 ## Use from Maven Central
 
@@ -98,7 +108,105 @@ The JAR exports one package, `no.rmz.rmatch`. Download the
 [RC2 Javadoc JAR](https://repo.maven.apache.org/maven2/no/rmz/rmatch/3.0.0-RC2/rmatch-3.0.0-RC2-javadoc.jar)
 or [browse the tagged sources](https://github.com/la3lma/rmatch/tree/rmatch-3.0.0-RC2/rmatch/src/main/java/no/rmz/rmatch).
 
+## Why Use rmatch?
+
+The more often you reuse a rule set, the less its setup cost matters.
+If your process exits after one search, measure the whole job. Here’s
+[one book where that changes the winner](https://la3lma.github.io/rmatch-performance-measurements/story.html).
+
+### How much does reuse matter?
+
+The pure Java RC2 JAR searched *Wuthering Heights* for 10,000 literal
+dictionary entries and reported 164,429 matches. On both machines,
+Java 27 won the repeated scan. Count setup and all twelve scans together
+and the native scanner finished first.
+
+| Machine | Fastest native rival | Repeated scan, Java / native | Setup + 12 scans, Java / native |
+| --- | --- | ---: | ---: |
+| Apple M2 Max | Vectorscan 5.4.14 | **5.10** / 5.39 ms | 191.1 / **162.6** ms |
+| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | **3.84** / 4.16 ms | 150.8 / **110.1** ms |
+
+Each cell compares medians over four paired blocks with one worker.
+Repeated time uses scans 4–12. Job time includes pattern setup and all
+twelve scans, excluding process launch and file I/O. The entries came
+from the book itself. This case exercises the dictionary fast path.
+
+### How does it compare on other inputs?
+
+The [18 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html)
+include log fields, source code, books and Chinese subtitles. We compared
+median times for scans 4–12 with one worker. The RE2/J adapter runs one
+matcher per pattern. These counts held on both Java 21 and 27.
+
+| Lower median scan time | Apple M2 Max | AMD Ryzen 9 9950X3D |
+| --- | ---: | ---: |
+| Pure Java rmatch vs RE2/J 1.8 | 18 of 18 | 18 of 18 |
+| Pure Java rmatch vs every engine tested | 2 of 18 | 2 of 18 |
+| rmatch with optional JNI vs every engine tested | 16 of 18 | 15 of 18 |
+
+The two pure Java wins were the 1,000 and 10,000 word dictionaries.
+Both still ran in Java with the [JNI add-ons](rmatch-jni/README.md)
+installed. The RC2 runner selects factories explicitly for each workload.
+The Maven JAR alone gives you the pure Java results.
+
+These rankings describe the tested inputs and machines. If you know a
+faster way to get the same matches, [review the comparison](https://la3lma.github.io/rmatch-performance-measurements/story.html#review)
+or [send a benchmark pull request](https://github.com/la3lma/rmatch-benchmarks).
+
+<details>
+<summary>Earlier measurements, including setup costs and the July replay</summary>
+
+The following table is a historical snapshot of the RC1 work.
+
+We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
+on 18 workloads covering logs, source code, books, subtitles and dictionaries.
+The 3.0 candidate includes these optimizations. The stable 2.0.0 release predates them.
+
+Each cell counts the workloads where rmatch had a lower median time than
+the named engine. All engines used one worker.
+
+| Comparison | Setup + 1 scan | Setup + 12 scans | Per scan, scans 4–12 |
+| --- | ---: | ---: | ---: |
+| RE2/J on Apple M2 Max | 7/18 | 15/18 | 18/18 |
+| RE2/J on AMD Ryzen 9 9950X3D | 6/18 | 15/18 | 18/18 |
+| RE# on Apple M2 Max | 18/18 | 18/18 | 15/18 |
+| RE# on AMD Ryzen 9 9950X3D | 18/18 | 18/18 | 15/18 |
+
+The last column excludes setup. A narrow lead counts the same as a large
+one. On Linux, the Sherlock Holmes search with no matches took 0.284 ms
+with rmatch and 0.286 ms with RE2/J. Searching *Wuthering Heights* for
+10,000 literal words took 3.98 ms with rmatch and 367 ms with RE2/J.
+The RE2/J harness scans the text separately for each pattern.
+
+[Explore the benchmarks](https://la3lma.github.io/rmatch-performance-measurements/)
+or [see the timings behind this table](docs/benchmark-plots/december-2026/single-worker.csv).
+
+### What happens at 1,000 to 10,000 patterns?
+
+In July, rmatch 1.9.6 pulled ahead of RE2/J at 5,000 to 7,500 patterns.
+When we replayed those 20 synthetic cases, the December build had a lower
+median scan time than RE2/J in **all 20 on each machine**, starting at
+1,000 patterns. Each engine kept its own worker count from July’s Linux
+tuning sweep, so the CPU budgets differed.
+
+![RE2/J scan time divided by rmatch scan time for 8 and 50 MiB inputs, ranging from 3.0× to 77.7× on macOS and 1.5× to 28.6× on Linux](docs/benchmark-plots/december-2026/replay.svg)
+
+These inputs have long stretches of padding and distinct literal prefixes.
+Across the 20 cases, the geometric mean speedup over the 2.0.0
+implementation was 7.34× on macOS and 7.20× on Linux. Single-threaded
+Hyperscan led all 20 Linux cases.
+
+[See the method, worker counts, release comparison and original charts](docs/benchmark-plots/december-2026/README.md).
+
+</details>
+
 ## Choose an API
+
+[Complete Java example](#copy-paste-example) · [Worker count](#choose-the-worker-count) ·
+[Patterns and callbacks](#register-patterns-and-handle-matches) ·
+[Inputs and streams](#buffer-inputs-and-streams) · [ASCII records](#detecting-rules-in-ascii-records) ·
+[Regex syntax](#supported-syntax) · [Optional accelerators](#optional-accelerators) ·
+[Feedback](#questions-bugs-and-feedback) · [Upgrading](docs/release-notes-3.0.0-RC2.md)
 
 Suppose the text is `aaa` and rule 0 is `a+`. Do you need all three
 overlapping matches, or just the fact that rule 0 matched?
@@ -390,6 +498,13 @@ Give it a `List<String>` of patterns in rule ID order. IDs start at zero.
 Duplicate expressions keep distinct IDs. Ten occurrences of one rule
 still count as one hit for that record.
 
+We ran [all 221 Gitleaks v8.30.1 content regexes](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks)
+unchanged on 239,738 ASCII lines of Rust source. The Java 27 batch API
+scanned 429 MB/s on Apple M2 Max and 717 MB/s on AMD Ryzen 9 9950X3D
+on scans 4–12. All engines agreed on the 14 line and rule pairs.
+Native engines were faster on the first scan. This test covers regex
+presence only and excludes path filters, entropy checks and allowlists.
+
 ### Compile the rules
 
 | Call | When to use it |
@@ -622,87 +737,6 @@ For a faster engine adapter or a workload we have missed,
 or [send a pull request](https://github.com/la3lma/rmatch-benchmarks).
 A small public input, its patterns and the expected matches are enough to start.
 
-## Why Use rmatch?
-
-rmatch lets many patterns share a scan of the same text. The benefit is
-greatest when you register the patterns once and reuse the matcher.
-For a single scan, registration can cost more time than the search saves.
-
-### How much does reuse matter?
-
-The pure Java RC2 JAR searched *Wuthering Heights* for 10,000 literal
-dictionary entries and reported 164,429 substring matches. On both machines the Java 27
-matcher took less time per repeated scan. Count setup and all twelve
-scans together and the native scanner finished first.
-
-| Machine | Fastest native rival | Repeated scan, Java / native | Setup + 12 scans, Java / native |
-| --- | --- | ---: | ---: |
-| Apple M2 Max | Vectorscan 5.4.14 | **5.10** / 5.39 ms | 191.1 / **162.6** ms |
-| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | **3.84** / 4.16 ms | 150.8 / **110.1** ms |
-
-Each cell compares medians over four paired blocks with one worker.
-Repeated time uses scans 4–12. Job time includes pattern setup and all
-twelve scans, excluding process launch and file I/O. The entries came
-from the book itself. This case exercises the dictionary fast path.
-
-Across the [18 RC2 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best),
-pure Java recorded lower repeated-scan medians than RE2/J 1.8 on all 18
-on both machines and both JDKs. The RE2/J adapter runs one matcher per
-pattern. Pure Java led the full field on the two dictionaries.
-With the separate JNI add-ons enabled, rmatch led on 16 workloads on
-Apple and 15 on AMD. Both dictionaries still ran in Java.
-
-These are measurements of specific implementations and inputs.
-[Inspect the comparison](https://la3lma.github.io/rmatch-performance-measurements/story.html#review)
-and suggest a faster way to produce the same matches.
-
-<details>
-<summary>Earlier measurements, including setup costs and the July replay</summary>
-
-The following table is a historical snapshot of the RC1 work.
-
-We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
-on 18 workloads covering logs, source code, books, subtitles and dictionaries.
-The 3.0 candidate includes these optimizations. The stable 2.0.0 release predates them.
-
-Each cell counts the workloads where rmatch had a lower median time than
-the named engine. All engines used one worker.
-
-| Comparison | Setup + 1 scan | Setup + 12 scans | Per scan, scans 4–12 |
-| --- | ---: | ---: | ---: |
-| RE2/J on Apple M2 Max | 7/18 | 15/18 | 18/18 |
-| RE2/J on AMD Ryzen 9 9950X3D | 6/18 | 15/18 | 18/18 |
-| RE# on Apple M2 Max | 18/18 | 18/18 | 15/18 |
-| RE# on AMD Ryzen 9 9950X3D | 18/18 | 18/18 | 15/18 |
-
-The last column excludes setup. A narrow lead counts the same as a large
-one. On Linux, the Sherlock Holmes search with no matches took 0.284 ms
-with rmatch and 0.286 ms with RE2/J. Searching *Wuthering Heights* for
-10,000 literal words took 3.98 ms with rmatch and 367 ms with RE2/J.
-The RE2/J harness scans the text separately for each pattern.
-
-[Explore the benchmarks](https://la3lma.github.io/rmatch-performance-measurements/)
-or [see the timings behind this table](docs/benchmark-plots/december-2026/single-worker.csv).
-
-### What happens at 1,000 to 10,000 patterns?
-
-In July, rmatch 1.9.6 pulled ahead of RE2/J at 5,000 to 7,500 patterns.
-When we replayed those 20 synthetic cases, the December build had a lower
-median scan time than RE2/J in **all 20 on each machine**, starting at
-1,000 patterns. Each engine kept its own worker count from July’s Linux
-tuning sweep, so the CPU budgets differed.
-
-![RE2/J scan time divided by rmatch scan time for 8 and 50 MiB inputs, ranging from 3.0× to 77.7× on macOS and 1.5× to 28.6× on Linux](docs/benchmark-plots/december-2026/replay.svg)
-
-These inputs have long stretches of padding and distinct literal prefixes.
-Across the 20 cases, the geometric mean speedup over the 2.0.0
-implementation was 7.34× on macOS and 7.20× on Linux. Single-threaded
-Hyperscan led all 20 Linux cases.
-
-[See the method, worker counts, release comparison and original charts](docs/benchmark-plots/december-2026/README.md).
-
-</details>
-
 ## Release Notes and Roadmap
 
 The stable API and documented matching semantics follow semantic versioning.
@@ -727,7 +761,7 @@ The stable API and documented matching semantics follow semantic versioning.
 
 - [rmatch/](rmatch/) contains the public library artifact `no.rmz:rmatch`.
 - [rmatch-tester/](rmatch-tester/) contains local performance and experiment
-  tooling; it is not part of the Maven Central release lane.
+  tooling. It is outside the Maven Central release lane.
 - [rmatch-benchmarks](https://github.com/la3lma/rmatch-benchmarks) contains the
   public runners and comparison adapters. Send benchmark changes there.
 
