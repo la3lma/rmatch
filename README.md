@@ -4,33 +4,32 @@
 [![Javadocs](https://javadoc.io/badge2/no.rmz/rmatch/javadoc.svg)](https://javadoc.io/doc/no.rmz/rmatch)
 [![Main Gate](https://github.com/la3lma/rmatch/actions/workflows/main-gate.yml/badge.svg?branch=main)](https://github.com/la3lma/rmatch/actions/workflows/main-gate.yml)
 
-`rmatch` is a Java library for matching many regular expressions against large
-text buffers with one pass-oriented matching pipeline. It is aimed at workloads
-where many patterns are registered once and then reused against large corpora,
-for example log scanning, rule matching, and other high-volume multi-pattern
-search tasks.
+Search text for many regular expressions at once. Reuse the compiled
+patterns across documents and get the longest nonempty match for
+each pattern at each start. Matches can overlap.
 
-`2.0.0` is the first stable release. It is a pure Java implementation with no
-third-party runtime dependencies and requires Java 21 or newer. The exported
-API and documented matching semantics follow semantic versioning.
+**Java 21+** · Pure Java · No third-party runtime dependencies ·
+[Stable 2.0.0](https://central.sonatype.com/artifact/no.rmz/rmatch/2.0.0) ·
+[Try 3.0.0-RC2](https://central.sonatype.com/artifact/no.rmz/rmatch/3.0.0-RC2)
 
-**Try the second 3.0 release candidate** with `no.rmz:rmatch:3.0.0-RC2`.
-Use `AsciiRuleSet` to find which rules occur in each ASCII record, or keep
-using `Matcher` when you need match positions. The [API guide](docs/api/README.md)
-has runnable examples of both. Review the [upgrade notes](docs/release-notes-3.0.0-RC2.md)
-if your expressions use character classes or escaped punctuation.
+Use `Matcher` for positions and matched text. If you only need to know
+which rules fired on each ASCII log line, RC2 adds `AsciiRuleSet`.
+[Run the examples](docs/api/README.md) or
+[check the syntax changes before upgrading](docs/release-notes-3.0.0-RC2.md).
+The stable API and documented matching semantics follow semantic versioning.
 
-[Browse the benchmark results](https://la3lma.github.io/rmatch-performance-measurements/)
-for pure Java and opt-in JNI, [compare the three record APIs](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html)
-or [review the benchmark code and propose changes](https://github.com/la3lma/rmatch-benchmarks).
+**[One book, 10,000 words, two winners](https://la3lma.github.io/rmatch-performance-measurements/story.html)**
 
-For callers with predecoded UTF-16 arrays, the [optional vector experiment](rmatch-vector/README.md)
-is available as a separate source build. It is excluded from the Maven Central release.
+Which is faster on *Wuthering Heights*, the Java JAR or a native scanner?
+The answer changed when we included setup and the first few scans.
 
-[Optional JNI matchers](rmatch-jni/README.md) accelerate selected String searches and
-exact literal sets over Latin-1 bytes. Build the desired add-on separately and
-call its factory to opt in per matcher. The standard Java factories and Maven
-artifacts are unchanged.
+[Compare all 18 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html) ·
+[See 221 Gitleaks rules on Rust source](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks) ·
+[Review the benchmark code](https://github.com/la3lma/rmatch-benchmarks)
+
+[Optional JNI matchers](rmatch-jni/README.md) accelerate selected String searches
+and exact literal sets over Latin-1 bytes. The [Vector API experiment](rmatch-vector/README.md)
+accepts predecoded UTF-16 arrays. Both require separate builds and explicit opt-in.
 
 ## Questions, Bugs, and Feedback
 
@@ -40,6 +39,11 @@ reproduce? Please open an issue in the
 the smallest pattern set and input that demonstrate the problem, plus your Java
 and rmatch versions. Questions and critical feedback are welcome too.
 
+For a faster engine adapter or a workload we have missed,
+[open a benchmark issue](https://github.com/la3lma/rmatch-benchmarks/issues/new)
+or [send a pull request](https://github.com/la3lma/rmatch-benchmarks).
+A small public input, its patterns and the expected matches are enough to start.
+
 ## Why Use rmatch?
 
 rmatch lets many patterns share a scan of the same text. The benefit is
@@ -48,8 +52,36 @@ For a single scan, registration can cost more time than the search saves.
 
 ### How much does reuse matter?
 
-The [current comparison](https://la3lma.github.io/rmatch-performance-measurements/simd.html)
-tracks newer builds. The table below is a historical snapshot of the RC1 work.
+The pure Java RC2 JAR searched *Wuthering Heights* for 10,000 literal
+dictionary entries and reported 164,429 substring matches. On both machines the Java 27
+matcher took less time per repeated scan. Count setup and all twelve
+scans together and the native scanner finished first.
+
+| Machine | Fastest native rival | Repeated scan, Java / native | Setup + 12 scans, Java / native |
+| --- | --- | ---: | ---: |
+| Apple M2 Max | Vectorscan 5.4.14 | **5.10** / 5.39 ms | 191.1 / **162.6** ms |
+| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | **3.84** / 4.16 ms | 150.8 / **110.1** ms |
+
+Each cell compares medians over four paired blocks with one worker.
+Repeated time uses scans 4–12. Job time includes pattern setup and all
+twelve scans, excluding process launch and file I/O. The entries came
+from the book itself. This case exercises the dictionary fast path.
+
+Across the [18 RC2 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best),
+pure Java recorded lower repeated-scan medians than RE2/J 1.8 on all 18
+on both machines and both JDKs. The RE2/J adapter runs one matcher per
+pattern. Pure Java led the full field on the two dictionaries.
+With the separate JNI add-ons enabled, rmatch led on 16 workloads on
+Apple and 15 on AMD. Both dictionaries still ran in Java.
+
+These are measurements of specific implementations and inputs.
+[Inspect the comparison](https://la3lma.github.io/rmatch-performance-measurements/story.html#review)
+and suggest a faster way to produce the same matches.
+
+<details>
+<summary>Earlier measurements, including setup costs and the July replay</summary>
+
+The following table is a historical snapshot of the RC1 work.
 
 We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
 on 18 workloads covering logs, source code, books, subtitles and dictionaries.
@@ -90,6 +122,8 @@ implementation was 7.34× on macOS and 7.20× on Linux. Single-threaded
 Hyperscan led all 20 Linux cases.
 
 [See the method, worker counts, release comparison and original charts](docs/benchmark-plots/december-2026/README.md).
+
+</details>
 
 ### When to choose rmatch
 
