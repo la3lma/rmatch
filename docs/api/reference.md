@@ -435,6 +435,14 @@ source builds require an explicit factory call. Installing one leaves
 `RMatch` and `AsciiRuleSet` unchanged. Include preparation, native loading
 and startup when comparing them with the ordinary matcher.
 
+The [experimental JNI selector](../../rmatch-jni/selector/) is available in
+the source tree after RC2. Call `AcceleratedRMatch.forStrings(rules)`,
+`forLatin1(rules)` or `forRepeatedStrings(rules)` to choose a factory for
+a complete pattern list. Use `plan.explain()` to inspect the choice and
+`plan.compile(index -> action)` to supply an action for each rule.
+The published benchmarks choose factories explicitly and **do not use
+the selector**.
+
 <details>
 <summary>JNI for particular rule sets and input formats</summary>
 

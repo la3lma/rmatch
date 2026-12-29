@@ -72,6 +72,16 @@ jobs:
       - name: Full build and test suite including the optional vector module
         run: ./mvnw -B -Pvector clean verify
 
+      - name: Check the optional JNI selector against the built core
+        working-directory: rmatch-jni/selector
+        run: |
+          RMATCH_JAR=$(find "$GITHUB_WORKSPACE/rmatch/target" -maxdepth 1 -type f \
+            -name 'rmatch-*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar' ! -name '*-tests.jar')
+          test -f "$RMATCH_JAR"
+          export RMATCH_JAR
+          sh build.sh
+          sh test.sh
+
       - name: Require committed Java formatting
         run: git diff --exit-code -- '*.java'
 

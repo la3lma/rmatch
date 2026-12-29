@@ -5,6 +5,20 @@ large share of your time, use this guide to find a native matcher to test
 against `RMatch.newSingleMatcher()`. Calling that factory always runs Java,
 even with every add-on installed.
 
+## Automatic or manual selection?
+
+- **For convenience**, try the [experimental automatic selector](selector/).
+  Give `AcceleratedRMatch` all your rules and tell it whether you have
+  strings, Latin-1 bytes or a string you’ll search repeatedly. It chooses
+  a factory and explains its choice. You must build it separately and
+  call it explicitly.
+- **For a known workload**, [choose a factory directly](#choose-a-factory).
+  You can deploy just the module you need and avoid the cost of selection.
+
+**The [published benchmarks](https://la3lma.github.io/rmatch-performance-measurements/rc2.html)
+do not use `AcceleratedRMatch`.** The runner specifies the factory for
+each JNI workload. The two dictionary searches use pure Java.
+
 ## Choose a factory
 
 1. **What result do you need?** If you only want the rule IDs found in
