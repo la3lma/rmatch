@@ -305,11 +305,14 @@ Duplicate expressions keep distinct IDs. Ten occurrences of one rule
 still count as one hit for that record.
 
 We ran [all 221 Gitleaks v8.30.1 content regexes](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks)
-unchanged on 239,738 ASCII lines of Rust source. The Java 27 batch API
-scanned 429 MB/s on Apple M2 Max and 717 MB/s on AMD Ryzen 9 9950X3D
-on scans 4–12. All engines agreed on the 14 line and rule pairs.
-Native engines were faster on the first scan. This test covers regex
-presence only and excludes path filters, entropy checks and allowlists.
+unchanged on 239,738 ASCII lines (7.13 MB) of Rust source. On scans 4–12, the
+pure-Java 27 batch API scanned **429.3 MB/s** on Apple M2 Max (versus `293.8 MB/s`
+for Vectorscan 5.4.14) and **716.5 MB/s** on AMD Ryzen 9 9950X3D (versus
+`461.3 MB/s` for Hyperscan 5.4.2 AVX2), while reusable `BitSet` reached
+`405.2 MB/s` and `653.3 MB/s`. All engines agreed on the 14 line and rule
+pairs. Native engines ran in a separate session and were faster on the first
+scan excluding setup. This test covers regex presence only and excludes path
+filters, entropy checks and allowlists.
 
 ### Compile the rules
 
@@ -431,9 +434,10 @@ for escaping, class names, limits and differences from `java.util.regex`.
 ## Optional accelerators
 
 The Maven JAR contains the two pure Java APIs above. These separate
-source builds require an explicit factory call. Installing one leaves
-`RMatch` and `AsciiRuleSet` unchanged. Include preparation, native loading
-and startup when comparing them with the ordinary matcher.
+source builds require an explicit factory call (or, on `main`, an explicit plan
+from [`AcceleratedRMatch`](../../rmatch-jni/selector/README.md)). Installing one
+leaves `RMatch` and `AsciiRuleSet` unchanged. Include preparation, native
+loading and startup when comparing them with the ordinary matcher.
 
 The [experimental JNI selector](../../rmatch-jni/selector/) is available in
 the source tree after RC2. Call `AcceleratedRMatch.forStrings(rules)`,
@@ -540,7 +544,13 @@ ordinary matcher if each search would require converting a string.
 
 ## Repository Layout
 
-- [rmatch/](../../rmatch/) contains the public library artifact `no.rmz:rmatch`.
+- [rmatch/](../../rmatch/) contains the public pure-Java library artifact
+  `no.rmz:rmatch`.
+- [rmatch-jni/](../../rmatch-jni/) contains optional source-built JNI SIMD
+  modules and the experimental [`AcceleratedRMatch`](../../rmatch-jni/selector/)
+  selector.
+- [rmatch-vector/](../../rmatch-vector/) contains the optional Vector API UTF-16
+  array module (`-Pvector`).
 - [rmatch-tester/](../../rmatch-tester/) contains local performance and experiment
   tooling. It is outside the Maven Central release lane.
 - [rmatch-benchmarks](https://github.com/la3lma/rmatch-benchmarks) contains the

@@ -12,7 +12,7 @@
     <name>rmatch parent</name>
     <url>https://github.com/la3lma/rmatch</url>
 
-    <description>Parent POM for rmatch, a Java multi-pattern regular expression matcher.</description>
+    <description>Parent POM for rmatch, a non-backtracking multi-pattern regular expression matcher for Java 21+.</description>
     <organization>
         <name>Rmz</name>
         <url>https://www.rmz.no/</url>

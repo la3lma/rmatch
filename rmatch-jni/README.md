@@ -1,9 +1,24 @@
-# Opt-in JNI matchers
+# Opt-in JNI SIMD matchers
 
-Start with [pure Java](../README.md#choose-an-api). If scanning takes a
-large share of your time, use this guide to find a native matcher to test
-against `RMatch.newSingleMatcher()`. Calling that factory always runs Java,
-even with every add-on installed.
+Start with [pure Java](../README.md#choose-an-api). `no.rmz:rmatch` on Maven
+Central has zero native dependencies, and calling `RMatch.newSingleMatcher()`
+always runs pure Java even when every add-on below is on the module path.
+
+When scanning dominates CPU time on a specific hot path, `rmatch-jni` provides
+**seven source-built SIMD modules** (ARM64 NEON, x86-64 SSSE3/SSE2, and
+AVX-512) specialized for recurring pattern and buffer shapes—literal sets,
+anchored log fields, keyword and identifier sets, UTF-16 wide literals, and
+Latin-1 byte arrays. Any registration or input outside a factory's envelope
+falls back automatically to the pure-Java matcher with identical span
+semantics.
+
+> **Manual vs. automatic selection:** Pick a factory directly from the tables
+> below for fixed workloads (this is how the
+> [published 3.0.0-RC2 benchmarks](https://la3lma.github.io/rmatch-performance-measurements/rc2.html)
+> achieved **16/18** workload leads on Apple M2 Max and **15/18** on AMD Ryzen
+> 9 9950X3D). On `main`, the experimental
+> [`AcceleratedRMatch` selector](selector/README.md) can also inspect a full
+> pattern list once and route to an eligible JNI factory or pure Java.
 
 ## Automatic or manual selection?
 
@@ -50,9 +65,14 @@ short records to reach the threshold can change which matches you get.
 | 4–16 distinct fields with a supported character class between fixed parts | [`events.FieldSets`](events/) | Delimited numeric fields |
 | 4–15 numeric fields plus one fixed-format numeric tuple | [`tuples.TupleFields`](tuples/) | Log fields and a timestamp |
 
-The following factories also **sample the input**. They use Java if the
-sample contains no UTF-16 unit above U+00FF. This includes every ASCII
-or Latin-1 string. The sample can miss isolated wider characters.
+The following factories also **sample the input** and stay in pure Java if the
+sample contains no UTF-16 unit above `U+00FF` (including every pure ASCII or
+Latin-1 `String`). Under JDK Compact Strings, HotSpot stores pure Latin-1
+strings at one byte per character where Java's built-in fastpaths avoid UTF-16
+JNI overhead; once any character above `U+00FF` inflates the `String` to
+two-byte UTF-16 storage, these NEON/AVX-512 UTF-16 kernels avoid that penalty.
+Sampling is a speed heuristic only—missing an isolated wide character cannot
+change match results.
 
 | Complete rule set | Factory | RC2 workload |
 | --- | --- | --- |

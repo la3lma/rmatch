@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>rmatch</name>
-    <description>Fast Java multi-pattern regular expression matcher for large text corpora.</description>
+    <description>Non-backtracking multi-pattern regular expression matcher for Java 21+, supporting exact match spans and ASCII record rule-ID sets with zero runtime dependencies.</description>
     <url>https://github.com/la3lma/rmatch</url>
     <organization>
         <name>Rmz</name>

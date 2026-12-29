@@ -5,6 +5,24 @@ remains pure Java with no third-party runtime dependencies. Its module
 name is `no.rmz.rmatch`. Existing span callers can keep their API calls.
 Review the syntax changes below before upgrading.
 
+## Highlights
+
+- **High-throughput ASCII record matching (`AsciiRuleSet`):** Identify which
+  rules fired per line via fresh `BitSet`s, zero-allocation reusable `BitSet`s,
+  or batch `(recordIndex, ruleId)` pairs, plus `compileSupported` diagnostics
+  for third-party rule packs. Compiled all 221 Gitleaks v8.30.1 content regexes
+  unchanged and reached **429.3 MB/s** on Apple M2 Max and **716.5 MB/s** on
+  AMD Ryzen 9 9950X3D in pure Java 27 (scans 4–12).
+- **Expanded regex syntax and faster repeated span scans:** Fixed quantified
+  POSIX classes (`[[:alnum:]]{14}`), added `\xHH` escapes and complemented
+  bracket unions, and added candidate gap-skipping and shared single-pattern
+  transitions—beating `RE2/J 1.8` in **18 of 18** repeated-scan workloads on
+  both Apple M2 Max and AMD Ryzen 9 9950X3D across Java 21 and 27.
+- **Clean module boundary:** Moved the experimental Vector API UTF-16 array
+  matcher out to `rmatch-vector` alongside the opt-in source-built
+  [`rmatch-jni`](../rmatch-jni/README.md) SIMD modules so the published Maven
+  Central artifact requires zero incubator or native flags.
+
 ## Find rules in ASCII records
 
 If you only need to know which rules matched each log entry, compile an
@@ -44,9 +62,12 @@ Eligible single-expression searches share transitions while retaining the
 history of each overlapping start. The matcher can also skip inactive gaps
 between candidate positions. The benefit depends on the expressions and input.
 
-The [benchmark reports](https://la3lma.github.io/rmatch-performance-measurements/)
-identify the measured revisions. The [record study](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html)
-compares the three record APIs. [JNI](../rmatch-jni/README.md) and the
+The [3.0.0-RC2 benchmark report](https://la3lma.github.io/rmatch-performance-measurements/rc2.html)
+identifies the measured revisions (`dbce5335`). Its
+[Gitleaks section](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks)
+(and the expanded [record API study](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html))
+compares the three `AsciiRuleSet` methods against native scanners.
+[JNI](../rmatch-jni/README.md) and the
 [Vector API experiment](../rmatch-vector/README.md) require separate builds
 and explicit opt-in. Use the pure Java results for the Maven artifact.
 The [benchmark runners](https://github.com/la3lma/rmatch-benchmarks) are public.

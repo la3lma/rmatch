@@ -1,9 +1,10 @@
-# Choosing an rmatch API
+# Runnable Quickstart: Span Matching vs. ASCII Record Rules
 
-This guide covers [3.0.0-RC2](../release-notes-3.0.0-RC2.md). Use
-`no.rmz:rmatch:3.0.0-RC2` with Java 21 or newer. The core uses pure Java.
-[3.0.0-RC1](../release-notes-3.0.0-RC1.md) and stable 2.0.0 support the
-span example. The record API and expanded syntax require RC2.
+This guide provides two self-contained, runnable Java programs comparing the
+two pure-Java APIs in [3.0.0-RC2](../release-notes-3.0.0-RC2.md)
+(`no.rmz:rmatch:3.0.0-RC2` on Java 21 or newer). Stable `2.0.0` and
+[3.0.0-RC1](../release-notes-3.0.0-RC1.md) support the span matcher;
+`AsciiRuleSet` and expanded bracket/escape syntax require RC2.
 
 | You need | Use | Result |
 |---|---|---|
@@ -125,10 +126,15 @@ java --class-path "$jar" Records.java
 
 ## Compare the cost of each approach
 
-The [18-workload results](https://la3lma.github.io/rmatch-performance-measurements/simd.html)
-cover span reporting. The [Gitleaks study](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html)
-compares the three record APIs on identical rules and records. Check registration,
-first scan and reuse separately. The [benchmark source](https://github.com/la3lma/rmatch-benchmarks)
-is open for review and pull requests. [JNI](../../rmatch-jni/README.md) and
-[Vector API](../../rmatch-vector/README.md) experiments require separate builds
-and explicit opt-in. The examples above use the core Java artifact alone.
+The [3.0.0-RC2 18-workload report](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best)
+covers span reporting across Apple M2 Max and AMD Ryzen 9 9950X3D. The
+[RC2 Gitleaks section](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks)
+(and expanded [record API study](https://la3lma.github.io/rmatch-performance-measurements/gitleaks.html))
+compares the three `AsciiRuleSet` methods on 221 unchanged Gitleaks rules across
+239,738 lines of Rust source. Check registration, first scan, and warm reuse
+separately. The [benchmark source](https://github.com/la3lma/rmatch-benchmarks)
+is open for review and pull requests. [JNI](../../rmatch-jni/README.md)
+(including the post-RC2 [`AcceleratedRMatch` selector](../../rmatch-jni/selector/README.md))
+and [Vector API](../../rmatch-vector/README.md) modules require separate source
+builds and explicit opt-in; the examples above use the core Maven Central Java
+artifact alone.

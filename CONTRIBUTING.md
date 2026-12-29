@@ -41,7 +41,11 @@ about.
 
 ## Repository layout
 
-- `rmatch/` — the published library (`no.rmz:rmatch`).
+- `rmatch/` — the published pure-Java library (`no.rmz:rmatch`).
+- `rmatch-jni/` — optional source-built JNI SIMD modules and the experimental
+  `AcceleratedRMatch` selector; outside the Maven Central release lane.
+- `rmatch-vector/` — optional experimental Vector API UTF-16 array module
+  (`-Pvector`); outside the Maven Central release lane.
 - `rmatch-tester/` — local performance and experiment tooling; never
   published.
 - Propose changes to the published comparison runners and adapters in

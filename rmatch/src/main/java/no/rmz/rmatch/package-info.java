@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
 /**
- * Compile a set of expressions once and search many inputs. Choose the API according to the result
- * you need. Both examples use try-with-resources and can throw {@link
- * no.rmz.rmatch.RegexpParserException} during registration.
+ * Compile many regular expressions into one reusable non-backtracking matcher and search many
+ * inputs in pure Java. Choose the API according to the output you need; note that the two APIs
+ * accept different regular-expression grammars. Both examples use try-with-resources and can throw
+ * {@link no.rmz.rmatch.RegexpParserException} during registration.
  *
  * <h2>Report match positions</h2>
  *
@@ -19,13 +20,18 @@
  * }</pre>
  *
  * <p>Register all expressions before the first scan. String offsets count UTF-16 code units, with
- * the end excluded. A partitioned matcher may invoke actions concurrently.
+ * the end excluded. The span grammar supports top-level {@code (?i)} or {@link
+ * no.rmz.rmatch.PatternFlag#CASE_INSENSITIVE}, character classes (including ASCII POSIX classes),
+ * counted repetitions, line anchors and ASCII word boundaries, without captures, lookaround or
+ * scoped mid-pattern flags. A partitioned matcher may invoke actions concurrently.
  *
  * <h2>Identify rules in ASCII records</h2>
  *
  * <p>Use {@link no.rmz.rmatch.AsciiRuleSet} when one hit per rule per record is enough. Each bit
- * corresponds to a zero-based list index. This example uses a scoped case flag from the record
- * grammar and reuses one result across two independent records.
+ * corresponds to a zero-based list index. Its separate ASCII record-presence grammar also accepts
+ * scoped case flags such as {@code (?i:error)}, named groups and lazy quantifiers, and {@link
+ * no.rmz.rmatch.AsciiRuleSet#compileSupported(java.util.List)} can skip unsupported rules while
+ * preserving original rule IDs. This example reuses one result across two independent records.
  *
  * <pre>{@code
  * var patterns = java.util.List.of("(?i:error)", "code=[0-9]+");

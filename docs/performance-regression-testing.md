@@ -15,49 +15,57 @@ matching to subtly different matching.
 Use this workflow for branch-vs-`main` performance checks without keeping the
 full benchmark orchestration inside this repository.
 
-1. In `rmatch` on `main`, run correctness checks and publish locally:
+1. In `rmatch` on the baseline revision (for example `main`), run correctness
+   checks and package the library JAR:
 
    ```bash
    ./mvnw -q test
-   ./mvnw -q -DskipTests install
+   ./mvnw -q -pl rmatch -am -DskipTests package
    ```
 
-2. In the benchmark framework, run the baseline benchmark config and keep the
-   result directory.
+2. In a separate checkout of
+   [`rmatch-benchmarks`](https://github.com/la3lma/rmatch-benchmarks), verify
+   the offline harness, fetch the shared fixtures once, and run the baseline
+   JAR:
 
-3. Switch to the candidate branch in `rmatch`, run the same correctness checks,
-   and install again:
+   ```bash
+   python3 -B tools/occasional/check.py
+   python3 -B tools/occasional/resharp/fixtures.py --work work/resharp --fetch
+   python3 -B tools/occasional/run.py --jar /path/to/baseline-rmatch.jar \
+     --data work/resharp/workdata --forks 4 --out results/baseline
+   ```
+
+3. Switch `rmatch` to the candidate branch, run the same correctness checks,
+   and package the candidate JAR:
 
    ```bash
    ./mvnw -q test
-   ./mvnw -q -DskipTests install
+   ./mvnw -q -pl rmatch -am -DskipTests package
    ```
 
-4. In the benchmark framework, rerun the exact same benchmark config.
+4. In `rmatch-benchmarks`, rerun the exact same workload configuration against
+   the candidate JAR into a fresh output directory:
 
-5. Compare baseline vs candidate from the generated reports, raw JSON, or
-   database artifacts.
+   ```bash
+   python3 -B tools/occasional/run.py --jar /path/to/candidate-rmatch.jar \
+     --data work/resharp/workdata --forks 4 --out results/candidate
+   ```
+
+5. Compare baseline vs. candidate medians (separating registration, first scan,
+   and warm scans 4–12) from the generated artifacts. For paired cross-engine or
+   JNI schedules and the 221-rule Gitleaks record benchmark, follow the
+   schedules in [`rmatch-benchmarks`](https://github.com/la3lma/rmatch-benchmarks).
 
 Treat the comparison as valid only when:
 
 - The pattern files are byte-identical.
 - The corpus files are byte-identical.
-- The compared engines report matching counts that are identical or otherwise
-  explicitly explained.
-- The same metric is compared on both sides, usually median `scanning_ns`.
-- The run records enough provenance to repeat the result later.
-
-For README-facing performance evidence, first run the benchmark framework's
-fast guardrail tests:
-
-```bash
-cd ../rmatch-perftest/benchmarking/framework/regex_bench_framework
-make test-readme-efficiency
-```
-
-Those tests do not prove a speedup. They prove that the public-evidence path is
-using deterministic literal-token inputs, refuses cross-engine match-count
-mismatches, and does not silently substitute an unrelated corpus.
+- The compared engines report identical match counts and, on replay checks,
+  identical rule IDs and half-open `[start, end)` spans.
+- The same timing phase is compared on both sides (for example, median of scans
+  4–12 vs. registration + 12 scans).
+- The run records enough provenance (commit SHA, JAR SHA-256, JDK build, host,
+  and worker count) to reproduce the result later.
 
 ## Separation of Concerns
 
