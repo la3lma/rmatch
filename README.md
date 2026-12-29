@@ -19,6 +19,21 @@ each pattern at each start. Matches can overlap.
 [Regex syntax](#supported-syntax) · [Optional accelerators](#optional-accelerators) ·
 [Feedback](#questions-bugs-and-feedback) · [Upgrading](docs/release-notes-3.0.0-RC2.md)
 
+## When to choose rmatch
+
+- **You like the API.** That’s a good reason, even for a handful of
+  patterns. It’s fast, too. On [all 18 RC2 workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best),
+  pure Java rmatch had lower median repeat scan times than RE2/J 1.8 on
+  both Apple and AMD with Java 21 and 27.
+- **You need overlapping matches.** Get the longest nonempty match for
+  each pattern at each start, including matches inside other matches.
+- **You search for hundreds or thousands of patterns at once.** Register
+  them once and reuse the matcher across large documents.
+
+For one pattern in a short string, `java.util.regex` may be simpler.
+Choose another API if you need capture groups, backreferences or lookaround.
+Check the [supported syntax](#supported-syntax) before porting a rule set.
+
 **[One book, 10,000 words, two winners](https://la3lma.github.io/rmatch-performance-measurements/story.html)**
 
 Which is faster on *Wuthering Heights*, the Java JAR or a native scanner?
@@ -687,17 +702,6 @@ Hyperscan led all 20 Linux cases.
 [See the method, worker counts, release comparison and original charts](docs/benchmark-plots/december-2026/README.md).
 
 </details>
-
-### When to choose rmatch
-
-- You have hundreds, thousands, or tens of thousands of patterns.
-- You apply the same pattern set to large buffers or many large documents.
-- You care more about aggregate scanning throughput than PCRE-compatible syntax
-  breadth.
-- You can work within a regular-language subset and do not need captures,
-  backreferences, or lookaround.
-
-For a single pattern against a short string, `java.util.regex` may be simpler.
 
 ## Release Notes and Roadmap
 
