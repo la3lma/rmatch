@@ -159,4 +159,33 @@ final class SingleHistoryTest {
       }
     }
   }
+
+  @Test
+  void preservesEachStartAcrossShortAndLongDotStarSearches() throws RegexpParserException {
+    for (int size : new int[] {1, 63, 64, 65, 100, 200, 1000, 65_536}) {
+      String text = "A".repeat(size);
+      int[] ends = new int[size];
+      Arrays.setAll(ends, i -> i + 1);
+      assertArrayEquals(ends, scan(".*[^A-Z]|[A-Z]", "", text));
+
+      // The last non-capital changes every earlier answer, even across a newline.
+      String mixed = text + "\nB!AA";
+      int[] extended = new int[mixed.length()];
+      Arrays.fill(extended, 0, size + 3, size + 3);
+      extended[size + 3] = size + 4;
+      extended[size + 4] = size + 5;
+      assertArrayEquals(extended, scan(".*[^A-Z]|[A-Z]", "", mixed));
+    }
+  }
+
+  @Test
+  void shortDotStarKeepsOverlappingSuffixesAndMisses() throws RegexpParserException {
+    String text = "x".repeat(96);
+    assertArrayEquals(new int[96], scan(".*end", "", text));
+    int[] ends = new int[102];
+    Arrays.fill(ends, 0, 100, 102);
+    assertArrayEquals(ends, scan(".*end", "", text + "endend"));
+    Arrays.fill(ends, 102);
+    assertArrayEquals(ends, scan(".*", "", text + "endend"));
+  }
 }

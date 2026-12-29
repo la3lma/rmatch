@@ -312,6 +312,17 @@ final class FastPathMatchEngine implements MatchEngine {
     return AsciiCaseSearch.compile(mappings);
   }
 
+  // A leading .* can keep every start alive even on a short string.
+  private static final int MIN_DOT_STAR_INPUT = 64;
+
+  private record LeadingDotStar(Consumer<RegexStringBuffer> search)
+      implements Consumer<RegexStringBuffer> {
+    @Override
+    public void accept(final RegexStringBuffer input) {
+      search.accept(input);
+    }
+  }
+
   private Consumer<RegexStringBuffer> compileSmallSearch(final Map<String, Regexp> mappings) {
     final var search = compileLiterals(mappings);
     if (search != null) {
@@ -331,7 +342,9 @@ final class FastPathMatchEngine implements MatchEngine {
         return input -> matchSingle(input, only, prefix);
       }
       // This is the standard compiler, one expression and no positional assertions.
-      return input -> new SingleSearch(this, ns, only, input).scan();
+      final Consumer<RegexStringBuffer> plan =
+          input -> new SingleSearch(this, ns, only, input).scan();
+      return only.getRexpString().startsWith(".*") ? new LeadingDotStar(plan) : plan;
     } else {
       // Defer subset construction until a string is long enough to use it.
       pendingPrefixes = List.copyOf(mappings.values());
@@ -527,6 +540,13 @@ final class FastPathMatchEngine implements MatchEngine {
   }
 
   private void scan(final Buffer source, final Set<MatchSet> activeMatchSets) {
+    // Long strings took the usual plan in match(). Only this plan opts in earlier.
+    if (source instanceof RegexStringBuffer input
+        && input.getLength() >= MIN_DOT_STAR_INPUT
+        && smallSearch instanceof LeadingDotStar plan) {
+      plan.accept(input);
+      return;
+    }
     final Buffer filtered = preparePrefilterForMatch(source);
     final boolean prefilterActive = filtered != null;
     final Buffer b = prefilterActive ? filtered : source;
