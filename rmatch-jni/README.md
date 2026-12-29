@@ -77,7 +77,7 @@ change match results.
 | Complete rule set | Factory | RC2 workload |
 | --- | --- | --- |
 | One three-character ASCII alphanumeric literal | [`NativeMatchers`](triples/) | Sherlock dense or miss |
-| One literal of 4–32 BMP letters, digits or middle dots, including a character above U+00FF | [`wide.WideMatchers`](wide/) | Chinese subtitles |
+| One literal of 4–32 BMP letters, digits, middle dots or internal ASCII spaces, including a character above U+00FF | [`wide.WideMatchers`](wide/) | Chinese subtitles |
 | One whitespace gap such as `foo\s+bar`, or every case spelling of one 3–6 letter ASCII word | [`filters.FilterMatchers`](filters/) | Sherlock space or casing |
 | 16–96 distinct keywords of 2–16 ASCII letters, digits or underscores | [`structures.KeywordMatchers`](filters/) | Issue and slice keywords |
 | 128–1,024 distinct identifiers of 4–32 ASCII letters, digits or underscores | [`structures.IdentifierMatchers`](filters/) | Rust identifiers |

@@ -23,13 +23,18 @@ public final class WideMatchers {
     return new Single(ordinary);
   }
 
-  /** Syntactic precheck for application dispatch. Registration still validates the pattern. */
+  /**
+   * Syntactic precheck for one literal, including internal ASCII spaces.
+   * Registration still validates the pattern.
+   */
   public static boolean supports(String s) {
     if (s == null || s.length() < 4 || s.length() > 32) return false;
     boolean wide = false;
     for (int i = 0; i < s.length(); i++) {
       char c = s.charAt(i);
-      if (c != '·' && !Character.isLetterOrDigit(c)) return false;
+      // Keep common spaces out of the kernel's first and last unit filters.
+      boolean innerSpace = c == ' ' && i > 0 && i + 1 < s.length();
+      if (!innerSpace && c != '·' && !Character.isLetterOrDigit(c)) return false;
       wide |= c > 255;
     }
     return wide;
