@@ -20,6 +20,7 @@ public final class WideOracle {
   }
 
   private static final String NAME = "夏洛克·福尔摩斯";
+  private static final String SPACED = "Шерлок Холмс";
   private static int scans, aborts, nested, callbacks;
   private static long expectedNative;
 
@@ -217,6 +218,37 @@ public final class WideOracle {
     checkRoute(false);
   }
 
+  private static void spacedNames() throws Exception {
+    require(WideMatchers.supports(SPACED), "Internal ASCII space");
+    for (String word : List.of("Ж  Ж", "Ш".repeat(30) + " Х")) {
+      require(WideMatchers.supports(word), "Unexpected width rejection");
+      try (Literal literal = new Literal(word)) {
+        literal.check(word + "!".repeat(16384 - 2 * word.length()) + word, true);
+      }
+    }
+    for (String rule : List.of("Ж Ж", "Ш".repeat(31) + " Х", "Sherlock Holmes",
+        " " + SPACED, SPACED + " ", "Шерлок\tХолмс", "Шерлок\u00a0Холмс",
+        "Шерлок\u3000Холмс", "Шерлок.Холмс", "(?i)" + SPACED)) {
+      require(!WideMatchers.supports(rule), "Unexpected eligibility for " + rule);
+    }
+    edges(SPACED);
+    String near = "Шерлок\tХолмс!Шерлок\u00a0Холмс!Шерлок  Холмс!Шерлок\u3000Холмс!";
+    String text = SPACED + near + "!".repeat(20000) + SPACED;
+    try (Literal literal = new Literal(SPACED)) {
+      literal.check(text, true);
+      // The only wide characters fall between samples, so Java must still find the name.
+      literal.check("!" + SPACED + "!".repeat(16383 - SPACED.length()), false);
+    }
+    try (Literal literal = new Literal("Ж Ж Ж")) {
+      literal.check("Ж ".repeat(9000) + "Ж", true); // overlapping starts across batches
+    }
+    Buffer input = RMatch.stringBuffer(text);
+    delegated(input, true, SPACED);
+    delegated(input, false, SPACED, "Шерлок");
+    delegated(input, false, "Шерлок\tХолмс");
+    delegated(input, false, "Шерлок\u00a0Холмс");
+  }
+
   private static void fallbackCases() throws Exception {
     String text = NAME + "甲甲甲甲甲甲甲甲".repeat(5) + "ABcd夏Abcd夏abcdeéＡ😀京" + "!".repeat(20000);
     Buffer b = RMatch.stringBuffer(text);
@@ -292,6 +324,7 @@ public final class WideOracle {
     for (String word : new String[]{NAME, "甲甲甲甲", "北京北京", "АБВГД", "αβγδ·A1", "東京９駅",
         "A·B中", "가나다라".repeat(8)}) edges(word);
     allWidths();
+    spacedNames();
     crossWindow();
     reentrant();
     fallbackCases();

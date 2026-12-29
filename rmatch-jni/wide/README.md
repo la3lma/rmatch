@@ -1,6 +1,12 @@
 # rmatch-jni-wide
 
-One unflagged literal of 4–32 UTF-16 units is eligible. Each unit must be a BMP letter, digit or middle dot (U+00B7), with at least one unit above U+00FF. `WideMatchers.supports` checks this syntax.
+Use this matcher for one unflagged literal of 4–32 UTF-16 units with at least
+one unit above U+00FF. It accepts BMP letters, digits, middle dots (U+00B7)
+and internal ASCII spaces (U+0020). `WideMatchers.supports` checks this syntax.
+
+For example, `Шерлок Холмс` matches exactly one space between the two words.
+Two spaces in the pattern require two spaces in the text. Leading or trailing
+spaces, tabs and nonbreaking spaces in a pattern select ordinary rmatch.
 
 Call the factory to opt in for one matcher. Ordinary `RMatch` factories stay in Java.
 
