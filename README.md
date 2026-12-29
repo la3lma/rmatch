@@ -151,8 +151,13 @@ time for scans 4–12. The RE2/J adapter runs one matcher per pattern.
 - **Pure Java** had the lowest time of all tested engines on the two
   dictionary searches, with 1,000 and 10,000 words.
 - **With [opt-in JNI matchers](rmatch-jni/README.md)**, rmatch led on 16
-  of 18 workloads on Apple and 15 on AMD. The benchmark selected each
-  factory explicitly. Both dictionaries still ran in Java.
+  of 18 workloads on Apple and 15 on AMD. Both dictionaries still ran in Java.
+
+**The published benchmarks do not use automatic selection.** The
+[runner picks a factory for each workload](https://github.com/la3lma/rmatch-benchmarks/blob/739bb347eec81ef882422410083bbdc489bb8704/tools/occasional/simd/sweep.py#L16-L25).
+For convenience, you can separately build the [experimental
+`AcceleratedRMatch` selector](rmatch-jni/selector/). It can add setup time
+and slow early scans.
 
 [All results and methodology](https://la3lma.github.io/rmatch-performance-measurements/) ·
 [Benchmark source](https://github.com/la3lma/rmatch-benchmarks) ·
