@@ -1,6 +1,6 @@
 # Java rmatch benchmark results, December 2026
 
-The [front page](../../../README.md#why-use-rmatch) reports two experiments.
+This archive covers two earlier experiments. See the [benchmark site](https://la3lma.github.io/rmatch-performance-measurements/) for current results.
 Both used the Java sources at [`714f3b39`](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
 on Java 21. The two machines were an Apple M2 Max running macOS
 (12 cores, up to 3.68 GHz) and an AMD Ryzen 9 9950X3D running Linux
