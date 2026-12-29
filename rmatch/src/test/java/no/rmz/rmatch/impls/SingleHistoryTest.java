@@ -31,7 +31,7 @@ import no.rmz.rmatch.RegexpParserException;
 import org.junit.jupiter.api.Test;
 
 final class SingleHistoryTest {
-  // None of the expressions below can consume the padding. Leave the right edge at EOF.
+  // Expressions tested with PADDING cannot consume it. Leave the right edge at EOF.
   private static final String PADDING = ".".repeat(65_534) + "🐈";
 
   // Zero is unambiguous because a reported match must consume at least one UTF-16 unit.
@@ -161,8 +161,9 @@ final class SingleHistoryTest {
   }
 
   @Test
-  void preservesEachStartAcrossShortAndLongDotStarSearches() throws RegexpParserException {
-    for (int size : new int[] {1, 63, 64, 65, 100, 200, 1000, 65_536}) {
+  void preservesEachStartAcrossTheDotStarCutoff() throws RegexpParserException {
+    // Bound the dense case so it also runs when the ordinary scanner is forced.
+    for (int size : new int[] {1, 63, 64, 65, 100, 200, 1000}) {
       String text = "A".repeat(size);
       int[] ends = new int[size];
       Arrays.setAll(ends, i -> i + 1);
