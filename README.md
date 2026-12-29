@@ -116,20 +116,29 @@ If your process exits after one search, measure the whole job. Here’s
 
 ### How much does reuse matter?
 
-The pure Java RC2 JAR searched *Wuthering Heights* for 10,000 literal
-dictionary entries and reported 164,429 matches. On both machines,
-Java 27 won the repeated scan. Count setup and all twelve scans together
-and the native scanner finished first.
+We searched *Wuthering Heights* for 10,000 literal words from the book.
+Each engine reported the same 164,429 matches using one worker.
 
-| Machine | Fastest native rival | Repeated scan, Java / native | Setup + 12 scans, Java / native |
+| Machine | Engine | Time per repeat scan | Total time for setup and 12 scans |
 | --- | --- | ---: | ---: |
-| Apple M2 Max | Vectorscan 5.4.14 | **5.10** / 5.39 ms | 191.1 / **162.6** ms |
-| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | **3.84** / 4.16 ms | 150.8 / **110.1** ms |
+| Apple M2 Max | rmatch RC2, pure Java 27 | **5.10 ms** | 191.1 ms |
+| Apple M2 Max | Vectorscan 5.4.14 | 5.39 ms | **162.6 ms** |
+| AMD Ryzen 9 9950X3D | rmatch RC2, pure Java 27 | **3.84 ms** | 150.8 ms |
+| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | 4.16 ms | **110.1 ms** |
 
-Each cell compares medians over four paired blocks with one worker.
-Repeated time uses scans 4–12. Job time includes pattern setup and all
-twelve scans, excluding process launch and file I/O. The entries came
-from the book itself. This case exercises the dictionary fast path.
+Compare the two rows for the same machine. **Bold** marks the faster
+engine in each column.
+
+- **Time per repeat scan** measures one pass over the book after the first
+  three scans. We use the median of scans 4–12. Pure Java rmatch had a
+  median advantage of about 0.3 ms per scan on both machines.
+- **Total time** includes preparing all 10,000 patterns once and scanning
+  the book twelve times, including the first three scans. Vectorscan
+  finished the job 28.5 ms sooner on Apple. Hyperscan finished 40.7 ms
+  sooner on AMD.
+
+The table shows medians over four paired runs. Both timings exclude process
+startup and file I/O. [Read the experiment](https://la3lma.github.io/rmatch-performance-measurements/story.html).
 
 ### How does it compare on other inputs?
 
