@@ -116,20 +116,29 @@ If your process exits after one search, measure the whole job. Here’s
 
 ### How much does reuse matter?
 
-The pure Java RC2 JAR searched *Wuthering Heights* for 10,000 literal
-dictionary entries and reported 164,429 matches. On both machines,
-Java 27 won the repeated scan. Count setup and all twelve scans together
-and the native scanner finished first.
+We searched *Wuthering Heights* for 10,000 literal words from the book.
+Each engine reported the same 164,429 matches using one worker.
 
-| Machine | Fastest native rival | Repeated scan, Java / native | Setup + 12 scans, Java / native |
+| Machine | Engine | Time per repeat scan | Total time for setup and 12 scans |
 | --- | --- | ---: | ---: |
-| Apple M2 Max | Vectorscan 5.4.14 | **5.10** / 5.39 ms | 191.1 / **162.6** ms |
-| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | **3.84** / 4.16 ms | 150.8 / **110.1** ms |
+| Apple M2 Max | rmatch RC2, pure Java 27 | **5.10 ms** | 191.1 ms |
+| Apple M2 Max | Vectorscan 5.4.14 | 5.39 ms | **162.6 ms** |
+| AMD Ryzen 9 9950X3D | rmatch RC2, pure Java 27 | **3.84 ms** | 150.8 ms |
+| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | 4.16 ms | **110.1 ms** |
 
-Each cell compares medians over four paired blocks with one worker.
-Repeated time uses scans 4–12. Job time includes pattern setup and all
-twelve scans, excluding process launch and file I/O. The entries came
-from the book itself. This case exercises the dictionary fast path.
+Compare the two rows for the same machine. **Bold** marks the faster
+engine in each column.
+
+- **Time per repeat scan** measures one pass over the book after the first
+  three scans. We use the median of scans 4–12. Pure Java rmatch had a
+  median advantage of about 0.3 ms per scan on both machines.
+- **Total time** includes preparing all 10,000 patterns once and scanning
+  the book twelve times, including the first three scans. Vectorscan
+  finished the job 28.5 ms sooner on Apple. Hyperscan finished 40.7 ms
+  sooner on AMD.
+
+The table shows medians over four paired runs. Both timings exclude process
+startup and file I/O. [Read the experiment](https://la3lma.github.io/rmatch-performance-measurements/story.html).
 
 ### How does it compare on other inputs?
 
@@ -149,56 +158,8 @@ Both still ran in Java with the [JNI add-ons](rmatch-jni/README.md)
 installed. The RC2 runner selects factories explicitly for each workload.
 The Maven JAR alone gives you the pure Java results.
 
-These rankings describe the tested inputs and machines. If you know a
-faster way to get the same matches, [review the comparison](https://la3lma.github.io/rmatch-performance-measurements/story.html#review)
-or [send a benchmark pull request](https://github.com/la3lma/rmatch-benchmarks).
-
-<details>
-<summary>Earlier measurements, including setup costs and the July replay</summary>
-
-The following table is a historical snapshot of the RC1 work.
-
-We measured the [December 2026 development build](https://github.com/la3lma/rmatch/commit/714f3b393d7dfa125266a30c5aa2a431aa2a9a9a)
-on 18 workloads covering logs, source code, books, subtitles and dictionaries.
-The 3.0 candidate includes these optimizations. The stable 2.0.0 release predates them.
-
-Each cell counts the workloads where rmatch had a lower median time than
-the named engine. All engines used one worker.
-
-| Comparison | Setup + 1 scan | Setup + 12 scans | Per scan, scans 4–12 |
-| --- | ---: | ---: | ---: |
-| RE2/J on Apple M2 Max | 7/18 | 15/18 | 18/18 |
-| RE2/J on AMD Ryzen 9 9950X3D | 6/18 | 15/18 | 18/18 |
-| RE# on Apple M2 Max | 18/18 | 18/18 | 15/18 |
-| RE# on AMD Ryzen 9 9950X3D | 18/18 | 18/18 | 15/18 |
-
-The last column excludes setup. A narrow lead counts the same as a large
-one. On Linux, the Sherlock Holmes search with no matches took 0.284 ms
-with rmatch and 0.286 ms with RE2/J. Searching *Wuthering Heights* for
-10,000 literal words took 3.98 ms with rmatch and 367 ms with RE2/J.
-The RE2/J harness scans the text separately for each pattern.
-
-[Explore the benchmarks](https://la3lma.github.io/rmatch-performance-measurements/)
-or [see the timings behind this table](docs/benchmark-plots/december-2026/single-worker.csv).
-
-### What happens at 1,000 to 10,000 patterns?
-
-In July, rmatch 1.9.6 pulled ahead of RE2/J at 5,000 to 7,500 patterns.
-When we replayed those 20 synthetic cases, the December build had a lower
-median scan time than RE2/J in **all 20 on each machine**, starting at
-1,000 patterns. Each engine kept its own worker count from July’s Linux
-tuning sweep, so the CPU budgets differed.
-
-![RE2/J scan time divided by rmatch scan time for 8 and 50 MiB inputs, ranging from 3.0× to 77.7× on macOS and 1.5× to 28.6× on Linux](docs/benchmark-plots/december-2026/replay.svg)
-
-These inputs have long stretches of padding and distinct literal prefixes.
-Across the 20 cases, the geometric mean speedup over the 2.0.0
-implementation was 7.34× on macOS and 7.20× on Linux. Single-threaded
-Hyperscan led all 20 Linux cases.
-
-[See the method, worker counts, release comparison and original charts](docs/benchmark-plots/december-2026/README.md).
-
-</details>
+[All benchmark results and methodology](https://la3lma.github.io/rmatch-performance-measurements/) ·
+[Benchmark source and pull requests](https://github.com/la3lma/rmatch-benchmarks)
 
 ## Choose an API
 
