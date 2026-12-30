@@ -143,7 +143,8 @@ public final class LineMatcher {
     return true;
   }
 
-  private static int missing(String text, int start, int end, char ch, int remaining) {
+  private static int missing(String text, int start, int end, char ch, int required) {
+    int remaining = required;
     int pos = start;
     while (remaining > 0) {
       int found = text.indexOf(ch, pos, end);
