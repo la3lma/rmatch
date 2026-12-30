@@ -1,193 +1,316 @@
-# rmatch
+# Why should I use rmatch?
 
 [![Maven Central](https://img.shields.io/maven-central/v/no.rmz/rmatch.svg?label=Maven%20Central)](https://central.sonatype.com/artifact/no.rmz/rmatch)
 [![Javadocs](https://javadoc.io/badge2/no.rmz/rmatch/javadoc.svg)](https://javadoc.io/doc/no.rmz/rmatch)
 [![Main Gate](https://github.com/la3lma/rmatch/actions/workflows/main-gate.yml/badge.svg?branch=main)](https://github.com/la3lma/rmatch/actions/workflows/main-gate.yml)
 
-**Non-backtracking multi-pattern regular expression matching for Java.**
-Compile dozens to thousands of rules once and scan logs, source files, or
-record streams in a single pass—returning exact `[start, end)` match spans or
-zero-allocation `BitSet` rule hits.
+**Does your Java code loop over a list of `Pattern`s to find every rule that matched?**
 
-Java 21+ · Pure Java core (zero runtime dependencies) · Non-backtracking · Optional source-built JNI SIMD modules · [Apache 2.0](LICENSE)
+rmatch compiles your rules into one matcher and checks them together in a
+single pass, without backtracking. Each rule keeps its own identity, even
+when two rules match the same text.
 
-[Choose an API](#choose-an-api) · [When to choose rmatch](#when-to-choose-rmatch) ·
-[Benchmarks](#measured-performance-and-trade-offs) · [Install](#install-from-maven-central) ·
+**On repeat scans, rmatch was 1,151× to 1,292× faster than a loop over
+precompiled JDK regexes** across two machines and Java 21 and 27. Both
+returned the same 14 line–rule pairs for 221 Gitleaks rules on 239,738
+lines of Rust source.
+
+On an Apple M2 Max with Java 27, rmatch was **1,292× faster** on repeat
+scans (17.31 ms versus 22.43 s). Including setup and the first scan, it
+was **52.81× faster** (423 ms versus 22.36 s).
+[How we measured it](#how-much-time-does-that-save)
+
+**Java 21+ · Pure Java · No runtime dependencies** · [Apache 2.0](LICENSE)
+
+[Try it in JShell](#try-rc2-in-jshell) · [Install](#install-from-maven-central) ·
+[When to choose rmatch](#when-to-choose-rmatch) ·
+[Choose an API](#choose-an-api) · [Check your regex syntax](docs/regex-syntax-and-semantics.md) ·
+[Try your own rules](#try-your-own-rules) · [Benchmarks](#measured-performance-and-trade-offs) ·
 [API reference](docs/api/reference.md)
 
-## Why rmatch exists
+For example, `ERROR 503` goes to the incident log **and** increments the
+HTTP 5xx count. Both rules fire on the same line.
 
-In Java, `java.util.regex` backtracks and evaluates one pattern at a time.
-`RE2/J` guarantees non-backtracking execution, but has no multi-pattern compiled
-set—checking *N* rules requires *N* passes over the input. Native engines such
-as Hyperscan and Vectorscan compile large rule sets together, but require native
-packaging, report byte offsets rather than Java UTF-16 `String` offsets, and
-restrict start-of-match reporting.
+The examples use **3.0.0-RC2**, a release candidate. Start with `AsciiRuleSet`
+for single-line ASCII records or `Matcher` for Unicode text and match positions.
+You can still [use Java regexes for captures, backreferences and lookaround](#keep-your-java-regexes)
+on selected hits.
 
-`rmatch` compiles many regular expressions into one reusable non-backtracking
-matcher in pure Java, built for long-lived JVM services that amortize rule
-compilation across many scans.
+## When to choose rmatch
+
+### Why not just use `java.util.regex`?
+
+For a yes or no answer, a single pattern with `|` may be enough.
+To get every matching rule, you can loop over precompiled Java patterns.
+That works well for a few rules. With 200 rules, the loop runs 200 separate
+searches for each new line.
+
+With rmatch, each rule keeps its own identity. You can add a destination
+without rewriting a long alternation or renumbering its capture groups.
+The matcher also avoids catastrophic backtracking on difficult inputs.
+
+Here’s the per-line code for both approaches. The JDK loop reuses one
+matcher per rule. Both examples fill the same caller-owned `BitSet`.
+
+```java
+// java.util.regex — one matcher per precompiled Pattern
+hits.clear();
+for (int i = 0; i < matchers.size(); i++) {
+    if (matchers.get(i).reset(line).find()) {
+        hits.set(i);
+    }
+}
+```
+
+```java
+// rmatch — one AsciiRuleSet compiled from the supported rules
+rules.matchingRulesInto(line, hits);
+```
+
+## Try RC2 in JShell
+
+Download [rmatch-3.0.0-RC2.jar](https://repo.maven.apache.org/maven2/no/rmz/rmatch/3.0.0-RC2/rmatch-3.0.0-RC2.jar).
+From the download directory, run this with JDK 21 or later.
+
+```sh
+jshell --class-path rmatch-3.0.0-RC2.jar
+```
+
+Paste this example. Each line has a level followed by a status code.
+
+```java
+import java.util.List;
+import no.rmz.rmatch.AsciiRuleSet;
+
+var routes = List.of("incident-log", "5xx-count");
+try (var rules = AsciiRuleSet.compile(List.of("^ERROR\\b", "\\b5[0-9]{2}$"))) {
+    for (var line : List.of("ERROR 503", "WARN 503", "INFO 200")) {
+        System.out.println(rules.matchingRules(line).stream()
+            .mapToObj(routes::get).toList());
+    }
+}
+```
+
+```text
+[incident-log, 5xx-count]
+[5xx-count]
+[]
+```
+
+`matchingRules` returns a `BitSet`. Bit 0 means the first rule matched, bit 1
+the second. Use those indices to look up actions, subscriptions or policy
+names. Each rule appears at most once per record, however often it matches.
+
+Compile the rules once and reuse them across requests. Calls on the same
+`AsciiRuleSet` are serialized. Give each concurrent caller its own destination
+`BitSet` when using `matchingRulesInto`. Close the set when you're done to
+release its transition cache.
+
+Each input must be one ASCII record. Non-ASCII characters or a line feed
+cause `IllegalArgumentException`.
+
+[Add `no.rmz:rmatch:3.0.0-RC2` with Maven or Gradle](#install-from-maven-central)
 
 ## Choose an API
 
-The published `no.rmz:rmatch` JAR exports two pure-Java APIs in `no.rmz.rmatch`.
-Choose the one matching the output you need.
+| What you need | Start here |
+| --- | --- |
+| Which rules matched each ASCII record, without line feeds | [`AsciiRuleSet`](docs/api/reference.md#detecting-rules-in-ascii-records) in 3.0.0-RC2 |
+| Matched text, UTF-16 positions, Unicode input or overlapping matches | [`Matcher`](docs/api/README.md#report-every-matching-start) in stable 2.0.0 or RC2 |
+| Captured fields, backreferences or lookaround | `java.util.regex`, alone or alongside rmatch |
 
-### Match spans and per-rule callbacks (`Matcher`)
+### Detecting rules in ASCII records
 
-Use `RMatch.newSingleMatcher()` (or `RMatch.newMatcher(parallelism)` to
-partition large rule sets across worker threads) when you need matched text,
-half-open `[start, end)` UTF-16 offsets, Unicode input, or overlapping matches.
-Every rule independently reports its longest nonempty match at each start
-position:
+Use `matchingRules` for a fresh `BitSet`, `matchingRulesInto` to reuse one
+and `matchingPairs` to get ordered line–rule pairs across a batch.
+The [ASCII record grammar](docs/regex-syntax-and-semantics.md#ascii-record-presence)
+supports scoped flags, named groups and lazy quantifiers.
+
+[Runnable examples for both APIs](docs/api/README.md) ·
+[Worker counts](docs/api/reference.md#choose-the-worker-count) ·
+[Buffers and streams](docs/api/reference.md#buffer-inputs-and-streams)
+
+## Try your own rules
+
+Replace the example list with your own patterns. `compileSupported` skips
+unsupported rules and keeps the original IDs of the ones it can run.
+Inspect `disabledRules()` before relying on the results.
+
+```java
+var yourRules = List.of("ERROR", "([a-z]+) \\1");
+try (var check = AsciiRuleSet.compileSupported(yourRules)) {
+    System.out.println(check.disabledRules());
+    System.out.println(check.matchingRules("ERROR 503"));
+}
+```
+
+```text
+{1=Unsupported escape '\1'}
+{0}
+```
+
+Rule 1 uses a backreference. Rule 0 still runs and matches the line.
+Use `AsciiRuleSet.compile(yourRules)` when every rule must be accepted.
+
+Start with a few inputs whose answers you know. Compare the rules that fire
+with your existing implementation, then measure setup and scanning over
+the number of inputs you actually expect to process.
+
+## Keep your Java regexes
+
+Use rmatch to find candidates, then run your original Java regex on the
+hits that need a closer look. Choose a first check that catches every
+possible match.
+
+Suppose you want `503` only when it follows `ERROR `. The rmatch rule finds
+the code. Java checks the lookbehind on the original line so it can see
+what came before the code. Paste this into the same JShell session.
+
+```java
+import java.util.regex.Pattern;
+
+var afterError = Pattern.compile("(?<=ERROR )503\\b");
+try (var rules = AsciiRuleSet.compile(List.of("\\b503\\b"))) {
+    for (var line : List.of("ERROR 503", "WARN 503", "INFO 200")) {
+        if (rules.matchingRules(line).get(0) && afterError.matcher(line).find()) {
+            System.out.println(line);
+        }
+    }
+}
+```
+
+Only `ERROR 503` prints. Java checks both lines containing `503` and skips
+`INFO 200`. With many rules, you can use each hit's ID to select the Java
+pattern that needs to run.
+
+For a backreference, rmatch can select two-word records with
+`^[a-z]+ [a-z]+$`. Java's `Pattern.compile("([a-z]+) \\1")` then accepts
+`retry retry` and rejects `retry later` when you call `matches()`.
+
+### What if I need the matched text?
+
+Use `Matcher` to get the whole match and its positions. In rmatch,
+`(ERROR|WARN)` and `(?:ERROR|WARN)` both group alternatives without capturing
+them. Here one rule finds the alert and another finds the code inside it.
 
 ```java
 import no.rmz.rmatch.RMatch;
 
 try (var matcher = RMatch.newSingleMatcher()) {
-    matcher.add("(WARN|ERROR) [0-9]{3}", (text, start, end) ->
-        System.out.println("alert: " + text.getString(start, end)));
-    matcher.add("5[0-9]{2}", (text, start, end) ->
-        System.out.println("5xx: " + text.getString(start, end)));
-    matcher.add("user:[a-z]+", (text, start, end) ->
-        System.out.println("user: " + text.getString(start + 5, end)));
-
-    matcher.match(RMatch.stringBuffer("ERROR 503 user:alice"));
-    matcher.match(RMatch.stringBuffer("WARN 404"));
+    matcher.add("\\b(?:ERROR|WARN) [0-9]{3}\\b", (text, start, end) ->
+        System.out.println(text.getString(start, end)));
+    matcher.add("\\b5[0-9]{2}\\b", (text, start, end) ->
+        System.out.println(text.getString(start, end)));
+    matcher.match(RMatch.stringBuffer("request 17: ERROR 503"));
 }
 ```
 
-The first scan reports `alert: ERROR 503`, `5xx: 503`, and `user: alice` in
-unspecified order; the second reports `alert: WARN 404`.
+You get `ERROR 503` and `503`, in either order. With a single Java pattern
+`\b(?:ERROR|WARN) [0-9]{3}\b|\b5[0-9]{2}\b`, ordinary `find()` resumes after
+the alert and skips the code inside it.
 
-### Detecting rules in ASCII records
-
-Use `AsciiRuleSet` (new in `3.0.0-RC2`) when each log entry or source line
-stands alone and one hit per rule per record is enough—avoiding per-match
-callbacks and substring allocation:
-
-```java
-import java.util.BitSet;
-import java.util.List;
-import no.rmz.rmatch.AsciiRuleSet;
-
-var patterns = List.of("(?i:error|warn)", "code=[0-9]+", "token_[a-z0-9]{16}");
-String[] lines = {"ERROR code=42", "OK", "code=7 code=8"};
-
-try (var rules = AsciiRuleSet.compile(patterns)) {
-    var hits = new BitSet();
-    rules.matchingRulesInto(lines[0], hits); // zero-alloc reuse: sets {0, 1}
-
-    for (var pair : rules.matchingPairs(lines)) {
-        System.out.println("line " + pair.recordIndex() + " -> rule " + pair.ruleId());
-    }
-}
-```
-
-- `matchingRulesInto(record, destination)` overwrites a caller-owned `BitSet` in
-  tight loops; `matchingRules(record)` allocates an independent `BitSet`;
-  `matchingPairs(records)` scans a batch and returns ordered `RuleHit` pairs.
-- `AsciiRuleSet` uses an [ASCII record-presence grammar](docs/regex-syntax-and-semantics.md#ascii-record-presence)
-  that accepts scoped flags (`(?i:...)`), named groups, and lazy quantifiers.
-  To ingest third-party rule packs with partial syntax coverage, call
-  `AsciiRuleSet.compileSupported(rules)` and inspect `disabledRules()`.
-
-[Runnable examples for both APIs](docs/api/README.md) ·
-[Full API reference](docs/api/reference.md) ·
-[Worker counts](docs/api/reference.md#choose-the-worker-count) ·
-[Buffers and streams](docs/api/reference.md#buffer-inputs-and-streams)
-
-## When to choose rmatch
-
-**Good fit**
-
-- **Reused multi-pattern rule sets (dozens to 10,000+ rules):** Log routing and
-  classification, secret/token pre-screening, source scanning, and dictionary or
-  entity tagging where a compiled matcher is reused across many inputs.
-- **Untrusted or complex pattern sets:** Finite-automaton execution eliminates
-  catastrophic backtracking (ReDoS).
-- **Overlapping match semantics or per-line rule sets:** `Matcher` never hides
-  shorter or overlapping hits across rules (`a+` on `aaa` reports `[0,3)`,
-  `[1,3)`, and `[2,3)`), while `AsciiRuleSet` reports distinct rule IDs per line.
-
-**Use something else when**
-
-- **Cold one-shot scans:** Building and warming a combined matcher costs more
-  upfront than running a single pattern or a pre-compiled native scanner once.
-- **One pattern on short strings:** `java.util.regex` is built in and simpler.
-- **Capture groups, backreferences, or lookaround:** Deliberately unsupported.
-  `rmatch` reports whole-match spans or rule IDs; review the
-  [supported syntax and deliberate exclusions](docs/regex-syntax-and-semantics.md)
-  before porting existing rules.
+If you need the level and status separately, compile
+`Pattern.compile("(ERROR|WARN) ([0-9]{3})")` once. Apply it to the whole
+alert in the first callback. After `matches()`, `group(1)` gives you `ERROR`
+and `group(2)` gives you `503`.
 
 ## Measured performance and trade-offs
 
-All [3.0.0-RC2 benchmarks](https://la3lma.github.io/rmatch-performance-measurements/rc2.html)
-verify exact match parity across engines on an Apple M2 Max (macOS ARM64) and an
-AMD Ryzen 9 9950X3D (Linux x86-64) with single-worker runs, excluding file I/O
-and process startup.
+### What about a few hundred rules?
 
-### 221 Gitleaks secret rules on Rust source (pure Java `AsciiRuleSet`)
+We checked 239,738 ASCII lines of Rust source against all 221 content
+expressions from Gitleaks v8.30.1. rmatch compiled the original expressions
+unchanged. The JDK needed equivalent spellings for two.
 
-We compiled all **221 content regexes from Gitleaks v8.30.1 unchanged** and
-scanned 239,738 ASCII lines (7.13 MB) of Rust source from Rebar. Every engine
-returned the same 14 `(line, rule)` pairs ([full Gitleaks report](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks)):
+Both returned the same 14 line–rule pairs. Six lines matched
+`generic-api-key` and eight matched `sourcegraph-access-token`. The rule ID
+tells you which check flagged each line.
+[See the rules and expected results](https://github.com/la3lma/rmatch-benchmarks/blob/main/tools/jdk/fixtures/README.md)
 
-| Machine | Engine / API | Warm throughput (scans 4–12) | First scan (no setup) | Setup + 12 scans |
-| --- | --- | ---: | ---: | ---: |
-| Apple M2 Max | rmatch RC2 `AsciiRuleSet` batch (Java 27) | **429.3 MB/s** | 309.0 ms | **599.7 ms** |
-| Apple M2 Max | rmatch RC2 `AsciiRuleSet` reusable `BitSet` (Java 27) | 405.2 MB/s | 311.1 ms | 611.7 ms |
-| Apple M2 Max | Vectorscan 5.4.14 | 293.8 MB/s | **25.2 ms** | 816.1 ms |
-| Apple M2 Max | C++ `RE2::Set` | 143.0 MB/s | 13,728.0 ms | 14,352.4 ms |
-| AMD Ryzen 9 9950X3D | rmatch RC2 `AsciiRuleSet` batch (Java 27) | **716.5 MB/s** | 193.2 ms | **384.8 ms** |
-| AMD Ryzen 9 9950X3D | rmatch RC2 `AsciiRuleSet` reusable `BitSet` (Java 27) | 653.3 MB/s | 188.7 ms | 391.2 ms |
-| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | 461.3 MB/s | **16.5 ms** | 461.4 ms |
-| AMD Ryzen 9 9950X3D | C++ `RE2::Set` | 315.8 MB/s | 9,348.0 ms | 9,633.7 ms |
+The test covers regex presence. A full secrets scan also checks paths,
+entropy and allowlists.
 
-Native engines ran in a separate session and were an order of magnitude faster
-on scan 1 before JIT warmup, while pure-Java `AsciiRuleSet` led both warm
-throughput and the complete setup + 12-scan job. This test measures regex
-presence only and excludes Gitleaks path filters, entropy checks, and allowlists.
+### How much time does that save?
 
-### Reuse vs. setup: 10,000-word dictionary scan (pure Java `Matcher`)
+We compared pure Java **3.0.0-RC2** with a loop over precompiled
+`java.util.regex.Pattern` objects, reusing one JDK matcher per rule.
+The table shows repeat scans on **Java 27**, with JNI off. Each time is the
+median of four JVMs' median scan times after warmup.
 
-We searched *Wuthering Heights* (675 KB) for 10,000 literal words from the book
-(164,429 matches). **Pure Java won the repeated scan; Vectorscan and Hyperscan
-finished a short 12-scan job sooner** ([how we measured reuse](https://la3lma.github.io/rmatch-performance-measurements/story.html)):
+| Search | Apple M2 Max, JDK | Apple, rmatch | AMD 9950X3D, JDK | AMD, rmatch |
+| --- | ---: | ---: | ---: | ---: |
+| 221 Gitleaks rules | 22.43 s | 17.31 ms | 12.51 s | 10.87 ms |
+| 1,000 words in *Wuthering Heights* | 922.6 ms | 1.013 ms | 539.5 ms | 0.5535 ms |
+| 10,000 words in the same book | 7.718 s | 6.324 ms | 4.633 s | 4.550 ms |
 
-| Machine | Engine | Time per repeat scan (scans 4–12) | Setup + 12 scans |
-| --- | --- | ---: | ---: |
-| Apple M2 Max | rmatch RC2, pure Java 27 | **5.10 ms** | 191.1 ms |
-| Apple M2 Max | Vectorscan 5.4.14 | 5.39 ms | **162.6 ms** |
-| AMD Ryzen 9 9950X3D | rmatch RC2, pure Java 27 | **3.84 ms** | 150.8 ms |
-| AMD Ryzen 9 9950X3D | Hyperscan 5.4.2 AVX2 | 4.16 ms | **110.1 ms** |
+**How much faster was rmatch on the 221 Gitleaks rules?**
 
-In the separate Java comparison series on the same 10,000-word workload,
-`RE2/J 1.8` (which runs one matcher per pattern) took `366.5 ms` per scan on AMD
-(`95×` slower than pure-Java `rmatch`).
+| Machine | Java | Repeat scan | Setup + first scan |
+| --- | ---: | ---: | ---: |
+| Apple M2 Max | 21 | **1,286×** | 45.77× |
+| Apple M2 Max | 27 | **1,292×** | 52.81× |
+| AMD Ryzen 9 9950X3D | 21 | **1,189×** | 44.55× |
+| AMD Ryzen 9 9950X3D | 27 | **1,151×** | 46.81× |
 
-### Across 18 span workloads: pure Java and opt-in JNI SIMD
+Each speedup is the median of four paired ratios of JDK time to rmatch
+time. Dividing the rounded times above can give a slightly different result.
 
-Across [18 span-reporting workloads](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best)
-covering Loghub logs (BGL, HDFS, Thunderbird), Rust source code, dictionaries,
-prose, and Chinese subtitles (median of scans 4–12, Java 21 and 27):
+For Gitleaks, both sides fill a reusable `BitSet` for each line. rmatch uses
+`matchingRulesInto`. For the book, both returned the same 164,429 spans in
+the 10,000-word search. We checked every word ID and both offsets, including
+overlapping matches.
 
-- **Pure Java (`no.rmz:rmatch:3.0.0-RC2`):** Beat `RE2/J 1.8` on **18 of 18**
-  workloads on both machines (`1.04×` to `95×` faster on AMD), beat single-rule
-  native C++ `RE2` on **15–16 of 18** and `RE# 1.0.6` (separate-rule mode) on
-  **12–15 of 18**, and had the lowest scan time of all tested engines—including
-  Vectorscan and Hyperscan—on both the 1,000- and 10,000-word dictionary scans.
-- **With source-built [opt-in JNI SIMD modules](rmatch-jni/README.md):** For
-  hot paths where scanning dominates CPU time, `rmatch-jni` provides separate
-  NEON / SSSE3 / AVX-512 modules specialized for specific pattern and input
-  shapes (literal sets, anchored log fields, keyword/identifier sets, and
-  Latin-1 byte arrays), falling back to pure Java outside their constraints.
-  With each workload paired explicitly to its factory (and both dictionaries
-  running in pure Java), `rmatch` beat Vectorscan and Hyperscan AVX2 on **17 of
-  18** workloads and led the entire field on **16 of 18 workloads on Apple M2
-  Max** and **15 of 18 on AMD Ryzen 9 9950X3D**. An experimental rule-list
-  selector ([`AcceleratedRMatch`](rmatch-jni/selector/README.md)) is also
-  available on `main`.
+**The JDK was quicker to set up.** For the 221 rules on Apple, setup took 11.64 ms
+with the JDK and 124 ms with rmatch. Including setup and the first scan, the
+times were 22.36 s and 423 ms respectively. These results cover many-rule
+searches that return every matching rule.
+
+[See all four phases and Java 21 results](https://la3lma.github.io/rmatch-performance-measurements/#jdk-rc2)
+· [Read or run the benchmark](https://github.com/la3lma/rmatch-benchmarks/tree/main/tools/jdk)
+
+**Why *Wuthering Heights*?** We picked it more or less at random when
+the project began. It was a reasonably large text, and keeping it gives us
+a familiar input for comparing changes over time. We took 10,000 words
+from its sorted ASCII word list and searched the book itself.
+
+For literal word lists, Aho–Corasick is another option. The Gitleaks
+example shows how rmatch handles a collection of regular expressions.
+On Java 21, rmatch was **1,176× faster** than the JDK loop on Apple and
+**1,000× faster** on AMD for repeat scans with 10,000 words.
+
+In the broader dictionary comparison, rmatch had the shortest repeated-scan
+time on both machines. Including setup and twelve scans, Vectorscan finished
+sooner on Apple and Hyperscan finished sooner on AMD. Repeating the same book
+can favor caching and JVM optimization. A stream of new articles may behave
+differently.
+[See the timing breakdown](https://la3lma.github.io/rmatch-performance-measurements/story.html).
+
+<details>
+<summary>More results for batch matching and match positions</summary>
+
+**Batch matching**
+
+With `AsciiRuleSet.matchingPairs` on Java 27, median throughput on scans 4–12 was
+**429 MB/s on Apple M2 Max** and **717 MB/s on AMD Ryzen 9 9950X3D**.
+Vectorscan on Apple and Hyperscan on AMD finished the first scan sooner.
+[Compare first scans, warm scans and setup costs](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#gitleaks).
+
+**Match positions**
+
+On both machines, pure Java rmatch 3.0.0-RC2 had a lower median repeated-scan
+time than RE2/J 1.8 on all 18 workloads that report match positions.
+On AMD the speedup ranged from 1.04× to 95× across those workloads.
+The comparison uses scans 4–12 and excludes setup, file I/O and process startup.
+[See the workloads and results](https://la3lma.github.io/rmatch-performance-measurements/rc2.html#best).
+
+**Optional native acceleration**
+
+The [source-built JNI SIMD modules](rmatch-jni/README.md) target particular
+patterns and input formats. The [experimental selector](rmatch-jni/selector/README.md)
+is available on `main` after RC2. The published benchmarks used explicit
+factories, with both dictionary searches running in pure Java.
+
+</details>
 
 [All RC2 results and CSVs](https://la3lma.github.io/rmatch-performance-measurements/rc2.html) ·
 [Benchmark runners and adapters](https://github.com/la3lma/rmatch-benchmarks) ·
@@ -221,32 +344,7 @@ dependencies { implementation("no.rmz:rmatch:3.0.0-RC2") }
 For JPMS modules, add `requires no.rmz.rmatch;` to `module-info.java`. See the
 [standalone Maven project example](docs/api/reference.md#copy-paste-example).
 
-### Try RC2 in JShell
-
-<details>
-<summary><strong>Run a quick scan in JShell (no build tool required)</strong></summary>
-
-[Download `rmatch-3.0.0-RC2.jar`](https://repo.maven.apache.org/maven2/no/rmz/rmatch/3.0.0-RC2/rmatch-3.0.0-RC2.jar)
-and launch JShell with JDK 21 or newer:
-
-```sh
-jshell --class-path rmatch-3.0.0-RC2.jar
-```
-
-Paste either example from [Choose an API](#choose-an-api), or test a quick rule:
-
-```java
-import no.rmz.rmatch.RMatch;
-try (var matcher = RMatch.newSingleMatcher()) {
-    matcher.add("find [a-z]+", (text, start, end) ->
-        System.out.println(text.getString(start, end)));
-    matcher.match(RMatch.stringBuffer("Can you find me?"));
-}
-```
-
-You should see `find me`. Type `/exit` to quit.
-
-</details>
+For a quick trial without a build tool, [try RC2 in JShell](#try-rc2-in-jshell).
 
 ## Feedback before 3.0.0
 
