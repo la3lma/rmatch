@@ -192,7 +192,7 @@ prose, and Chinese subtitles (median of scans 4–12, Java 21 and 27):
 [All RC2 results and CSVs](https://la3lma.github.io/rmatch-performance-measurements/rc2.html) ·
 [Benchmark runners and adapters](https://github.com/la3lma/rmatch-benchmarks) ·
 [Optional JNI and Vector accelerators](docs/api/reference.md#optional-accelerators) ·
-[Experimental pure Java suffix searches](rmatch-suffix/README.md)
+Experimental pure Java [suffix searches](rmatch-suffix/README.md) and [whole-line searches](rmatch-lines/README.md)
 
 ## Install from Maven Central
 
