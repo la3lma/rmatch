@@ -84,7 +84,8 @@ public final class SuffixTest {
       matcher.match("xxabx");
       throw new AssertionError();
     } catch (RuntimeException failure) {
-      require(failure == stop && result.equals(List.of("xxab", "xab")));
+      // The sentinel inherits Object.equals, so a replacement or wrapper fails this check.
+      require(stop.equals(failure) && result.equals(List.of("xxab", "xab")));
     }
     matcher.match("xxb");
     require(result.equals(List.of("xxab", "xab", "x", "x")));
@@ -107,7 +108,7 @@ public final class SuffixTest {
     require(count[0] == n + 1);
   }
 
-  public static void main(String[] args) throws Exception {
+  private static void supportedExpressions() throws Exception {
     for (String expression :
         List.of(
             ".*[^A-Z]|[A-Z]",
@@ -124,6 +125,9 @@ public final class SuffixTest {
             ".*[A-Z].*[0-9]|[A-Za-z0-9_]")) {
       compare(expression);
     }
+  }
+
+  private static void unsupportedExpressions() {
     for (var unsupported :
         List.of(
             "",
@@ -157,6 +161,11 @@ public final class SuffixTest {
         // The optional grammar must never guess at the meaning of another expression.
       }
     }
+  }
+
+  public static void main(String[] args) throws Exception {
+    supportedExpressions();
+    unsupportedExpressions();
     recovery();
     scaling();
     System.out.println(
