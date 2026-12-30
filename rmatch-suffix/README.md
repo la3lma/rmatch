@@ -2,7 +2,7 @@
 
 Use this experimental module when a single expression asks two competing questions at every position. How far can a series of wildcard gaps and required characters reach? If that fails, does a single character match here?
 
-For example, `.*[^A-Z]|[A-Z]` on `AB!CD` produces five overlapping spans. Starts 0, 1 and 2 all reach the exclamation mark. The last two starts match just their own letters. The scanner works out that common end once and still reports every start.
+For example, `.*[^A-Z]|[A-Z]` on `AB!CD` produces five spans. The first three overlap because starts 0, 1 and 2 all reach the exclamation mark. The last two starts match just their own letters. The scanner works out that common end once and still reports every start.
 
 The module is built separately from source on JDK 21 or newer. It uses rmatch’s `Action` and `Buffer` interfaces. The ordinary matcher stays unchanged. Leave this JAR off the module path unless you select this operation.
 
