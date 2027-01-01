@@ -67,6 +67,40 @@ public final class RegexpDominationProtocolTest {
     assertFalse(re.hasMatches());
   }
 
+  @Test
+  void duplicateRegistrationDoesNotReplaceTheOriginal() {
+    final MatchSetImpl set = new MatchSetImpl(1, sn);
+    final MatchImpl first = new MatchImpl(set, re);
+    assertThrows(IllegalStateException.class, () -> new MatchImpl(set, re));
+    assertTrue(re.hasMatch(first));
+    assertTrue(re.isDominating(first));
+    re.abandonMatchSet(set);
+    assertFalse(re.isDominating(first));
+    assertFalse(re.hasMatches());
+  }
+
+  @Test
+  void commitUsesUpdatedEndsAcrossSetsAndClearsNonfinalCandidates() {
+    final MatchImpl first = new MatchImpl(new MatchSetImpl(1, sn), re);
+    final MatchImpl second = new MatchImpl(new MatchSetImpl(2, sn), re);
+    final MatchImpl unfinished = new MatchImpl(new MatchSetImpl(3, sn), re);
+    first.setEnd(4);
+    first.setIsFinal();
+    second.setEnd(4);
+    second.setIsFinal();
+    first.setEnd(5);
+    first.setIsFinal();
+    final RunnableMatchesHolderImpl holder = new RunnableMatchesHolderImpl();
+    re.commitUndominated(holder);
+    assertEquals(java.util.Set.of(first, second), holder.getMatches());
+    assertEquals(5, first.getEnd());
+    assertFalse(re.hasMatch(unfinished));
+    assertFalse(re.hasMatches());
+    holder.clear();
+    re.commitUndominated(holder);
+    assertTrue(holder.getMatches().isEmpty());
+  }
+
   /**
    * Test that a match starting at point 1 and ending at point 2 will be dominated by a match
    * starting at point 1 and ending at point 3.
@@ -81,7 +115,8 @@ public final class RegexpDominationProtocolTest {
     final MatchSetImpl ms = new MatchSetImpl(startPoint, sn);
     final MatchImpl m1 = new MatchImpl(ms, re);
     m1.setEnd(endPoint1);
-    final MatchImpl m2 = new MatchImpl(ms, re);
+    // Compare equal starts without registering a second candidate in the same set.
+    final MatchImpl m2 = new MatchImpl(new MatchSetImpl(startPoint, sn), re);
     m2.setEnd(endPoint2);
 
     assertTrue(Match.COMPARE_BY_DOMINATION.compare(m2, m1) < 0);

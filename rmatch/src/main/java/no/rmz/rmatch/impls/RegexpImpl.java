@@ -15,6 +15,7 @@ package no.rmz.rmatch.impls;
 
 import static no.rmz.rmatch.internal.Checks.checkArgument;
 import static no.rmz.rmatch.internal.Checks.checkNotNull;
+import static no.rmz.rmatch.internal.Checks.checkState;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -50,13 +51,10 @@ public final class RegexpImpl implements Regexp {
   private final Set<Node> terminatingNodes = new HashSet<>();
 
   /**
-   * A map from MatchSets to Domination heaps, so that we can get a domination heap that is used to
-   * represent the matches within a single match set.
-   *
-   * <p>XXX It is a bit unclear if it is right to put this map in the Regexp implementation. It may
-   * in fact be much saner to put it into the MatchSet, however, the MatchSet doesn't use it itself.
+   * MatchSetImpl creates at most one match per expression and set. Its end can change, so keep the
+   * match itself. Overlapping starts belong to different sets and may all be pending at once.
    */
-  private final ConcurrentHashMap<MatchSet, DominationHeap> heaps;
+  private final ConcurrentHashMap<MatchSet, Match> pending = new ConcurrentHashMap<>();
 
   /** The starting node in the NDFA that represents this regular expression. */
   private NDFANode myNode;
@@ -79,8 +77,6 @@ public final class RegexpImpl implements Regexp {
    * @param rexpString a string representation of the regular expression.
    */
   public RegexpImpl(final String rexpString) {
-    this.heaps = new ConcurrentHashMap<>();
-
     checkNotNull(rexpString, "regexpString can't be null");
     this.rexpString = rexpString;
   }
@@ -155,20 +151,16 @@ public final class RegexpImpl implements Regexp {
     }
   }
 
-  private DominationHeap getDominationHeapCreateIfNotPresent(final MatchSet ms) {
-    return heaps.computeIfAbsent(ms, k -> new DominationHeap());
-  }
-
   @Override
   public void abandonMatchSet(final MatchSet ms) {
-    heaps.remove(ms);
+    pending.remove(ms);
   }
 
   @Override
   public void registerMatch(final Match m) {
-    assert (m != null);
-    getDominationHeapCreateIfNotPresent(m.getMatchSet()).addMatch(m);
-    assert hasMatch(m);
+    checkNotNull(m);
+    final Match previous = pending.putIfAbsent(m.getMatchSet(), m);
+    checkState(previous == null, "Match already registered for this expression and match set");
   }
 
   /**
@@ -182,63 +174,32 @@ public final class RegexpImpl implements Regexp {
     return false; // XXX Possible future optimization
   }
 
-  //  XXX Is "this" dominating argument?
   @Override
   public boolean isDominating(final Match m) {
-    if (m.getRegexp() != this) {
-      return false; // Can only dominate if regexp is the same
-    }
-    final DominationHeap dm = getDominationHeapCreateIfNotPresent(m.getMatchSet());
-    if (dm.isEmpty()) {
-      // If we don't know anyting about the ms of the m, we can't dominate
-      return false;
-    }
-    final Match mostDominant = dm.getFirstMatch();
-    if (m == mostDominant) {
-      // The most dominant object  dominates itself? Weird but correct?
-      return true;
-    }
-    return (Match.COMPARE_BY_DOMINATION.compare(mostDominant, m) > 0);
+    return m.getRegexp() == this && hasMatch(m);
   }
 
   @Override
   public void abandonMatch(final Match m, final Character currentChar) {
-    // TODO: All of those checks do take a significant amount of time.
     checkNotNull(m);
     checkArgument(this == m.getRegexp());
-    checkArgument(hasMatches());
-    checkArgument(hasMatch(m));
-
-    final MatchSet ms = m.getMatchSet();
-
-    final DominationHeap dh = heaps.get(ms);
-    if (dh == null) {
-      return;
-    }
-
-    dh.remove(m);
-    if (dh.isEmpty()) {
-      heaps.remove(ms);
-    }
+    final boolean removed = pending.remove(m.getMatchSet(), m);
+    checkArgument(removed);
   }
 
   @Override
   public void commitUndominated(final RunnableMatchesHolder runnableMatches) {
-    if (heaps.isEmpty()) {
+    if (pending.isEmpty()) {
       return;
     }
 
-    // From each DominationHeap, only pick the most dominant (hence
-    // un-dominated) element.
-    for (final DominationHeap dh : heaps.values()) {
-      // Commit the current match if it's final
-      final Match firstMatch = dh.getFirstMatch();
-      if (firstMatch.isFinal()) {
-        runnableMatches.add(firstMatch);
+    // A request from one set commits all final candidates for this expression.
+    for (final Match match : pending.values()) {
+      if (match.isFinal()) {
+        runnableMatches.add(match);
       }
     }
-    // Then clear the heaps
-    heaps.clear();
+    pending.clear();
   }
 
   @Override
@@ -269,13 +230,12 @@ public final class RegexpImpl implements Regexp {
   @Override
   public boolean hasMatch(final Match m) {
     checkNotNull(m);
-    final MatchSet ms = m.getMatchSet();
-    return (this.heaps != null) && this.heaps.containsKey(ms);
+    return pending.get(m.getMatchSet()) == m;
   }
 
   @Override
   public boolean hasMatches() {
-    return (heaps != null) && (!heaps.isEmpty());
+    return !pending.isEmpty();
   }
 
   @Override
