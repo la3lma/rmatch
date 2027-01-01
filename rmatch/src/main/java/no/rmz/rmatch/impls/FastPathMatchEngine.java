@@ -589,6 +589,10 @@ final class FastPathMatchEngine implements MatchEngine {
       final Buffer b,
       final Set<MatchSet> activeMatchSets,
       final RunnableMatchesHolderImpl runnableMatches) {
+    if (wideStarts && b instanceof RegexStringBuffer) {
+      scanWide(b, activeMatchSets, runnableMatches);
+      return;
+    }
     Character previousChar = null;
     for (long pos = 0; b.hasCharAt(pos); pos++) {
       final Character nextChar = b.charAt(pos);
@@ -603,6 +607,39 @@ final class FastPathMatchEngine implements MatchEngine {
       }
       previousChar = nextChar;
     }
+  }
+
+  private void scanWide(Buffer b, Set<MatchSet> active, RunnableMatchesHolderImpl ready) {
+    PendingStarts pending = new PendingStarts();
+    Character previous = null;
+    for (int pos = 0; b.hasCharAt(pos); pos++) {
+      Character ch = b.charAt(pos);
+      MatchContext context = contextForPosition(b, pos, previous, ch);
+      ready.clear();
+      // Progress the existing histories first. A newly accepted group has already
+      // consumed this character, so its individual sets wait until the next step.
+      if (!active.isEmpty()) {
+        Iterator<MatchSet> it = active.iterator();
+        while (it.hasNext()) {
+          MatchSet set = it.next();
+          set.progress(ns, ch, pos, ready, context);
+          if (!set.hasMatches()) {
+            it.remove();
+          }
+        }
+      }
+      pending.advance(ns, ch, pos, context, active, ready);
+      AssertionStart seed = assertionStart(ch, context);
+      if (seed.node() != null && !seed.candidates().isEmpty()) {
+        assert seed.candidates() == seed.node().getRegexps();
+        pending.start(seed.node(), pos, context, active);
+      }
+      if (ready.hasMatches()) {
+        performMatches(b, ready.getMatches(), false);
+      }
+      previous = ch;
+    }
+    // Only active histories can have an answer at EOF. The caller drains those.
   }
 
   boolean hasPrefilterCandidatesForTesting() {
