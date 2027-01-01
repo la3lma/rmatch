@@ -131,6 +131,11 @@ should report the rejected pattern together with the exception message.
 
 ## ASCII record presence
 
+For static record files the [offline compiler](../rmatch-record-compiler/)
+can rewrite a restricted set of outer positive and negative lookaheads and
+lookbehinds before registration. This preserves rule IDs and presence only.
+Both runtime parsers retain their existing grammars.
+
 The opt-in `AsciiRuleSet` API compiles a list of
 rules once. Each call to `matchingRules` searches one complete ASCII string
 without LF. The caller supplies the record boundaries. CR is an ordinary

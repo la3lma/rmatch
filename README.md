@@ -152,6 +152,12 @@ try (var check = AsciiRuleSet.compileSupported(yourRules)) {
 Rule 1 uses a backreference. Rule 0 still runs and matches the line.
 Use `AsciiRuleSet.compile(yourRules)` when every rule must be accepted.
 
+If your rules are files you control at build time, the optional
+[offline record compiler](rmatch-record-compiler/) on `main` can translate
+fixed-width lookaround at the edges of a rule. For example, `(?<=ERROR )503`
+detects a 503 after `ERROR `. Keep using the ordinary JAR at runtime.
+The runtime parser still rejects lookaround.
+
 Start with a few inputs whose answers you know. Compare the rules that fire
 with your existing implementation, then measure setup and scanning over
 the number of inputs you actually expect to process.
