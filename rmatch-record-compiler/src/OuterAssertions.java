@@ -105,7 +105,8 @@ final class OuterAssertions {
 
   // Skip the optional negation, a literal leading ']' and complete POSIX members.
   // Leave malformed ordinary classes to AsciiRuleSet.compile.
-  private int endOfClass(int i) {
+  private int endOfClass(int start) {
+    int i = start;
     if (source.startsWith("^", i)) i++;
     if (source.startsWith("]", i)) i++;
     while (i < source.length() && source.charAt(i) != ']') {
@@ -126,6 +127,15 @@ final class OuterAssertions {
     }
     if (!hasGuard()) return source; // Stock compiler owns the unextended grammar.
     String before = guard(true);
+    String body = body();
+    String after = guard(false);
+    if (pos != source.length()) throw error("Unsupported or interior assertion");
+    String result = before + body + after;
+    if (result.length() > MAX_SOURCE) throw error("Expanded rule too long");
+    return result;
+  }
+
+  private String body() {
     int start = pos;
     boolean consumes = false;
     while (pos < source.length() && source.charAt(pos) != '(') {
@@ -136,12 +146,7 @@ final class OuterAssertions {
       }
     }
     if (!consumes) throw error("Expected a nonnullable body");
-    String body = source.substring(start, pos);
-    String after = guard(false);
-    if (pos != source.length()) throw error("Unsupported or interior assertion");
-    String result = before + body + after;
-    if (result.length() > MAX_SOURCE) throw error("Expanded rule too long");
-    return result;
+    return source.substring(start, pos);
   }
 
   private String guard(boolean behind) {
@@ -192,6 +197,11 @@ final class OuterAssertions {
       int c = character(false);
       return new Atom(source.substring(start, pos), "[^" + member(c) + "]");
     }
+    BitSet members = readClass();
+    return new Atom(source.substring(start, pos), mismatchClass(members));
+  }
+
+  private BitSet readClass() {
     boolean negated = take("^");
     BitSet members = new BitSet(128);
     do {
@@ -203,14 +213,18 @@ final class OuterAssertions {
     } while (!take("]"));
     if (negated) members.flip(0, 128);
     if (members.isEmpty()) throw error("Empty class");
-    if (members.cardinality() == 128) return new Atom(source.substring(start, pos), "");
+    return members;
+  }
+
+  private static String mismatchClass(BitSet members) {
+    if (members.cardinality() == 128) return "";
     boolean shortPositive = members.cardinality() > 64;
     if (shortPositive) members.flip(0, 128);
     StringBuilder miss = new StringBuilder(shortPositive ? "[" : "[^");
     for (int c = members.nextSetBit(0); c >= 0; c = members.nextSetBit(c + 1)) {
       miss.append(member(c));
     }
-    return new Atom(source.substring(start, pos), miss.append("]").toString());
+    return miss.append("]").toString();
   }
 
   private static String member(int c) {

@@ -19,13 +19,13 @@ public final class FileTest {
     try {
       OuterAssertions.compile(input, output);
       throw new AssertionError("Accepted invalid rules");
-    } catch (Exception ex) {
-      if (!type.isInstance(ex)) throw ex;
-      check(Files.notExists(output), "Published incomplete rules");
-      if (ex instanceof RegexpParserException) {
-        check(ex.getMessage().contains("Rule 1:"), "Wrong rule ID in " + ex);
-      }
+    } catch (RegexpParserException ex) {
+      check(type == RegexpParserException.class, "Unexpected parser failure " + ex);
+      check(ex.getMessage().contains("Rule 1:"), "Wrong rule ID in " + ex);
+    } catch (IllegalArgumentException ex) {
+      check(type == IllegalArgumentException.class, "Unexpected compiler failure " + ex);
     }
+    check(Files.notExists(output), "Published incomplete rules");
   }
 
   public static void main(String[] args) throws Exception {
