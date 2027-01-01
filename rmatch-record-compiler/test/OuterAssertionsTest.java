@@ -261,11 +261,12 @@ public final class OuterAssertionsTest {
   }
 
   private static void fails(Class<?> type, Runnable call) {
+    RuntimeException failure = null;
     try {
       call.run();
-      throw new AssertionError("Expected " + type);
     } catch (RuntimeException ex) {
-      if (!type.isInstance(ex)) throw new AssertionError("Expected " + type, ex);
+      failure = ex;
     }
+    equal(true, type.isInstance(failure), "Expected " + type.getName() + ", got " + failure);
   }
 }
